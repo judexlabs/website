@@ -137,6 +137,7 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     expect(appJsonLd, 'SoftwareApplication JSON-LD').toBeDefined();
     expect(appJsonLd?.name).toBe('Judex');
     expect(appJsonLd?.applicationCategory).toBe('DeveloperApplication');
+    expect(appJsonLd?.operatingSystem).toBe('Google Chrome');
     expect(appJsonLd?.softwareVersion).toBe('0.1.0');
 
     const offers = appJsonLd?.offers as Record<string, unknown> | undefined;
@@ -168,6 +169,16 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     expect(installHtml).not.toMatch(
       /\b(buy now|subscribe|join waitlist|start free trial|add to cart)\b/i,
     );
+
+    for (const removed of [
+      'Firefox Add-ons',
+      'Edge Add-ons',
+      'Microsoft Edge',
+      'data_collection_permissions',
+      'about:addons',
+    ]) {
+      expect(html, `index.html must not contain ${removed}`).not.toContain(removed);
+    }
   });
 
   it('ships zero forbidden patterns, leaks, dead anchors, or local paths in dist text assets', () => {
@@ -254,11 +265,20 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     expect(html).toContain('support@judexlabs.com');
     expect(html).toContain('ws://127.0.0.1');
     expect(html).toContain('websiteContent');
-    expect(html).toContain('about:addons');
     expect(html).toContain('href="/privacy"');
 
     for (const permission of EXPECTED_PERMISSIONS) {
       expect(html, `permission ${permission}`).toContain(permission);
+    }
+
+    for (const removed of [
+      'Firefox Add-ons',
+      'Edge Add-ons',
+      'Microsoft Edge',
+      'data_collection_permissions',
+      'about:addons',
+    ]) {
+      expect(html, `privacy/browser-extension must not contain ${removed}`).not.toContain(removed);
     }
   });
 

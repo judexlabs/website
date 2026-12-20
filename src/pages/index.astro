@@ -10,7 +10,7 @@ const softwareApplicationJsonLd: Record<string, unknown> = {
   '@type': 'SoftwareApplication',
   name: 'Judex',
   applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Chrome, Microsoft Edge, Firefox',
+  operatingSystem: 'Google Chrome',
   softwareVersion: SITE_CONFIG.version,
   url: SITE_CONFIG.siteUrl,
   offers: {
@@ -38,29 +38,7 @@ const philosophyPillars = [
   },
 ] as const;
 
-const storeCards = [
-  {
-    key: 'chrome',
-    name: 'Chrome',
-    platform: 'Chrome Web Store · MV3',
-    liveLabel: 'Add to Chrome',
-    config: SITE_CONFIG.stores.chrome,
-  },
-  {
-    key: 'edge',
-    name: 'Microsoft Edge',
-    platform: 'Edge Add-ons · MV3',
-    liveLabel: 'Get for Edge',
-    config: SITE_CONFIG.stores.edge,
-  },
-  {
-    key: 'firefox',
-    name: 'Firefox',
-    platform: 'Firefox Add-ons · MV3',
-    liveLabel: 'Get for Firefox',
-    config: SITE_CONFIG.stores.firefox,
-  },
-] as const;
+const chromeStore = SITE_CONFIG.stores.chrome;
 
 const roadmapTiers = [
   {
@@ -258,69 +236,59 @@ const roadmapTiers = [
           id="install-heading"
           class="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl"
         >
-          Install Judex for your browser.
+          Install Judex for Google Chrome.
         </h2>
         <p class="mt-3 text-base leading-relaxed text-ink-muted">
           Core audits, Element Probe, and Theme Sandbox run 100% locally with zero Judex telemetry.
         </p>
       </div>
 
-      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-        {
-          storeCards.map((store) => (
-            <article class="relative flex flex-col justify-between gap-5 rounded-sm border border-hairline-strong bg-surface p-6">
-              <div>
-                <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 class="text-lg font-semibold text-ink">{store.name}</h3>
-                    <p class="mt-0.5 font-mono text-xs text-ink-muted">{store.platform}</p>
-                  </div>
-                </div>
+      <article class="relative mt-10 flex flex-col gap-6 rounded-sm border border-hairline-strong bg-surface p-6 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-ink">Google Chrome</h3>
+          <p class="mt-0.5 font-mono text-xs text-ink-muted">Chrome Web Store · MV3</p>
 
-                {store.config.status === 'live' && store.config.url ? (
-                  <p class="mt-4 font-mono text-xs text-ink tabular-nums">
-                    v{store.config.version} · Available on store
-                  </p>
-                ) : (
-                  <p class="mt-4 inline-flex items-center rounded-sm border border-warn/40 bg-surface-elevated px-2.5 py-1 font-mono text-xs text-warn tabular-nums">
-                    {store.config.version} · Store Review Pending
-                  </p>
-                )}
-              </div>
+          {chromeStore.status === 'live' && chromeStore.url ? (
+            <p class="mt-4 font-mono text-xs text-ink tabular-nums">
+              v{chromeStore.version} · Available on Chrome Web Store
+            </p>
+          ) : (
+            <p class="mt-4 inline-flex items-center rounded-sm border border-warn/40 bg-surface-elevated px-2.5 py-1 font-mono text-xs text-warn tabular-nums">
+              {chromeStore.version} · Store Review Pending
+            </p>
+          )}
+        </div>
 
-              {store.config.status === 'live' && store.config.url ? (
-                <a
-                  href={store.config.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm bg-ink px-4 text-sm font-medium text-canvas transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                >
-                  {store.liveLabel}
-                  <span class="sr-only"> (opens in a new tab)</span>
-                </a>
-              ) : (
-                <div class="flex flex-col gap-2">
-                  <a
-                    href={SITE_CONFIG.mcpRepoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm border border-hairline-strong bg-surface-elevated px-4 text-sm font-medium text-ink transition-opacity duration-150 hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                  >
-                    View MCP Setup on GitHub
-                    <span class="sr-only"> (opens in a new tab)</span>
-                  </a>
-                  <a
-                    href="/privacy/browser-extension"
-                    class="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm px-3 text-xs text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                  >
-                    Read Release &amp; Privacy Details
-                  </a>
-                </div>
-              )}
-            </article>
-          ))
-        }
-      </div>
+        {chromeStore.status === 'live' && chromeStore.url ? (
+          <a
+            href={chromeStore.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-sm bg-ink px-5 text-sm font-medium whitespace-nowrap text-canvas transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Add to Chrome
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : (
+          <div class="flex flex-col gap-2 sm:flex-row md:shrink-0">
+            <a
+              href={SITE_CONFIG.mcpRepoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] items-center justify-center rounded-sm border border-hairline-strong bg-surface-elevated px-5 text-sm font-medium whitespace-nowrap text-ink transition-opacity duration-150 hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              View MCP Setup on GitHub
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+            <a
+              href="/privacy/browser-extension"
+              class="inline-flex min-h-[44px] items-center justify-center rounded-sm px-4 text-xs whitespace-nowrap text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              Read Release &amp; Privacy Details
+            </a>
+          </div>
+        )}
+      </article>
 
       <div class="mt-14 border-t border-hairline pt-12">
         <div class="max-w-2xl">

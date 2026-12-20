@@ -4,17 +4,15 @@ import {
   CHROME_DATA_USE_CERTIFICATIONS,
   EXTENSION_DATA_DISCLOSURES,
   EXTENSION_PERMISSIONS,
-  FIREFOX_DATA_COLLECTION_PERMISSIONS,
 } from '@/data/privacy-extension';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
-const firefoxJson = JSON.stringify(FIREFOX_DATA_COLLECTION_PERMISSIONS, null, 2);
 const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
 ---
 
 <BaseLayout
   title="Judex Browser Extension Privacy Policy — Judex Labs"
-  description="Store-submission privacy policy for the Judex MV3 browser extension (Chrome, Edge, Firefox): zero Judex telemetry, full permissions table, and Firefox data collection disclosure."
+  description="Chrome Web Store privacy policy for the Judex Chrome MV3 extension: zero Judex telemetry, full permissions table, and Limited Use certifications."
   canonicalPath="/privacy/browser-extension"
 >
   <article class="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 sm:py-20 md:px-8">
@@ -31,7 +29,7 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
       <dl class="mt-6 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <dt class="font-mono text-xs text-ink-muted">Package</dt>
-          <dd class="mt-1 text-ink">Judex (Chrome / Edge / Firefox MV3)</dd>
+          <dd class="mt-1 text-ink">Judex (Chrome MV3)</dd>
         </div>
         <div>
           <dt class="font-mono text-xs text-ink-muted">Version</dt>
@@ -153,9 +151,6 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
                   Type
                 </th>
                 <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
-                  Applies To
-                </th>
-                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
                   Justification
                 </th>
               </tr>
@@ -172,9 +167,6 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
                     </th>
                     <td class="px-4 py-3.5 align-top font-mono text-xs whitespace-nowrap text-ink-muted">
                       {row.type}
-                    </td>
-                    <td class="px-4 py-3.5 align-top whitespace-nowrap text-ink-muted">
-                      {row.appliesTo}
                     </td>
                     <td class="px-4 py-3.5 align-top leading-relaxed text-ink-muted">
                       {row.justification}
@@ -201,26 +193,6 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
         </p>
       </section>
 
-      <section aria-labelledby="firefox-disclosure-heading">
-        <h2
-          id="firefox-disclosure-heading"
-          class="text-xl font-semibold tracking-[-0.01em] text-ink"
-        >
-          4. Firefox <code class="font-mono text-base">data_collection_permissions</code> Disclosure
-        </h2>
-        <pre
-          class="mt-4 overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-4 font-mono text-xs leading-relaxed text-ink"
-        ><code>{firefoxJson}</code></pre>
-        <p class="mt-4 text-base leading-relaxed text-ink-muted">
-          No data collection is required to install or run core audits (
-          <code class="font-mono text-sm text-ink">required: [&quot;none&quot;]</code>). The
-          optional <code class="font-mono text-sm text-ink">websiteContent</code> permission covers
-          user-initiated BYOK AI critique requests only. Firefox users can inspect or revoke this
-          permission at any time under{' '}
-          <code class="font-mono text-sm text-ink">about:addons</code> → Permissions and Data.
-        </p>
-      </section>
-
       <section
         aria-labelledby="extension-contact-heading"
         class="rounded-sm border border-hairline bg-surface p-6"
@@ -229,7 +201,7 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
           id="extension-contact-heading"
           class="text-xl font-semibold tracking-[-0.01em] text-ink"
         >
-          5. Operator, Retention &amp; Contact
+          4. Operator, Retention &amp; Contact
         </h2>
         <p class="mt-3 text-base leading-relaxed text-ink-muted">
           The Judex browser extension is maintained by{' '}

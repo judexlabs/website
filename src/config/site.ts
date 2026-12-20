@@ -29,7 +29,5 @@ export const SITE_CONFIG = {
   },
   stores: {
     chrome: { status: 'review-pending', url: null, version: '0.1.0' } as StoreLinkConfig,
-    edge: { status: 'review-pending', url: null, version: '0.1.0' } as StoreLinkConfig,
-    firefox: { status: 'review-pending', url: null, version: '0.1.0' } as StoreLinkConfig,
   },
 } as const;

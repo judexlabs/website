@@ -12,7 +12,7 @@
 
 ## Legal & Store-Listing Parity
 
-- Keep `/privacy/browser-extension` and `src/data/privacy-extension.ts` strictly aligned with the browser extension store listing (`CHROMEWEBSTORE.md`): 4-row data disclosure table, 8-row permissions table, 3 Chrome Data Use certifications, and Firefox `data_collection_permissions` (`{ required: ['none'], optional: ['websiteContent'] }`).
+- Keep `/privacy/browser-extension` and `src/data/privacy-extension.ts` strictly aligned with the browser extension store listing (`CHROMEWEBSTORE.md`): 4-row data disclosure table, 8-row permissions table, and 3 Chrome Data Use certifications.
 - Operator is **Judex Labs** (independent developer project; do not invent corporate registrations).
 - Contact emails: `privacy@judexlabs.com`, `support@judexlabs.com`, `social@judexlabs.com`.
 - Support email retention: max 3 months after resolution (or deleted earlier on request). Global user-rights response: within 30 days.

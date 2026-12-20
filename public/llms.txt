@@ -2,7 +2,7 @@
 
 > The ruthless judge for webpages. Deterministic live-DOM layout, contrast, occlusion, and UI quality auditing for developers, designers, and coding agents.
 
-Judex Labs is an independent developer project publishing the **Judex** browser extension (`0.1.0`, MV3 for Chrome, Edge, and Firefox) and the open-source MIT-licensed MCP bridge and agent skill (`@judexlabs/browser-extension-mcp`).
+Judex Labs is an independent developer project publishing the **Judex** Chrome extension (`0.1.0`, Manifest V3) and the open-source MIT-licensed MCP bridge and agent skill (`@judexlabs/browser-extension-mcp`).
 
 ## Available in `0.1.0`
 
@@ -14,7 +14,7 @@ Judex Labs is an independent developer project publishing the **Judex** browser 
 
 ## Pre-Release Status
 
-- Browser store listings (Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons) are in review (`0.1.0`).
+- Chrome Web Store listing is in review (`0.1.0`).
 - `@judexlabs/browser-extension-mcp` is not yet published on npm; use the local checkout fallback documented in `INSTALL.md`.
 - `Local Pro` and `Cloud Judge` plans are upcoming and not yet available.
 

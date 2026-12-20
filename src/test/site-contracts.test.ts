@@ -5,7 +5,6 @@ import {
   CHROME_DATA_USE_CERTIFICATIONS,
   EXTENSION_DATA_DISCLOSURES,
   EXTENSION_PERMISSIONS,
-  FIREFOX_DATA_COLLECTION_PERMISSIONS,
 } from '@/data/privacy-extension';
 
 const EXPECTED_PERMISSION_NAMES = [
@@ -83,15 +82,16 @@ describe('SITE_CONFIG contract', () => {
   });
 
   it('keeps store links consistent with review status', () => {
-    const stores = [SITE_CONFIG.stores.chrome, SITE_CONFIG.stores.edge, SITE_CONFIG.stores.firefox];
+    expect(Object.keys(SITE_CONFIG.stores)).toEqual(['chrome']);
 
-    const allValid = stores.every((store) =>
+    const store = SITE_CONFIG.stores.chrome;
+
+    const isValid =
       store.status === 'review-pending'
         ? store.url === null
-        : typeof store.url === 'string' && store.url.startsWith('https://'),
-    );
+        : typeof store.url === 'string' && store.url.startsWith('https://');
 
-    expect(allValid).toBe(true);
+    expect(isValid).toBe(true);
   });
 
   it('marks MCP package as unpublished with the INSTALL.md fallback anchor', () => {
@@ -143,14 +143,9 @@ describe('HARNESS_INSTALL_TABS contract', () => {
 });
 
 describe('privacy-extension disclosure contract', () => {
-  it('matches CHROMEWEBSTORE.md rows, permissions, certifications, and Firefox JSON', () => {
+  it('matches CHROMEWEBSTORE.md rows, permissions, and Chrome Data Use certifications', () => {
     expect(EXTENSION_DATA_DISCLOSURES).toHaveLength(4);
     expect(EXTENSION_PERMISSIONS.map((row) => row.permission)).toEqual(EXPECTED_PERMISSION_NAMES);
     expect(CHROME_DATA_USE_CERTIFICATIONS).toHaveLength(3);
-
-    expect(FIREFOX_DATA_COLLECTION_PERMISSIONS).toEqual({
-      required: ['none'],
-      optional: ['websiteContent'],
-    });
   });
 });
