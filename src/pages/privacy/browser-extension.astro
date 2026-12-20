@@ -15,42 +15,42 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
   description="Chrome Web Store privacy policy for the Judex Chrome MV3 extension: zero Judex telemetry, full permissions table, and Limited Use certifications."
   canonicalPath="/privacy/browser-extension"
 >
-  <article class="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 sm:py-20 md:px-8">
+  <article class="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
     <header class="border-b border-hairline pb-8">
       <a
         href="/privacy"
-        class="inline-flex min-h-[44px] items-center font-mono text-xs text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        class="judex-motion-color inline-flex min-h-10 items-center font-mono text-xs text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         ← Judex Labs Privacy Policy
       </a>
-      <h1 class="mt-3 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
+      <h1 class="mt-3 text-[clamp(1.875rem,3.5vw,2.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-ink text-balance">
         Judex Browser Extension Privacy Policy
       </h1>
       <dl class="mt-6 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <dt class="font-mono text-xs text-ink-muted">Package</dt>
+          <dt class="font-mono text-xs text-ink-subtle">Package</dt>
           <dd class="mt-1 text-ink">Judex (Chrome MV3)</dd>
         </div>
         <div>
-          <dt class="font-mono text-xs text-ink-muted">Version</dt>
+          <dt class="font-mono text-xs text-ink-subtle">Version</dt>
           <dd class="mt-1 font-mono tabular-nums text-ink">{SITE_CONFIG.version}</dd>
         </div>
         <div>
-          <dt class="font-mono text-xs text-ink-muted">Effective Date</dt>
+          <dt class="font-mono text-xs text-ink-subtle">Effective Date</dt>
           <dd class="mt-1 tabular-nums text-ink">{SITE_CONFIG.effectiveDate}</dd>
         </div>
         <div>
-          <dt class="font-mono text-xs text-ink-muted">Contacts</dt>
-          <dd class="mt-1 flex flex-col gap-2 text-ink">
+          <dt class="font-mono text-xs text-ink-subtle">Contacts</dt>
+          <dd class="mt-1 flex flex-col gap-1.5 text-ink">
             <a
               href={`mailto:${SITE_CONFIG.emails.privacy}`}
-              class="inline-flex min-h-[24px] w-fit items-center font-mono text-xs underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              class="judex-motion-color inline-flex min-h-6 w-fit items-center font-mono text-xs text-accent-ink underline underline-offset-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {SITE_CONFIG.emails.privacy}
             </a>
             <a
               href={`mailto:${SITE_CONFIG.emails.support}`}
-              class="inline-flex min-h-[24px] w-fit items-center font-mono text-xs underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              class="judex-motion-color inline-flex min-h-6 w-fit items-center font-mono text-xs text-accent-ink underline underline-offset-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {SITE_CONFIG.emails.support}
             </a>
@@ -61,10 +61,12 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
 
     <aside
       aria-label="Zero-telemetry summary"
-      class="mt-8 rounded-sm border border-hairline-strong border-l-2 border-l-ink bg-surface p-5"
+      class="mt-8 rounded-xl border border-hairline-strong border-l-2 border-l-accent bg-surface/50 p-5"
     >
-      <p class="font-mono text-xs tracking-[0.1em] text-ink uppercase">Local-First Guarantee</p>
-      <p class="mt-2 text-base leading-relaxed text-ink">
+      <p class="font-mono text-xs font-semibold tracking-[0.08em] text-ink uppercase">
+        Local-First Guarantee
+      </p>
+      <p class="mt-2 text-base leading-relaxed text-ink text-pretty">
         Judex Labs operates no telemetry, analytics, or backend collection servers for the Judex
         browser extension. Core audits run 100% locally in your browser.
       </p>
@@ -72,14 +74,17 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
 
     <div class="mt-12 space-y-12">
       <section aria-labelledby="data-summary-heading">
-        <h2 id="data-summary-heading" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+        <h2
+          id="data-summary-heading"
+          class="text-xl font-semibold tracking-[-0.015em] text-ink text-balance"
+        >
           1. Data Processing Summary
         </h2>
         <div
           tabindex="0"
           role="region"
           aria-labelledby="data-summary-caption"
-          class="mt-4 overflow-x-auto rounded-sm border border-hairline bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          class="mt-4 overflow-x-auto rounded-xl border border-hairline-strong bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <table class="w-full min-w-[680px] border-collapse text-left text-sm">
             <caption
@@ -89,17 +94,17 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
               Data processed by feature mode in Judex v{SITE_CONFIG.version}
             </caption>
             <thead>
-              <tr class="border-b border-hairline bg-surface-elevated">
-                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+              <tr class="border-b border-hairline bg-surface/70">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-semibold text-ink">
                   Feature Mode
                 </th>
-                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-semibold text-ink">
                   Data Processed
                 </th>
-                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-semibold text-ink">
                   Transmitted Off-Device
                 </th>
-                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-semibold text-ink">
                   Destination
                 </th>
               </tr>
@@ -125,14 +130,17 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
       </section>
 
       <section aria-labelledby="permissions-heading">
-        <h2 id="permissions-heading" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+        <h2
+          id="permissions-heading"
+          class="text-xl font-semibold tracking-[-0.015em] text-ink text-balance"
+        >
           2. Permissions Explained
         </h2>
         <div
           tabindex="0"
           role="region"
           aria-labelledby="permissions-caption"
-          class="mt-4 overflow-x-auto rounded-sm border border-hairline bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          class="mt-4 overflow-x-auto rounded-xl border border-hairline-strong bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <table class="w-full min-w-[720px] border-collapse text-left text-sm">
             <caption
@@ -143,14 +151,14 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
               total)
             </caption>
             <thead>
-              <tr class="border-b border-hairline bg-surface-elevated">
-                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+              <tr class="border-b border-hairline bg-surface/70">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-semibold text-ink">
                   Permission
                 </th>
-                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-semibold text-ink">
                   Type
                 </th>
-                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-semibold text-ink">
                   Justification
                 </th>
               </tr>
@@ -180,13 +188,16 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
       </section>
 
       <section aria-labelledby="chrome-cert-heading">
-        <h2 id="chrome-cert-heading" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+        <h2
+          id="chrome-cert-heading"
+          class="text-xl font-semibold tracking-[-0.015em] text-ink text-balance"
+        >
           3. Chrome Web Store Data Use Certification
         </h2>
         <ul class="mt-4 list-disc space-y-2.5 pl-5 text-base leading-relaxed text-ink-muted">
-          {CHROME_DATA_USE_CERTIFICATIONS.map((item) => <li class="text-ink">{item}</li>)}
+          {CHROME_DATA_USE_CERTIFICATIONS.map((item) => <li class="text-ink text-pretty">{item}</li>)}
         </ul>
-        <p class="mt-4 text-base leading-relaxed text-ink-muted">
+        <p class="mt-4 text-base leading-relaxed text-ink-muted text-pretty">
           The use of information received from browser APIs adheres to the{' '}
           <strong class="font-medium text-ink">Chrome Web Store Limited Use</strong> requirements,
           including the restrictions on transfer, advertising, and unrelated processing.
@@ -195,21 +206,21 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
 
       <section
         aria-labelledby="extension-contact-heading"
-        class="rounded-sm border border-hairline bg-surface p-6"
+        class="rounded-xl border border-hairline-strong bg-surface/50 p-6"
       >
         <h2
           id="extension-contact-heading"
-          class="text-xl font-semibold tracking-[-0.01em] text-ink"
+          class="text-xl font-semibold tracking-[-0.015em] text-ink text-balance"
         >
           4. Operator, Retention &amp; Contact
         </h2>
-        <p class="mt-3 text-base leading-relaxed text-ink-muted">
+        <p class="mt-3 text-base leading-[1.7] text-ink-muted text-pretty">
           The Judex browser extension is maintained by{' '}
           <strong class="font-medium text-ink">Judex Labs</strong>, an independent developer
           project. Privacy inquiries and access, correction, or deletion requests can be sent to{' '}
           <a
             href={`mailto:${SITE_CONFIG.emails.privacy}`}
-            class="font-mono text-sm text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            class="judex-motion-color font-mono text-sm text-accent-ink underline underline-offset-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {SITE_CONFIG.emails.privacy}
           </a>
@@ -217,7 +228,7 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
           the{' '}
           <a
             href="/privacy"
-            class="text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            class="judex-motion-color text-accent-ink underline underline-offset-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Judex Labs Privacy Policy
           </a>
@@ -225,11 +236,11 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
           request and for at most <strong class="font-medium text-ink">3 months</strong> after
           resolution (or deleted earlier on request).
         </p>
-        <p class="mt-3 text-base leading-relaxed text-ink-muted">
+        <p class="mt-3 text-base leading-[1.7] text-ink-muted text-pretty">
           For general support or bug reports, email{' '}
           <a
             href={`mailto:${SITE_CONFIG.emails.support}`}
-            class="font-mono text-sm text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            class="judex-motion-color font-mono text-sm text-accent-ink underline underline-offset-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {SITE_CONFIG.emails.support}
           </a>{' '}
@@ -238,7 +249,7 @@ const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
             href={issuesUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            class="judex-motion-color text-accent-ink underline underline-offset-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             github.com/judexlabs/browser-extension-mcp/issues
             <span class="sr-only"> (opens in a new tab)</span>
