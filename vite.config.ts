@@ -29,6 +29,12 @@ export default defineConfig({
           'landmines/test-dir-only-cross-functional': 'off',
         },
       },
+      {
+        files: ['src/components/showcase/fixtures.ts'],
+        rules: {
+          'landmines/test-file-names': 'off',
+        },
+      },
     ],
     ignorePatterns,
   },

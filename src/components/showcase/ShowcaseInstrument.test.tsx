@@ -1,0 +1,178 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { RULE_ITEMS } from '@/data/rules';
+import { SHOWCASE_DEFECTS, THEME_PRESETS } from './fixtures';
+import { ShowcaseInstrument } from './ShowcaseInstrument';
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('ShowcaseInstrument', () => {
+  it('fixture severities match canonical RULE_ITEMS', () => {
+    expect(SHOWCASE_DEFECTS).toHaveLength(4);
+
+    let vetoCount = 0;
+    let warnCount = 0;
+
+    for (const defect of SHOWCASE_DEFECTS) {
+      const canonical = RULE_ITEMS.find((rule) => rule.id === defect.id);
+
+      expect(canonical).toBeDefined();
+      expect(defect.severity).toBe(canonical?.severity);
+      expect(defect.standardUrl).toBe(canonical?.standards[0]?.url);
+
+      if (defect.severity === 'veto') {
+        vetoCount += 1;
+      } else {
+        warnCount += 1;
+      }
+    }
+
+    expect(vetoCount).toBe(3);
+    expect(warnCount).toBe(1);
+  });
+
+  it('defaults to 01 Inquest with completed verdict and contained viewport', () => {
+    render(<ShowcaseInstrument prefersReducedMotion={true} />);
+
+    expect(screen.getByRole('tab', { name: '01 Inquest' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+
+    expect(screen.getByText('localhost:3000/checkout')).toBeTruthy();
+
+    expect(screen.getByText('1280×800')).toBeTruthy();
+
+    expect(screen.getByText(/3 VETO/)).toBeTruthy();
+    expect(screen.getByText(/1 WARN/)).toBeTruthy();
+    expect(screen.getByText(/11ms/)).toBeTruthy();
+    expect(screen.getByText(/14 rules/)).toBeTruthy();
+
+    for (const badge of ['#1', '#2', '#3', '#4']) {
+      expect(screen.getAllByText(badge).length).toBeGreaterThanOrEqual(1);
+    }
+
+    const viewport = screen.getByTestId('mock-checkout-viewport');
+
+    expect(viewport.className).toContain('overflow-hidden');
+    expect(viewport.getAttribute('data-fixed')).toBe('false');
+  });
+
+  it('Inquest Clear hides overlays and Re-run restores them immediately under reduced motion', () => {
+    render(<ShowcaseInstrument prefersReducedMotion={true} />);
+
+    const viewport = screen.getByTestId('mock-checkout-viewport');
+
+    expect(within(viewport).getAllByTestId(/^defect-overlay-/)).toHaveLength(4);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+    expect(within(viewport).queryAllByTestId(/^defect-overlay-/)).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run Inquest' }));
+
+    expect(within(viewport).getAllByTestId(/^defect-overlay-/)).toHaveLength(4);
+    expect(screen.getByTestId('inquest-verdict').textContent).toContain('3 VETO · 1 WARN');
+  });
+
+  it('Inquest clicking a finding focuses its corresponding target overlay', () => {
+    render(<ShowcaseInstrument prefersReducedMotion={true} />);
+
+    const panel = screen.getByRole('complementary', { name: 'Inquest findings panel' });
+
+    const findingButton = within(panel).getByRole('button', {
+      name: /layout\/silent-text-clipping/,
+    });
+
+    fireEvent.click(findingButton);
+
+    const focusedOverlay = screen.getByTestId('defect-overlay-clipping');
+
+    expect(focusedOverlay.getAttribute('data-focused')).toBe('true');
+
+    const otherOverlay = screen.getByTestId('defect-overlay-overflow');
+
+    expect(otherOverlay.getAttribute('data-focused')).toBe('false');
+
+    const standardLink = screen.getByRole('link', { name: /CSS Overflow 3/ });
+
+    expect(standardLink.getAttribute('href')).toBe(
+      'https://www.w3.org/TR/css-overflow-3/#overflow-properties',
+    );
+  });
+
+  it('02 Probe pins target on click and displays box model and spacing diagnostics', () => {
+    render(<ShowcaseInstrument initialMode="probe" prefersReducedMotion={true} />);
+
+    const taxTarget = screen.getByTestId('probe-target-probe-tax-note');
+
+    fireEvent.click(taxTarget);
+
+    expect(taxTarget.getAttribute('aria-pressed')).toBe('true');
+    expect(taxTarget.getAttribute('data-pinned')).toBe('true');
+
+    const sidePanel = screen.getByTestId('probe-side-panel');
+
+    expect(within(sidePanel).getByText('Box model')).toBeTruthy();
+    expect(within(sidePanel).getByText('Spacing')).toBeTruthy();
+    expect(within(sidePanel).getByText('Typography')).toBeTruthy();
+    expect(within(sidePanel).getByText('Contrast')).toBeTruthy();
+    expect(within(sidePanel).getByText(/2\.85:1/)).toBeTruthy();
+    expect(within(sidePanel).getByText(/\b12px\b/)).toBeTruthy();
+    expect(within(sidePanel).getByText(/\b16px\b/)).toBeTruthy();
+  });
+
+  it('03 Theme switches presets, toggles Compare Original, and exposes :root CSS', () => {
+    render(<ShowcaseInstrument initialMode="theme" prefersReducedMotion={true} />);
+
+    const paperPreset = THEME_PRESETS.find((preset) => preset.id === 'editorial-paper');
+    const defaultPreset = THEME_PRESETS.find((preset) => preset.id === 'obsidian-meridian');
+
+    expect(paperPreset).toBeDefined();
+    expect(defaultPreset).toBeDefined();
+
+    const viewport = screen.getByTestId('mock-checkout-viewport');
+
+    expect(viewport.getAttribute('data-theme-preset')).toBe('obsidian-meridian');
+
+    fireEvent.click(screen.getByRole('button', { name: /Editorial Paper/ }));
+
+    expect(viewport.getAttribute('data-theme-preset')).toBe('editorial-paper');
+    expect(viewport.getAttribute('data-comparing-original')).toBe('false');
+    expect(viewport.style.getPropertyValue('--mc-bg')).toBe(paperPreset?.cssVars['--mc-bg']);
+
+    const cssPreview = screen.getByTestId('theme-root-css');
+
+    expect(cssPreview.textContent).toContain(':root {');
+    expect(cssPreview.textContent).toContain('--mc-bg: #F6F3EC;');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compare Original' }));
+
+    expect(viewport.getAttribute('data-comparing-original')).toBe('true');
+    expect(viewport.getAttribute('data-theme-preset')).toBe('obsidian-meridian');
+    expect(viewport.style.getPropertyValue('--mc-bg')).toBe(defaultPreset?.cssVars['--mc-bg']);
+  });
+
+  it('04 MCP Loop steps through inspect, patch, and verified 0 VETO state', () => {
+    render(<ShowcaseInstrument initialMode="mcp" prefersReducedMotion={true} />);
+
+    const viewport = screen.getByTestId('mock-checkout-viewport');
+
+    expect(viewport.getAttribute('data-fixed')).toBe('false');
+    expect(screen.getByText(/judex_list_tabs/)).toBeTruthy();
+    expect(screen.getByText(/3 VETO · 1 WARN · 11ms · 14 rules/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /02 Patch/ }));
+
+    expect(viewport.getAttribute('data-fixed')).toBe('false');
+    expect(screen.getByText(/4 rules patched/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /03 Verify/ }));
+
+    expect(viewport.getAttribute('data-fixed')).toBe('true');
+    expect(screen.getByText(/0 VETO · 0 WARN · VERIFIED/)).toBeTruthy();
+    expect(screen.getByText(/judex_run_inquest\(\{ showOverlay: false \}\)/)).toBeTruthy();
+    expect(within(viewport).queryAllByTestId(/^defect-overlay-/)).toHaveLength(0);
+  });
+});
