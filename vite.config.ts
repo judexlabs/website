@@ -35,6 +35,12 @@ export default defineConfig({
           'landmines/test-file-names': 'off',
         },
       },
+      {
+        files: ['src/scripts/*.ts'],
+        rules: {
+          'landmines/no-scripts-directory': 'off',
+        },
+      },
     ],
     ignorePatterns,
   },

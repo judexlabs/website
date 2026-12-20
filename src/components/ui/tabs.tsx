@@ -1,18 +1,18 @@
-import { Tabs as BaseTabs } from '@base-ui/react/tabs';
+import { Tabs as HamurTabs } from '@hamur/ui-react/tabs';
 import type { ComponentPropsWithoutRef } from 'react';
 import { mergeBaseClassName } from '@/lib/utils';
 
-export function Tabs({ className, ...props }: ComponentPropsWithoutRef<typeof BaseTabs.Root>) {
-  return <BaseTabs.Root className={mergeBaseClassName('w-full min-w-0', className)} {...props} />;
+export function Tabs({ className, ...props }: ComponentPropsWithoutRef<typeof HamurTabs.Root>) {
+  return <HamurTabs.Root className={mergeBaseClassName('w-full min-w-0', className)} {...props} />;
 }
 
 export function TabsList({
   className,
   activateOnFocus = true,
   ...props
-}: ComponentPropsWithoutRef<typeof BaseTabs.List>) {
+}: ComponentPropsWithoutRef<typeof HamurTabs.List>) {
   return (
-    <BaseTabs.List
+    <HamurTabs.List
       activateOnFocus={activateOnFocus}
       className={mergeBaseClassName(
         'flex w-full flex-nowrap items-stretch gap-1 overflow-x-auto border-b border-hairline',
@@ -26,11 +26,11 @@ export function TabsList({
 export function TabsTrigger({
   className,
   ...props
-}: ComponentPropsWithoutRef<typeof BaseTabs.Tab>) {
+}: ComponentPropsWithoutRef<typeof HamurTabs.Tab>) {
   return (
-    <BaseTabs.Tab
+    <HamurTabs.Tab
       className={mergeBaseClassName(
-        "relative inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center px-3.5 text-sm font-medium whitespace-nowrap text-ink-muted after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b-2 after:border-transparent after:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-[active]:text-ink data-[active]:after:border-vermilion disabled:cursor-not-allowed disabled:opacity-50",
+        "judex-motion-color relative inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center px-3.5 text-sm font-medium whitespace-nowrap text-ink-muted after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b-2 after:border-transparent after:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[active]:text-ink data-[active]:after:border-accent disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -41,11 +41,11 @@ export function TabsTrigger({
 export function TabsContent({
   className,
   ...props
-}: ComponentPropsWithoutRef<typeof BaseTabs.Panel>) {
+}: ComponentPropsWithoutRef<typeof HamurTabs.Panel>) {
   return (
-    <BaseTabs.Panel
+    <HamurTabs.Panel
       className={mergeBaseClassName(
-        'min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+        'min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         className,
       )}
       {...props}

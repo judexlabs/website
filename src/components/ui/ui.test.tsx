@@ -1,10 +1,32 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { Button } from './button';
 import { CopyButton } from './copy-button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 
 afterEach(() => {
   cleanup();
+});
+
+describe('Button', () => {
+  it('Button renders dual-theme rounded-lg variants via @hamur/ui-react', () => {
+    render(
+      <div>
+        <Button variant="primary">Primary</Button>
+        <Button variant="vermilion" size="sm">
+          Run Inquest
+        </Button>
+      </div>,
+    );
+
+    const primary = screen.getByRole('button', { name: 'Primary' });
+    const vermilion = screen.getByRole('button', { name: 'Run Inquest' });
+
+    expect(primary.className).toContain('rounded-lg');
+    expect(vermilion.className).toContain('bg-accent-solid');
+    expect(vermilion.className).toContain('text-canvas');
+    expect(vermilion.className).not.toContain('bg-vermilion');
+  });
 });
 
 describe('CopyButton', () => {
@@ -27,6 +49,7 @@ describe('CopyButton', () => {
     const button = screen.getByRole('button', { name: 'Copy command' });
     const status = screen.getByRole('status');
 
+    expect(button.className).toContain('rounded-lg');
     expect(button.contains(status)).toBe(false);
     expect(status.className).toContain('absolute');
     expect(status.className).toContain('top-full');
@@ -72,6 +95,7 @@ describe('CopyButton', () => {
     await waitFor(() => {
       expect(attempts).toBe(1);
       expect(status.textContent?.trim()).toBe('Copy failed');
+      expect(status.className).toContain('text-accent-ink');
     });
 
     expect((button as HTMLButtonElement).disabled).toBe(false);

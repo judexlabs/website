@@ -98,7 +98,7 @@ export function CopyButton({
           void handleCopy();
         }}
         className={cn(
-          'inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-sm border border-hairline-strong bg-surface-elevated px-3 font-mono text-xs font-medium whitespace-nowrap text-ink transition-opacity duration-150 hover:border-ink/40 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+          'judex-motion-color inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-hairline-strong bg-surface/80 px-3 font-mono text-xs font-medium whitespace-nowrap text-ink hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
           className,
         )}
       >
@@ -108,9 +108,9 @@ export function CopyButton({
         role="status"
         aria-live="polite"
         className={cn(
-          'pointer-events-none absolute top-full right-0 z-20 mt-1.5 rounded-sm border border-hairline-strong bg-surface-elevated px-2 py-0.5 font-mono text-xs whitespace-nowrap transition-opacity duration-150 select-none',
+          'judex-motion-fade pointer-events-none absolute top-full right-0 z-20 mt-1.5 rounded-md border border-hairline-strong bg-surface-elevated px-2 py-0.5 font-mono text-xs whitespace-nowrap select-none',
           feedback === 'idle' ? 'opacity-0' : 'opacity-100',
-          feedback === 'error' ? 'text-vermilion' : 'text-ink',
+          feedback === 'error' ? 'text-accent-ink' : 'text-ink',
         )}
       >
         {statusMessage}
