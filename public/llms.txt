@@ -21,6 +21,8 @@ Judex Labs is an independent developer project publishing the **Judex** browser 
 ## Canonical URLs
 
 - Homepage: https://judexlabs.com/
+- Documentation: https://docs.judexlabs.com
+- Documentation Agent Index: https://docs.judexlabs.com/llms.txt
 - Website Privacy Policy: https://judexlabs.com/privacy
 - Browser Extension Privacy & Data Disclosure: https://judexlabs.com/privacy/browser-extension
 - MCP Server & Agent Skill (MIT): https://github.com/judexlabs/browser-extension-mcp

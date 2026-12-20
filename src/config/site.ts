@@ -13,10 +13,11 @@ const MCP_INSTALL_URL = `${MCP_REPO_URL}/blob/main/INSTALL.md`;
 
 export const SITE_CONFIG = {
   siteUrl: 'https://judexlabs.com',
-  docsUrl: MCP_INSTALL_URL,
-  docsIsFallback: true,
+  docsUrl: 'https://docs.judexlabs.com',
+  docsIsFallback: false,
   githubOrgUrl: 'https://github.com/judexlabs',
   mcpRepoUrl: MCP_REPO_URL,
+  mcpInstallUrl: MCP_INSTALL_URL,
   mcpInstallFallbackUrl: `${MCP_INSTALL_URL}#4-pre-release--local-checkout-fallback-contributors`,
   mcpPackageStatus: 'unpublished' as McpPackageStatus,
   version: '0.1.0',

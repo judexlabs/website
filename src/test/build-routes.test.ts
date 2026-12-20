@@ -146,6 +146,12 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     expect(offers?.priceCurrency).toBe('USD');
 
     expect(html).toContain('Store Review Pending');
+    expect(html).toContain('href="https://docs.judexlabs.com"');
+
+    expect(html).toContain(
+      'href="https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md"',
+    );
+
     expect(html).toContain(`href="${EXPECTED_MCP_REPO_URL}"`);
     expect(html).toContain('href="/privacy/browser-extension"');
     expect(html).toContain(`href="${EXPECTED_MCP_FALLBACK_URL}"`);
@@ -186,6 +192,7 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
 
     const llms = readBuiltRoute('llms.txt');
 
+    expect(llms).toContain('https://docs.judexlabs.com');
     expect(llms).toContain('/privacy/browser-extension');
     expect(llms).toContain('judexlabs/browser-extension-mcp');
 

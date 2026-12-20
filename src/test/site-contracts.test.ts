@@ -49,6 +49,12 @@ const EXPECTED_OTHER_MCP_JSON = `{
 describe('SITE_CONFIG contract', () => {
   it('defines canonical URLs and emails without dead or stale references', () => {
     expect(SITE_CONFIG.siteUrl).toBe('https://judexlabs.com');
+    expect(SITE_CONFIG.docsUrl).toBe('https://docs.judexlabs.com');
+    expect(SITE_CONFIG.docsIsFallback).toBe(false);
+
+    expect(SITE_CONFIG.mcpInstallUrl).toBe(
+      'https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md',
+    );
 
     expect(SITE_CONFIG.emails).toEqual({
       privacy: 'privacy@judexlabs.com',
@@ -61,6 +67,7 @@ describe('SITE_CONFIG contract', () => {
       SITE_CONFIG.docsUrl,
       SITE_CONFIG.githubOrgUrl,
       SITE_CONFIG.mcpRepoUrl,
+      SITE_CONFIG.mcpInstallUrl,
       SITE_CONFIG.mcpInstallFallbackUrl,
       ...Object.values(SITE_CONFIG.stores)
         .map((store) => store.url)
