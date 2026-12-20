@@ -30,7 +30,12 @@ describe('RulesMatrix', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Visual Order · Warn (6)' }));
 
-    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
+    const visualRows = within(list).getAllByRole('listitem');
+
+    expect(visualRows).toHaveLength(6);
+    expect(visualRows[0]?.className).not.toContain('border-t');
+    expect(visualRows[1]?.className).toContain('border-t');
+    expect(list.className).not.toContain('divide-y');
     expect(container.querySelectorAll('[data-rule-id]')).toHaveLength(14);
 
     fireEvent.click(screen.getByRole('button', { name: 'Interaction Craft · Warn (4)' }));

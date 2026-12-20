@@ -108,7 +108,7 @@ export function CopyButton({
         role="status"
         aria-live="polite"
         className={cn(
-          'pointer-events-none absolute right-0 bottom-full z-20 mb-1.5 rounded-sm border border-hairline-strong bg-surface-elevated px-2 py-0.5 font-mono text-xs whitespace-nowrap transition-opacity duration-150 select-none',
+          'pointer-events-none absolute top-1/2 right-full z-20 mr-2 -translate-y-1/2 rounded-sm border border-hairline-strong bg-surface-elevated px-2 py-0.5 font-mono text-xs whitespace-nowrap transition-opacity duration-150 select-none',
           feedback === 'idle' ? 'opacity-0' : 'opacity-100',
           feedback === 'error' ? 'text-vermilion' : 'text-pass',
         )}

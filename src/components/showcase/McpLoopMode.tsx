@@ -129,20 +129,23 @@ export function McpLoopMode({ prefersReducedMotion }: McpLoopModeProps) {
           <p className="font-mono text-xs font-medium text-ink">{activeStep.toolCall}</p>
           <p className="text-xs leading-relaxed text-ink-muted">{activeStep.summary}</p>
           <p
+            data-testid="mcp-verdict"
             className={cn(
               'rounded-sm border border-hairline bg-surface-elevated px-2.5 py-2 font-mono text-xs font-semibold tabular-nums',
-              activeStep.verdictTone === 'pass'
-                ? 'text-pass'
-                : activeStep.verdictTone === 'warn'
-                  ? 'text-warn'
-                  : 'text-vermilion',
+              scanning
+                ? 'text-ink'
+                : activeStep.verdictTone === 'pass'
+                  ? 'text-pass'
+                  : activeStep.verdictTone === 'warn'
+                    ? 'text-warn'
+                    : 'text-vermilion',
             )}
           >
-            {activeStep.verdictLabel}
+            {scanning ? 'Scanning 14 rules…' : activeStep.verdictLabel}
           </p>
         </section>
 
-        <pre className="overflow-x-auto rounded-sm border border-hairline bg-canvas p-3 font-mono text-xs leading-relaxed text-ink">
+        <pre className="overflow-x-auto rounded-sm border border-hairline bg-canvas p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-ink">
           {activeStep.codeSnippet}
         </pre>
       </aside>

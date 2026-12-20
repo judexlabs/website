@@ -75,9 +75,9 @@ export function ShowcaseInstrument({
       </div>
 
       <Tabs value={activeMode} onValueChange={(value) => setActiveMode(value as ShowcaseModeId)}>
-        <TabsList aria-label="Judex extension modes" className="px-2">
+        <TabsList aria-label="Judex extension modes" className="gap-0.5 px-1 sm:gap-1 sm:px-2">
           {MODE_TABS.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id} className="font-mono text-xs">
+            <TabsTrigger key={tab.id} value={tab.id} className="px-1.5 font-mono text-xs sm:px-3.5">
               {tab.label}
             </TabsTrigger>
           ))}

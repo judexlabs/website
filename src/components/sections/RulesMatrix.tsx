@@ -47,6 +47,10 @@ export function RulesMatrix() {
   const visibleCount =
     selectedFilter === 'all' ? RULE_ITEMS.length : COUNT_BY_GROUP[selectedFilter];
 
+  const firstVisibleRuleId = RULE_ITEMS.find(
+    (rule) => selectedFilter === 'all' || rule.group === selectedFilter,
+  )?.id;
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -94,7 +98,7 @@ export function RulesMatrix() {
           <span>Standards</span>
         </div>
 
-        <ul aria-label="Deterministic UI rules" className="divide-y divide-hairline">
+        <ul aria-label="Deterministic UI rules">
           {RULE_ITEMS.map((rule) => {
             const isVisible = selectedFilter === 'all' || rule.group === selectedFilter;
             const isVeto = rule.severity === 'veto';
@@ -104,7 +108,13 @@ export function RulesMatrix() {
                 key={rule.id}
                 data-rule-id={rule.id}
                 hidden={!isVisible}
-                className={isVisible ? undefined : 'hidden'}
+                className={
+                  isVisible
+                    ? rule.id === firstVisibleRuleId
+                      ? undefined
+                      : 'border-t border-hairline'
+                    : 'hidden'
+                }
               >
                 <div className="grid grid-cols-1 gap-3 px-4 py-4 lg:grid-cols-[minmax(0,1.25fr)_72px_132px_minmax(0,1.45fr)_minmax(0,1.1fr)] lg:items-start lg:gap-4">
                   <div className="flex min-w-0 flex-col gap-1">

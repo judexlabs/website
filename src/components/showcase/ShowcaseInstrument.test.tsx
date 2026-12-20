@@ -197,4 +197,14 @@ describe('ShowcaseInstrument', () => {
     expect(screen.queryByTestId('inquest-scan-line')).toBeNull();
     expect(screen.getByTestId('defect-overlay-clipping').getAttribute('data-focused')).toBe('true');
   });
+
+  it('04 MCP Loop defers VERIFIED verdict while scan is active', () => {
+    render(<ShowcaseInstrument initialMode="mcp" prefersReducedMotion={false} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /03 Verify/ }));
+
+    expect(screen.getByTestId('inquest-scan-line')).toBeTruthy();
+    expect(screen.getByTestId('mcp-verdict').textContent).toBe('Scanning 14 rules…');
+    expect(screen.queryByText(/0 VETO · 0 WARN · VERIFIED/)).toBeNull();
+  });
 });

@@ -89,7 +89,7 @@ function DefectFrame({
             onClick={() => onFocus?.(defect.id)}
             aria-label={`Inspect finding #${defect.badgeNumber}: ${defect.id}`}
             className={cn(
-              'pointer-events-auto absolute -top-2.5 right-1 inline-flex h-5 items-center rounded-sm px-1.5 font-mono text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink',
+              'pointer-events-auto absolute -top-3 right-1 inline-flex min-h-[24px] min-w-[24px] items-center justify-center rounded-sm px-1.5 font-mono text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink',
               badgeColor,
               badgeClassName,
             )}
@@ -215,20 +215,20 @@ export function MockCheckoutPage({
       ) : null}
 
       <div
-        className="mb-4 flex items-center justify-between gap-3 border-b pb-3"
+        className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b pb-3"
         style={{ borderColor: 'var(--mc-border)' }}
       >
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
             className="inline-block h-2.5 w-2.5 shrink-0 rounded-xs"
             style={{ backgroundColor: 'var(--mc-accent)' }}
           />
-          <span className="truncate font-mono text-xs font-medium tracking-wider uppercase">
+          <span className="font-mono text-xs font-medium tracking-wider whitespace-nowrap uppercase">
             Meridian Store
           </span>
         </div>
-        <span className="shrink-0 font-mono text-xs" style={{ color: 'var(--mc-muted)' }}>
+        <span className="font-mono text-xs whitespace-nowrap" style={{ color: 'var(--mc-muted)' }}>
           Shipping · Payment · Review
         </span>
       </div>
