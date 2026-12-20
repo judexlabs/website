@@ -52,7 +52,7 @@ export function ProbeMode() {
       <aside
         data-testid="probe-side-panel"
         aria-label="Probe diagnostics panel"
-        className="flex min-w-0 flex-col gap-3.5 border-t border-hairline bg-surface p-4 lg:border-t-0 lg:border-l"
+        className="flex min-w-0 flex-col gap-3.5 border-t border-hairline bg-surface/40 p-4 lg:border-t-0 lg:border-l"
       >
         <div className="flex flex-col gap-1 border-b border-hairline pb-3">
           <div className="flex items-center justify-between gap-2">
@@ -65,7 +65,7 @@ export function ProbeMode() {
           <code className="truncate font-mono text-xs text-ink-muted">{activeTarget.selector}</code>
         </div>
 
-        <section className="flex flex-col gap-1.5 rounded-sm border border-hairline bg-surface-elevated p-3">
+        <section className="flex flex-col gap-1.5 rounded-lg border border-hairline bg-canvas p-3">
           <h4 className="font-mono text-xs font-medium text-ink-muted uppercase">Box model</h4>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-xs tabular-nums">
             <dt className="text-ink-muted">Size</dt>
@@ -81,7 +81,7 @@ export function ProbeMode() {
           </dl>
         </section>
 
-        <section className="flex flex-col gap-1.5 rounded-sm border border-hairline bg-surface-elevated p-3">
+        <section className="flex flex-col gap-1.5 rounded-lg border border-hairline bg-canvas p-3">
           <h4 className="font-mono text-xs font-medium text-ink-muted uppercase">Spacing</h4>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 font-mono text-xs tabular-nums">
             <dt className="text-ink-muted">Gap</dt>
@@ -93,7 +93,7 @@ export function ProbeMode() {
           </dl>
         </section>
 
-        <section className="flex flex-col gap-1.5 rounded-sm border border-hairline bg-surface-elevated p-3">
+        <section className="flex flex-col gap-1.5 rounded-lg border border-hairline bg-canvas p-3">
           <h4 className="font-mono text-xs font-medium text-ink-muted uppercase">Typography</h4>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 font-mono text-xs tabular-nums">
             <dt className="text-ink-muted">Family</dt>
@@ -107,7 +107,7 @@ export function ProbeMode() {
           </dl>
         </section>
 
-        <section className="flex flex-col gap-1.5 rounded-sm border border-hairline bg-surface-elevated p-3">
+        <section className="flex flex-col gap-1.5 rounded-lg border border-hairline bg-canvas p-3">
           <div className="flex items-center justify-between gap-2">
             <h4 className="font-mono text-xs font-medium text-ink-muted uppercase">Contrast</h4>
             <span

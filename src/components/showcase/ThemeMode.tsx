@@ -36,7 +36,7 @@ export function ThemeMode() {
 
       <aside
         aria-label="Theme studio controls"
-        className="flex min-w-0 flex-col gap-4 border-t border-hairline bg-surface p-4 lg:border-t-0 lg:border-l"
+        className="flex min-w-0 flex-col gap-4 border-t border-hairline bg-surface/40 p-4 lg:border-t-0 lg:border-l"
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
@@ -62,10 +62,10 @@ export function ThemeMode() {
                   aria-pressed={isSelected}
                   onClick={() => handleSelectPreset(preset.id)}
                   className={cn(
-                    'flex min-h-[44px] w-full cursor-pointer flex-col gap-1.5 rounded-sm border p-3 text-left transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                    'judex-motion-color flex min-h-[44px] w-full cursor-pointer flex-col gap-1.5 rounded-lg border p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
                     isSelected
-                      ? 'border-vermilion bg-surface-elevated'
-                      : 'border-hairline bg-surface hover:border-hairline-strong',
+                      ? 'border-accent bg-canvas'
+                      : 'border-hairline bg-canvas/70 hover:border-hairline-strong',
                   )}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
@@ -95,7 +95,7 @@ export function ThemeMode() {
             {selectedPreset.contrastBadges.map((badge) => (
               <div
                 key={badge.label}
-                className="flex items-center justify-between gap-2 rounded-sm border border-hairline bg-surface-elevated px-2.5 py-2 font-mono text-xs tabular-nums"
+                className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas px-3 py-2 font-mono text-xs tabular-nums"
               >
                 <span className="text-ink-muted">{badge.label}</span>
                 <span className="font-semibold text-pass">
@@ -113,7 +113,7 @@ export function ThemeMode() {
           </div>
           <pre
             data-testid="theme-root-css"
-            className="overflow-x-auto rounded-sm border border-hairline bg-canvas p-3 font-mono text-xs leading-relaxed text-ink"
+            className="overflow-x-auto rounded-lg border border-hairline bg-canvas p-3 font-mono text-xs leading-relaxed text-ink"
           >
             {selectedPreset.rootCss}
           </pre>

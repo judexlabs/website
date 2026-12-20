@@ -250,4 +250,44 @@ describe('ShowcaseInstrument', () => {
     expect(screen.getByTestId('mcp-verdict').textContent).toBe('Scanning 14 rules…');
     expect(screen.queryByText(/0 VETO · 0 WARN · VERIFIED/)).toBeNull();
   });
+
+  it('locks in-viewport defect overlays and scan line to dark-viewport high-contrast colors', () => {
+    render(<ShowcaseInstrument prefersReducedMotion={false} />);
+
+    const instrument = screen.getByTestId('showcase-instrument');
+
+    expect(instrument.className).toContain('rounded-xl');
+    expect(instrument.innerHTML).not.toContain('border-t border-l');
+    expect(instrument.innerHTML).not.toContain('border-r border-b');
+
+    const viewport = screen.getByTestId('mock-checkout-viewport');
+
+    expect(viewport.style.colorScheme).toBe('dark');
+
+    const overflowOverlay = screen.getByTestId('defect-overlay-overflow');
+    const contrastOverlay = screen.getByTestId('defect-overlay-contrast');
+
+    expect(overflowOverlay.className).toContain('border-[#ea5444]');
+    expect(overflowOverlay.className).not.toContain('border-vermilion');
+    expect(contrastOverlay.className).toContain('border-[#e5a93c]');
+    expect(contrastOverlay.className).not.toContain('border-warn');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run Inquest' }));
+
+    const scanBeam = screen.getByTestId('inquest-scan-line').firstElementChild;
+
+    expect(scanBeam?.className).toContain('border-[#ea5444]');
+  });
+
+  it('updates mock viewport colorScheme to light when previewing Editorial Paper preset', () => {
+    render(<ShowcaseInstrument initialMode="theme" prefersReducedMotion={true} />);
+
+    const viewport = screen.getByTestId('mock-checkout-viewport');
+
+    expect(viewport.style.colorScheme).toBe('dark');
+
+    fireEvent.click(screen.getByRole('button', { name: /Editorial Paper/ }));
+
+    expect(viewport.style.colorScheme).toBe('light');
+  });
 });

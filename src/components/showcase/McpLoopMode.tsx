@@ -79,7 +79,7 @@ export function McpLoopMode({ prefersReducedMotion }: McpLoopModeProps) {
 
       <aside
         aria-label="MCP agent loop controls"
-        className="flex min-w-0 flex-col gap-4 border-t border-hairline bg-surface p-4 lg:border-t-0 lg:border-l"
+        className="flex min-w-0 flex-col gap-4 border-t border-hairline bg-surface/40 p-4 lg:border-t-0 lg:border-l"
       >
         <div className="flex flex-col gap-2">
           <span className="font-mono text-xs font-medium text-ink-muted uppercase">
@@ -96,10 +96,10 @@ export function McpLoopMode({ prefersReducedMotion }: McpLoopModeProps) {
                   aria-pressed={isActive}
                   onClick={() => handleSelectStep(step.id)}
                   className={cn(
-                    'flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 py-2 text-left font-mono text-xs transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                    'judex-motion-color flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
                     isActive
-                      ? 'border-vermilion bg-surface-elevated font-semibold text-ink'
-                      : 'border-hairline bg-surface text-ink-muted hover:border-hairline-strong hover:text-ink',
+                      ? 'border-accent bg-canvas font-semibold text-ink'
+                      : 'border-hairline bg-canvas/70 text-ink-muted hover:border-hairline-strong hover:text-ink',
                   )}
                 >
                   <span className="tabular-nums">
@@ -115,7 +115,7 @@ export function McpLoopMode({ prefersReducedMotion }: McpLoopModeProps) {
                             : 'text-ink'
                           : step.verdictTone === 'warn'
                             ? 'text-warn'
-                            : 'text-vermilion'
+                            : 'text-accent-ink'
                         : 'text-ink-muted',
                     )}
                   >
@@ -134,21 +134,21 @@ export function McpLoopMode({ prefersReducedMotion }: McpLoopModeProps) {
             data-testid="mcp-verdict"
             aria-live="polite"
             className={cn(
-              'rounded-sm border border-hairline bg-surface-elevated px-2.5 py-2 font-mono text-xs font-semibold tabular-nums',
+              'rounded-lg border border-hairline bg-canvas px-3 py-2 font-mono text-xs font-semibold tabular-nums',
               scanning
                 ? 'text-ink'
                 : activeStep.verdictTone === 'pass'
                   ? 'text-pass'
                   : activeStep.verdictTone === 'warn'
                     ? 'text-warn'
-                    : 'text-vermilion',
+                    : 'text-accent-ink',
             )}
           >
             {scanning ? 'Scanning 14 rules…' : activeStep.verdictLabel}
           </p>
         </section>
 
-        <pre className="overflow-x-auto rounded-sm border border-hairline bg-canvas p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-ink">
+        <pre className="overflow-x-auto rounded-lg border border-hairline bg-canvas p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-ink">
           {activeStep.codeSnippet}
         </pre>
       </aside>

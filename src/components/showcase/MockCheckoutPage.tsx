@@ -67,9 +67,9 @@ function DefectFrame({
   children,
 }: DefectFrameProps) {
   const isVeto = defect.severity === 'veto';
-  const borderColor = isVeto ? 'border-vermilion' : 'border-warn';
-  const tintColor = isVeto ? 'bg-vermilion/10' : 'bg-warn/10';
-  const badgeColor = isVeto ? 'bg-vermilion text-canvas' : 'bg-warn text-canvas';
+  const borderColor = isVeto ? 'border-[#ea5444]' : 'border-[#e5a93c]';
+  const tintColor = isVeto ? 'bg-[#ea5444]/12' : 'bg-[#e5a93c]/12';
+  const badgeColor = isVeto ? 'bg-[#ea5444] text-[#0f1013]' : 'bg-[#e5a93c] text-[#0f1013]';
 
   return (
     <div className="relative min-w-0">
@@ -79,7 +79,7 @@ function DefectFrame({
           data-testid={`defect-overlay-${defect.targetKey}`}
           data-focused={focused ? 'true' : 'false'}
           className={cn(
-            'pointer-events-none absolute -inset-1 rounded-sm border transition-opacity duration-150',
+            'judex-motion-fade pointer-events-none absolute -inset-1 rounded-md border',
             borderColor,
             focused ? cn('z-20 border-2', tintColor) : 'z-10 opacity-90',
           )}
@@ -89,7 +89,7 @@ function DefectFrame({
             onClick={() => onFocus?.(defect.id)}
             aria-label={`Inspect finding #${defect.badgeNumber}: ${defect.id}`}
             className={cn(
-              'pointer-events-auto absolute -top-3 right-1 inline-flex min-h-[24px] min-w-[24px] items-center justify-center rounded-sm px-1.5 font-mono text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink',
+              'pointer-events-auto absolute -top-3 right-1 inline-flex min-h-[24px] min-w-[24px] items-center justify-center rounded-md px-1.5 font-mono text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#f3f2ee]',
               badgeColor,
               badgeClassName,
             )}
@@ -133,7 +133,7 @@ function ProbeSurface({
   const isHovered = hoveredId === id && !isPinned;
 
   return (
-    <div className={cn('relative min-w-0 rounded-sm', className)}>
+    <div className={cn('relative min-w-0 rounded-md', className)}>
       {children}
       <button
         type="button"
@@ -148,15 +148,15 @@ function ProbeSurface({
         onBlur={() => onHover?.(null)}
         onClick={() => onPin?.(id)}
         className={cn(
-          'absolute inset-0 z-10 cursor-crosshair rounded-sm transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion',
-          isPinned ? 'ring-2 ring-vermilion ring-offset-1 ring-offset-transparent' : '',
-          isHovered ? 'ring-1 ring-dashed ring-ink-muted' : '',
+          'judex-motion-fade absolute inset-0 z-10 cursor-crosshair rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ea5444]',
+          isPinned ? 'ring-2 ring-[#ea5444] ring-offset-1 ring-offset-transparent' : '',
+          isHovered ? 'ring-1 ring-dashed ring-[#a0a3ad]' : '',
         )}
       />
       {isPinned ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-2 right-1 z-20 rounded-sm bg-vermilion px-1.5 font-mono text-xs font-semibold text-canvas"
+          className="pointer-events-none absolute -top-2 right-1 z-20 rounded-md bg-[#ea5444] px-1.5 font-mono text-xs font-semibold text-[#0f1013]"
         >
           PIN
         </span>
@@ -190,6 +190,7 @@ export function MockCheckoutPage({
   const contrastDefect = getDefectByKey('contrast');
 
   const scopedStyle: CSSProperties = {
+    colorScheme: activePreset.id === 'editorial-paper' ? 'light' : 'dark',
     backgroundColor: 'var(--mc-bg)',
     color: 'var(--mc-ink)',
     ...(activePreset.cssVars as CSSProperties),
@@ -202,7 +203,7 @@ export function MockCheckoutPage({
       data-comparing-original={comparingOriginal ? 'true' : 'false'}
       data-fixed={fixedLayout ? 'true' : 'false'}
       style={scopedStyle}
-      className="relative min-w-0 overflow-hidden rounded-sm border border-hairline p-4 sm:p-5"
+      className="relative min-w-0 overflow-hidden rounded-lg border border-hairline p-4 sm:p-5"
     >
       <style>{SCAN_KEYFRAMES}</style>
 
@@ -212,7 +213,7 @@ export function MockCheckoutPage({
           data-testid="inquest-scan-line"
           className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
         >
-          <div className="judex-scan-beam h-full w-full border-b-2 border-vermilion" />
+          <div className="judex-scan-beam h-full w-full border-b-2 border-[#ea5444]" />
         </div>
       ) : null}
 
@@ -236,7 +237,7 @@ export function MockCheckoutPage({
       </div>
 
       <div
-        className="grid min-w-0 grid-cols-1 gap-4 rounded-sm border p-4 md:grid-cols-[minmax(0,1fr)_220px]"
+        className="grid min-w-0 grid-cols-1 gap-4 rounded-lg border p-4 md:grid-cols-[minmax(0,1fr)_220px]"
         style={{
           backgroundColor: 'var(--mc-surface)',
           borderColor: 'var(--mc-border)',
@@ -274,7 +275,7 @@ export function MockCheckoutPage({
                 Billing email
               </span>
               <div
-                className="flex min-h-[44px] items-center rounded-sm border px-3 font-mono text-xs"
+                className="flex min-h-[44px] items-center rounded-md border px-3 font-mono text-xs"
                 style={{
                   backgroundColor: 'var(--mc-elevated)',
                   borderColor: 'var(--mc-border)',
@@ -298,7 +299,7 @@ export function MockCheckoutPage({
               </span>
               <div
                 className={cn(
-                  'promo-code-chip rounded-sm border px-2.5 py-1.5 font-mono text-xs',
+                  'promo-code-chip rounded-md border px-2.5 py-1.5 font-mono text-xs',
                   fixedLayout
                     ? 'max-w-full break-words'
                     : 'max-w-[168px] overflow-hidden whitespace-nowrap',
@@ -358,7 +359,7 @@ export function MockCheckoutPage({
                 onPin={onPinProbe}
               >
                 <span
-                  className="checkout-cta inline-flex min-h-[44px] w-full items-center justify-center rounded-sm px-5 text-sm font-semibold sm:w-auto"
+                  className="checkout-cta inline-flex min-h-[44px] w-full items-center justify-center rounded-md px-5 text-sm font-semibold sm:w-auto"
                   style={{
                     backgroundColor: 'var(--mc-accent)',
                     color: 'var(--mc-accent-ink)',
@@ -370,7 +371,7 @@ export function MockCheckoutPage({
 
               <div
                 className={cn(
-                  'support-toast rounded-sm border px-2.5 py-1.5 font-mono text-xs',
+                  'support-toast rounded-md border px-2.5 py-1.5 font-mono text-xs',
                   fixedLayout
                     ? 'mt-2 inline-flex items-center gap-1.5'
                     : 'pointer-events-none absolute right-0 -bottom-2.5 z-10 inline-flex items-center gap-1.5',
@@ -409,7 +410,7 @@ export function MockCheckoutPage({
             className="h-full"
           >
             <div
-              className="order-summary flex h-full min-w-0 flex-col justify-between gap-4 rounded-sm border p-4"
+              className="order-summary flex h-full min-w-0 flex-col justify-between gap-4 rounded-lg border p-4"
               style={{
                 backgroundColor: 'var(--mc-elevated)',
                 borderColor: 'var(--mc-border)',
@@ -425,7 +426,7 @@ export function MockCheckoutPage({
 
                 <div
                   className={cn(
-                    'sku-badge rounded-sm border px-2 py-1 font-mono text-xs whitespace-nowrap',
+                    'sku-badge rounded-md border px-2 py-1 font-mono text-xs whitespace-nowrap',
                     fixedLayout ? 'max-w-full truncate' : 'w-max translate-x-7',
                   )}
                   style={{
