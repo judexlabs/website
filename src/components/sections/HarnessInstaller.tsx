@@ -60,7 +60,12 @@ export function HarnessInstaller({
                       errorLabel="Copy failed"
                     />
                   </div>
-                  <pre className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink">
+                  <pre
+                    tabIndex={0}
+                    role="region"
+                    aria-label={`${tab.label} install command`}
+                    className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+                  >
                     <code>{tab.command}</code>
                   </pre>
                   {tab.note && <p className="text-xs leading-relaxed text-ink-muted">{tab.note}</p>}
@@ -79,7 +84,12 @@ export function HarnessInstaller({
                         errorLabel="Copy failed"
                       />
                     </div>
-                    <pre className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink">
+                    <pre
+                      tabIndex={0}
+                      role="region"
+                      aria-label={`${tab.label} secondary install command`}
+                      className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+                    >
                       <code>{tab.secondaryCommand}</code>
                     </pre>
                   </div>
@@ -98,7 +108,12 @@ export function HarnessInstaller({
                         errorLabel="Copy failed"
                       />
                     </div>
-                    <pre className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink">
+                    <pre
+                      tabIndex={0}
+                      role="region"
+                      aria-label={`${tab.label} MCP configuration`}
+                      className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+                    >
                       <code>{tab.configSnippet}</code>
                     </pre>
                   </div>

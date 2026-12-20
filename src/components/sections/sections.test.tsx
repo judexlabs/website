@@ -62,7 +62,12 @@ describe('HarnessInstaller', () => {
 
       const panel = screen.getByRole('tabpanel', { name: tab.label });
 
-      expect(panel.textContent).toContain(tab.command);
+      const commandRegion = within(panel).getByRole('region', {
+        name: `${tab.label} install command`,
+      });
+
+      expect(commandRegion.tabIndex).toBe(0);
+      expect(commandRegion.textContent).toContain(tab.command);
     }
 
     const otherTab = HARNESS_INSTALL_TABS.find((tab) => tab.id === 'other');
@@ -74,8 +79,18 @@ describe('HarnessInstaller', () => {
 
     const otherPanel = screen.getByRole('tabpanel', { name: 'Other Harnesses' });
 
-    expect(otherPanel.textContent).toContain(otherTab?.secondaryCommand ?? '');
-    expect(otherPanel.textContent).toContain(otherTab?.configSnippet ?? '');
+    const secondaryRegion = within(otherPanel).getByRole('region', {
+      name: 'Other Harnesses secondary install command',
+    });
+
+    const configRegion = within(otherPanel).getByRole('region', {
+      name: 'Other Harnesses MCP configuration',
+    });
+
+    expect(secondaryRegion.tabIndex).toBe(0);
+    expect(secondaryRegion.textContent).toContain(otherTab?.secondaryCommand ?? '');
+    expect(configRegion.tabIndex).toBe(0);
+    expect(configRegion.textContent).toContain(otherTab?.configSnippet ?? '');
 
     const fallbackLink = screen.getByRole('link', {
       name: /INSTALL\.md/,
