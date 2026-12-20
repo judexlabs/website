@@ -34,16 +34,27 @@ export function CopyButton({
   const [statusMessage, setStatusMessage] = useState('');
   const lastMessageRef = useRef('');
   const resetTimerRef = useRef<number | undefined>(undefined);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
+
     return () => {
+      isMountedRef.current = false;
+
       if (resetTimerRef.current !== undefined) {
         window.clearTimeout(resetTimerRef.current);
+
+        resetTimerRef.current = undefined;
       }
     };
   }, []);
 
   function announce(nextState: Exclude<FeedbackState, 'idle'>, baseLabel: string) {
+    if (!isMountedRef.current) {
+      return;
+    }
+
     if (resetTimerRef.current !== undefined) {
       window.clearTimeout(resetTimerRef.current);
     }
@@ -57,6 +68,10 @@ export function CopyButton({
     setStatusMessage(nextMessage);
 
     resetTimerRef.current = window.setTimeout(() => {
+      if (!isMountedRef.current) {
+        return;
+      }
+
       setFeedback('idle');
 
       setStatusMessage('');
@@ -76,7 +91,7 @@ export function CopyButton({
   }
 
   return (
-    <span className="inline-flex shrink-0 items-center gap-2">
+    <span className="relative inline-flex shrink-0 items-center">
       <button
         type="button"
         onClick={() => {
@@ -93,7 +108,7 @@ export function CopyButton({
         role="status"
         aria-live="polite"
         className={cn(
-          'pointer-events-none font-mono text-xs whitespace-nowrap transition-opacity duration-150 select-none',
+          'pointer-events-none absolute right-0 bottom-full z-20 mb-1.5 rounded-sm border border-hairline-strong bg-surface-elevated px-2 py-0.5 font-mono text-xs whitespace-nowrap transition-opacity duration-150 select-none',
           feedback === 'idle' ? 'opacity-0' : 'opacity-100',
           feedback === 'error' ? 'text-vermilion' : 'text-pass',
         )}

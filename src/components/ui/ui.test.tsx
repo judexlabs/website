@@ -28,6 +28,8 @@ describe('CopyButton', () => {
     const status = screen.getByRole('status');
 
     expect(button.contains(status)).toBe(false);
+    expect(status.className).toContain('absolute');
+    expect(button.parentElement?.className).toContain('relative');
 
     fireEvent.click(button);
 
