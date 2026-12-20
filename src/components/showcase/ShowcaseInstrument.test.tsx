@@ -100,6 +100,9 @@ describe('ShowcaseInstrument', () => {
     expect(standardLink.getAttribute('href')).toBe(
       'https://www.w3.org/TR/css-overflow-3/#overflow-properties',
     );
+
+    expect(standardLink.textContent).toContain('(opens in a new tab)');
+    expect(screen.getByTestId('inquest-verdict').getAttribute('aria-live')).toBe('polite');
   });
 
   it('02 Probe pins target on click and displays box model and spacing diagnostics', () => {
@@ -120,9 +123,25 @@ describe('ShowcaseInstrument', () => {
     expect(within(sidePanel).getByText('Spacing')).toBeTruthy();
     expect(within(sidePanel).getByText('Typography')).toBeTruthy();
     expect(within(sidePanel).getByText('Contrast')).toBeTruthy();
-    expect(within(sidePanel).getByText(/2\.85:1/)).toBeTruthy();
+    expect(within(sidePanel).getByText(/2\.85:1 · WARN/)).toBeTruthy();
     expect(within(sidePanel).getByText(/\b12px\b/)).toBeTruthy();
     expect(within(sidePanel).getByText(/\b16px\b/)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('probe-target-probe-heading'));
+
+    expect(within(sidePanel).getByText(/16\.01:1 · AAA/)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('probe-target-probe-email'));
+
+    expect(within(sidePanel).getByText(/14\.72:1 · AAA/)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('probe-target-probe-cta'));
+
+    expect(within(sidePanel).getByText(/5\.30:1 · AA/)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('probe-target-probe-summary'));
+
+    expect(within(sidePanel).getByText(/6\.55:1 · AA/)).toBeTruthy();
   });
 
   it('03 Theme switches presets, toggles Compare Original, and exposes :root CSS', () => {
@@ -170,10 +189,22 @@ describe('ShowcaseInstrument', () => {
     expect(viewport.getAttribute('data-fixed')).toBe('false');
     expect(screen.getByText(/4 rules patched/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /03 Verify/ }));
+    const verifyButton = screen.getByRole('button', { name: /03 Verify/ });
+
+    fireEvent.click(verifyButton);
 
     expect(viewport.getAttribute('data-fixed')).toBe('true');
-    expect(screen.getByText(/0 VETO · 0 WARN · VERIFIED/)).toBeTruthy();
+
+    const verdict = screen.getByTestId('mcp-verdict');
+
+    expect(verdict.getAttribute('aria-live')).toBe('polite');
+    expect(verdict.textContent).toBe('0 VETO · 0 WARN · VERIFIED');
+    expect(verdict.className).toContain('text-pass');
+
+    const activeBadge = within(verifyButton).getByText('active');
+
+    expect(activeBadge.className).toContain('text-ink');
+    expect(activeBadge.className).not.toContain('text-pass');
     expect(screen.getByText(/judex_run_inquest\(\{ showOverlay: false \}\)/)).toBeTruthy();
     expect(within(viewport).queryAllByTestId(/^defect-overlay-/)).toHaveLength(0);
   });
@@ -201,9 +232,21 @@ describe('ShowcaseInstrument', () => {
   it('04 MCP Loop defers VERIFIED verdict while scan is active', () => {
     render(<ShowcaseInstrument initialMode="mcp" prefersReducedMotion={false} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /03 Verify/ }));
+    const verifyButton = screen.getByRole('button', { name: /03 Verify/ });
 
-    expect(screen.getByTestId('inquest-scan-line')).toBeTruthy();
+    fireEvent.click(verifyButton);
+
+    const scanContainer = screen.getByTestId('inquest-scan-line');
+
+    expect(scanContainer.className).toContain('inset-0');
+    expect(scanContainer.className).toContain('overflow-hidden');
+    expect(scanContainer.firstElementChild?.className).toContain('judex-scan-beam');
+    expect(scanContainer.firstElementChild?.className).toContain('border-b-2');
+
+    const activeBadge = within(verifyButton).getByText('active');
+
+    expect(activeBadge.className).toContain('text-ink-muted');
+    expect(activeBadge.className).not.toContain('text-pass');
     expect(screen.getByTestId('mcp-verdict').textContent).toBe('Scanning 14 rules…');
     expect(screen.queryByText(/0 VETO · 0 WARN · VERIFIED/)).toBeNull();
   });

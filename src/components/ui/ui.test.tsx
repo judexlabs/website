@@ -29,6 +29,9 @@ describe('CopyButton', () => {
 
     expect(button.contains(status)).toBe(false);
     expect(status.className).toContain('absolute');
+    expect(status.className).toContain('top-full');
+    expect(status.className).toContain('right-0');
+    expect(status.className).toContain('mt-1.5');
     expect(button.parentElement?.className).toContain('relative');
 
     fireEvent.click(button);
@@ -36,6 +39,8 @@ describe('CopyButton', () => {
     await waitFor(() => {
       expect(copied).toEqual(['npx -y @judexlabs/browser-extension-mcp']);
       expect(status.textContent?.trim()).toBe('Copied');
+      expect(status.className).toContain('text-ink');
+      expect(status.className).not.toContain('text-pass');
     });
 
     expect((button as HTMLButtonElement).disabled).toBe(false);

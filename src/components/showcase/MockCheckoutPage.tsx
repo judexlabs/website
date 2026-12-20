@@ -30,8 +30,8 @@ const SCAN_KEYFRAMES = `
 @media (prefers-reduced-motion: no-preference) {
   @keyframes judex-optical-scan {
     0% { transform: translateY(-100%); opacity: 0.95; }
-    85% { transform: translateY(380px); opacity: 0.95; }
-    100% { transform: translateY(420px); opacity: 0; }
+    85% { transform: translateY(0%); opacity: 0.95; }
+    100% { transform: translateY(100%); opacity: 0; }
   }
   .judex-scan-beam {
     animation: judex-optical-scan 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -210,8 +210,10 @@ export function MockCheckoutPage({
         <div
           aria-hidden="true"
           data-testid="inquest-scan-line"
-          className="judex-scan-beam pointer-events-none absolute inset-x-0 top-0 z-30 h-0.5 bg-vermilion"
-        />
+          className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+        >
+          <div className="judex-scan-beam h-full w-full border-b-2 border-vermilion" />
+        </div>
       ) : null}
 
       <div

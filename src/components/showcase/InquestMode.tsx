@@ -168,7 +168,11 @@ export function InquestMode({ prefersReducedMotion }: InquestModeProps) {
             <span className="font-mono text-xs font-medium text-ink-muted uppercase">Verdict</span>
             <span className="font-mono text-xs text-ink-muted tabular-nums">11ms · 14 rules</span>
           </div>
-          <p data-testid="inquest-verdict" className="font-mono text-sm font-semibold tabular-nums">
+          <p
+            data-testid="inquest-verdict"
+            aria-live="polite"
+            className="font-mono text-sm font-semibold tabular-nums"
+          >
             {scanning ? (
               <span className="text-ink">Scanning 14 rules…</span>
             ) : defectsVisible ? (
@@ -219,7 +223,7 @@ export function InquestMode({ prefersReducedMotion }: InquestModeProps) {
               rel="noopener noreferrer"
               className="mt-1 inline-flex w-fit items-center gap-1 font-mono text-xs font-medium text-vermilion underline decoration-vermilion/50 underline-offset-4 hover:decoration-vermilion focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              {focusedDefect.standardLabel} ↗
+              {focusedDefect.standardLabel} ↗<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         ) : (

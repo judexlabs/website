@@ -110,7 +110,9 @@ export function McpLoopMode({ prefersReducedMotion }: McpLoopModeProps) {
                       'text-xs uppercase',
                       isActive
                         ? step.verdictTone === 'pass'
-                          ? 'text-pass'
+                          ? scanning
+                            ? 'text-ink-muted'
+                            : 'text-ink'
                           : step.verdictTone === 'warn'
                             ? 'text-warn'
                             : 'text-vermilion'
@@ -130,6 +132,7 @@ export function McpLoopMode({ prefersReducedMotion }: McpLoopModeProps) {
           <p className="text-xs leading-relaxed text-ink-muted">{activeStep.summary}</p>
           <p
             data-testid="mcp-verdict"
+            aria-live="polite"
             className={cn(
               'rounded-sm border border-hairline bg-surface-elevated px-2.5 py-2 font-mono text-xs font-semibold tabular-nums',
               scanning

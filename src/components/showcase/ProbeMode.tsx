@@ -5,6 +5,24 @@ import { MockCheckoutPage } from './MockCheckoutPage';
 
 const DEFAULT_PRESET = THEME_PRESETS[0];
 
+function formatContrastBadge(ratio: string, status: 'pass' | 'warn') {
+  if (status !== 'pass') {
+    return 'WARN';
+  }
+
+  const numericRatio = Number.parseFloat(ratio);
+
+  if (numericRatio >= 7) {
+    return 'AAA';
+  }
+
+  if (numericRatio >= 4.5) {
+    return 'AA';
+  }
+
+  return 'WARN';
+}
+
 export function ProbeMode() {
   const [pinnedProbeId, setPinnedProbeId] = useState<string>('probe-heading');
   const [hoveredProbeId, setHoveredProbeId] = useState<string | null>(null);
@@ -99,7 +117,7 @@ export function ProbeMode() {
               )}
             >
               {activeTarget.contrast.ratio} ·{' '}
-              {activeTarget.contrast.status === 'pass' ? 'PASS' : 'WARN'}
+              {formatContrastBadge(activeTarget.contrast.ratio, activeTarget.contrast.status)}
             </span>
           </div>
           <p className="font-mono text-xs text-ink-muted tabular-nums">
