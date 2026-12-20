@@ -25,32 +25,31 @@ function createMemoryStorage(initialEntries: Record<string, string> = {}) {
 
 function createFakeMatchMedia(initialDark: boolean) {
   let matches = initialDark;
-  const listeners = new Set<(event: { matches: boolean }) => void>();
+  const listeners = new Set<(event: MediaQueryListEvent) => void>();
 
   const mediaQuery = {
-    media: '(prefers-color-scheme: dark)',
     get matches() {
       return matches;
     },
-    addEventListener(type: string, listener: (event: { matches: boolean }) => void) {
-      if (type === 'change') {
-        listeners.add(listener);
+    addEventListener(type: string, listener: EventListenerOrEventListenerObject) {
+      if (type === 'change' && typeof listener === 'function') {
+        listeners.add(listener as (event: MediaQueryListEvent) => void);
       }
     },
-    removeEventListener(type: string, listener: (event: { matches: boolean }) => void) {
-      if (type === 'change') {
-        listeners.delete(listener);
+    removeEventListener(type: string, listener: EventListenerOrEventListenerObject) {
+      if (type === 'change' && typeof listener === 'function') {
+        listeners.delete(listener as (event: MediaQueryListEvent) => void);
       }
     },
   };
 
   return {
-    matchMedia: () => mediaQuery as unknown as MediaQueryList,
+    matchMedia: () => mediaQuery,
     setDark(nextDark: boolean) {
       matches = nextDark;
 
       for (const listener of listeners) {
-        listener({ matches });
+        listener({ matches } as MediaQueryListEvent);
       }
     },
     listenerCount() {
@@ -82,12 +81,11 @@ function setupThemeDom() {
   return { trigger, group, colorSchemeMeta, themeColorMeta };
 }
 
-const originalMatchMedia = window.matchMedia;
-
 afterEach(() => {
-  window.matchMedia = originalMatchMedia;
   document.head.innerHTML = '';
+
   document.body.innerHTML = '';
+
   delete document.documentElement.dataset.theme;
 });
 
@@ -97,9 +95,7 @@ describe('theme controller', () => {
     const storage = createMemoryStorage();
     const fakeMedia = createFakeMatchMedia(false);
 
-    window.matchMedia = fakeMedia.matchMedia;
-
-    const cleanup = initThemeController(storage);
+    const cleanup = initThemeController(storage, fakeMedia.matchMedia);
 
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(trigger.dataset.themeMode).toBe('system');
@@ -117,6 +113,7 @@ describe('theme controller', () => {
     expect(themeColorMeta.getAttribute('content')).toBe('#0f1013');
 
     storage.removeItem(THEME_STORAGE_KEY);
+
     window.dispatchEvent(new StorageEvent('storage', { key: THEME_STORAGE_KEY }));
 
     expect(document.documentElement.dataset.theme).toBeUndefined();
@@ -128,6 +125,7 @@ describe('theme controller', () => {
     cleanup();
 
     storage.setItem(THEME_STORAGE_KEY, 'dark');
+
     window.dispatchEvent(new StorageEvent('storage', { key: THEME_STORAGE_KEY }));
 
     expect(document.documentElement.dataset.theme).toBeUndefined();
@@ -139,9 +137,7 @@ describe('theme controller', () => {
     const storage = createMemoryStorage();
     const fakeMedia = createFakeMatchMedia(false);
 
-    window.matchMedia = fakeMedia.matchMedia;
-
-    const cleanup = initThemeController(storage);
+    const cleanup = initThemeController(storage, fakeMedia.matchMedia);
 
     expect(themeColorMeta.getAttribute('content')).toBe('#faf9f6');
 

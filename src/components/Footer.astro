@@ -16,23 +16,23 @@ const footerLinks = [
 ] as const;
 ---
 
-<footer class="border-t border-hairline bg-surface">
-  <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between md:px-8">
-    <div class="flex shrink-0 items-center gap-2.5">
-      <JudexMark size={20} />
-      <span class="font-mono text-xs tracking-[0.06em] whitespace-nowrap text-ink-muted">
+<footer class="mt-auto border-t border-hairline bg-canvas">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <div class="flex shrink-0 items-center gap-2">
+      <JudexMark size={18} />
+      <span class="font-mono text-xs tracking-[0.04em] whitespace-nowrap text-ink-muted">
         Judex Labs — 2026
       </span>
     </div>
 
-    <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-1">
+    <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
       {
         footerLinks.map((link) => (
           <a
             href={link.href}
             target={link.external ? '_blank' : undefined}
             rel={link.external ? 'noopener noreferrer' : undefined}
-            class="inline-flex min-h-[44px] items-center text-sm whitespace-nowrap text-ink-muted transition-opacity duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            class="judex-motion-color inline-flex min-h-8 items-center whitespace-nowrap text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {link.label}
             {link.external && <span class="sr-only"> (opens in a new tab)</span>}

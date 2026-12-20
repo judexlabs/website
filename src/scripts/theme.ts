@@ -32,12 +32,16 @@ function getDefaultStorage() {
   }
 }
 
-function getPrefersDarkMedia() {
+type MatchMediaFn = (
+  query: string,
+) => Pick<MediaQueryList, 'matches' | 'addEventListener' | 'removeEventListener'>;
+
+function getDefaultMatchMedia() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return null;
   }
 
-  return window.matchMedia('(prefers-color-scheme: dark)');
+  return ((query: string) => window.matchMedia(query)) satisfies MatchMediaFn;
 }
 
 function updateThemeColorMeta(pref: ThemePreference, prefersDark: boolean) {
@@ -48,7 +52,11 @@ function updateThemeColorMeta(pref: ThemePreference, prefersDark: boolean) {
   }
 }
 
-export function applyTheme(pref: ThemePreference, groups: readonly MenuRadioGroupElement[]) {
+export function applyTheme(
+  pref: ThemePreference,
+  groups: readonly MenuRadioGroupElement[],
+  matchMedia: MatchMediaFn | null = getDefaultMatchMedia(),
+) {
   const root = document.documentElement;
 
   if (pref === 'light' || pref === 'dark') {
@@ -63,7 +71,7 @@ export function applyTheme(pref: ThemePreference, groups: readonly MenuRadioGrou
     colorSchemeMeta.setAttribute('content', resolveMetaColorScheme(pref));
   }
 
-  const prefersDark = getPrefersDarkMedia()?.matches ?? false;
+  const prefersDark = matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 
   updateThemeColorMeta(pref, prefersDark);
 
@@ -80,7 +88,10 @@ export function applyTheme(pref: ThemePreference, groups: readonly MenuRadioGrou
   }
 }
 
-export function initThemeController(storage: ThemeStorage | null = getDefaultStorage()) {
+export function initThemeController(
+  storage: ThemeStorage | null = getDefaultStorage(),
+  matchMedia: MatchMediaFn | null = getDefaultMatchMedia(),
+) {
   const groups = Array.from(
     document.querySelectorAll<MenuRadioGroupElement>('[data-theme-radio-group]'),
   );
@@ -97,7 +108,7 @@ export function initThemeController(storage: ThemeStorage | null = getDefaultSto
     }
   }
 
-  applyTheme(readThemePreference(storage), groups);
+  applyTheme(readThemePreference(storage), groups, matchMedia);
 
   let syncing = false;
 
@@ -112,7 +123,7 @@ export function initThemeController(storage: ThemeStorage | null = getDefaultSto
       try {
         writeThemePreference(nextValue, storage);
 
-        applyTheme(nextValue, groups);
+        applyTheme(nextValue, groups, matchMedia);
       } finally {
         syncing = false;
       }
@@ -127,7 +138,7 @@ export function initThemeController(storage: ThemeStorage | null = getDefaultSto
     syncing = true;
 
     try {
-      applyTheme(readThemePreference(storage), groups);
+      applyTheme(readThemePreference(storage), groups, matchMedia);
     } finally {
       syncing = false;
     }
@@ -135,7 +146,7 @@ export function initThemeController(storage: ThemeStorage | null = getDefaultSto
 
   window.addEventListener('storage', handleStorage);
 
-  const mediaQuery = getPrefersDarkMedia();
+  const mediaQuery = matchMedia?.('(prefers-color-scheme: dark)') ?? null;
 
   const handleMediaChange = (event: MediaQueryListEvent) => {
     const current = readThemePreference(storage);
@@ -154,6 +165,9 @@ export function initThemeController(storage: ThemeStorage | null = getDefaultSto
   };
 }
 
-if (typeof document !== 'undefined' && document.querySelector('[data-theme-radio-group]') !== null) {
+if (
+  typeof document !== 'undefined' &&
+  document.querySelector('[data-theme-radio-group]') !== null
+) {
   initThemeController();
 }

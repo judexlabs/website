@@ -40,9 +40,37 @@ const structuredData = [organizationJsonLd, ...jsonLd];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" data-theme-color content="#faf9f6" />
+    <script is:inline>
+      try {
+        var themePref = localStorage.getItem('judex-website-theme');
+        var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+        var themeColorMeta = document.querySelector('meta[data-theme-color]');
+        var prefersDark =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (themePref === 'light' || themePref === 'dark') {
+          document.documentElement.dataset.theme = themePref;
+          if (colorSchemeMeta) {
+            colorSchemeMeta.setAttribute('content', themePref);
+          }
+          if (themeColorMeta) {
+            themeColorMeta.setAttribute('content', themePref === 'dark' ? '#0f1013' : '#faf9f6');
+          }
+        } else {
+          delete document.documentElement.dataset.theme;
+          if (colorSchemeMeta) {
+            colorSchemeMeta.setAttribute('content', 'light dark');
+          }
+          if (themeColorMeta) {
+            themeColorMeta.setAttribute('content', prefersDark ? '#0f1013' : '#faf9f6');
+          }
+        }
+      } catch {}
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0F1013" />
     <link rel="canonical" href={canonicalUrl} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -72,10 +100,10 @@ const structuredData = [organizationJsonLd, ...jsonLd];
       ))
     }
   </head>
-  <body class="flex min-h-svh flex-col bg-canvas text-ink">
+  <body class="flex min-h-svh flex-col bg-canvas text-ink antialiased">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-sm focus:bg-ink focus:px-4 focus:text-sm focus:font-medium focus:text-canvas focus:outline-2 focus:outline-offset-2 focus:outline-vermilion"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-hairline-strong focus:bg-surface focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-accent"
     >
       Skip to content
     </a>
@@ -84,5 +112,9 @@ const structuredData = [organizationJsonLd, ...jsonLd];
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/menus';
+      import '../scripts/theme';
+    </script>
   </body>
 </html>

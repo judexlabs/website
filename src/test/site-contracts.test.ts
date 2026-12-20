@@ -50,6 +50,13 @@ describe('SITE_CONFIG contract', () => {
     expect(SITE_CONFIG.siteUrl).toBe('https://judexlabs.com');
     expect(SITE_CONFIG.docsUrl).toBe('https://docs.judexlabs.com');
     expect(SITE_CONFIG.docsIsFallback).toBe(false);
+    expect(SITE_CONFIG.docsRulesUrl).toBe('https://docs.judexlabs.com/browser-extension/rules');
+
+    expect(SITE_CONFIG.docsRuleGroupUrls).toEqual({
+      'hard-defects': 'https://docs.judexlabs.com/browser-extension/rules/hard-defects',
+      'visual-order': 'https://docs.judexlabs.com/browser-extension/rules/visual-order',
+      'interaction-craft': 'https://docs.judexlabs.com/browser-extension/rules/interaction-craft',
+    });
 
     expect(SITE_CONFIG.mcpInstallUrl).toBe(
       'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md',
@@ -64,6 +71,8 @@ describe('SITE_CONFIG contract', () => {
     const configuredUrls = [
       SITE_CONFIG.siteUrl,
       SITE_CONFIG.docsUrl,
+      SITE_CONFIG.docsRulesUrl,
+      ...Object.values(SITE_CONFIG.docsRuleGroupUrls),
       SITE_CONFIG.githubOrgUrl,
       SITE_CONFIG.mcpRepoUrl,
       SITE_CONFIG.mcpInstallUrl,
