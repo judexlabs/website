@@ -321,6 +321,19 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
 
       expect(html, `${route} anti-FOUC storage key`).toContain('judex-website-theme');
       expect(html, `${route} hamur-menu switcher`).toContain('<hamur-menu');
+
+      expect(html, `${route} hamur-menu-positioner starts hidden`).toMatch(
+        /<hamur-menu-positioner\b[^>]*\bhidden\b/i,
+      );
+
+      const indicatorTags = html.match(/<hamur-menu-radio-item-indicator\b[^>]*>/gi) ?? [];
+
+      expect(indicatorTags, `${route} 3 radio indicators`).toHaveLength(3);
+
+      for (const tag of indicatorTags) {
+        expect(tag, `${route} radio indicator starts hidden`).toMatch(/\bhidden\b/i);
+      }
+
       expect(html, `${route} must not contain native <select>`).not.toMatch(/<select[\s>]/i);
     }
 
@@ -333,5 +346,6 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     const combinedCss = cssFiles.map((filePath) => readFileSync(filePath, 'utf8')).join('\n');
 
     expect(combinedCss).toContain(':where([popover])');
+    expect(combinedCss).toContain(':not(:defined)');
   });
 });

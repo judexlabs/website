@@ -134,6 +134,10 @@
     color: inherit;
   }
 
+  :where(hamur-menu, hamur-menu-trigger):not(:defined) {
+    display: contents;
+  }
+
   html,
   body {
     overflow-x: clip;
