@@ -1,0 +1,131 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { CopyButton } from './copy-button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('CopyButton', () => {
+  it('CopyButton copies text and transitions to copied label', async () => {
+    const copied: string[] = [];
+
+    const writeText = async (value: string) => {
+      copied.push(value);
+    };
+
+    render(
+      <CopyButton
+        text="npx -y @judexlabs/browser-extension-mcp"
+        label="Copy command"
+        copiedLabel="Copied"
+        writeText={writeText}
+      />,
+    );
+
+    const button = screen.getByRole('button', { name: 'Copy command' });
+    const status = screen.getByRole('status');
+
+    expect(button.contains(status)).toBe(false);
+
+    fireEvent.click(button);
+
+    await waitFor(() => {
+      expect(copied).toEqual(['npx -y @judexlabs/browser-extension-mcp']);
+      expect(status.textContent?.trim()).toBe('Copied');
+    });
+
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('CopyButton surfaces fallback error feedback when clipboard rejects', async () => {
+    let attempts = 0;
+
+    const writeText = async () => {
+      attempts += 1;
+
+      throw new Error('Clipboard permission denied');
+    };
+
+    render(
+      <CopyButton
+        text="https://judexlabs.com"
+        label="Copy URL"
+        errorLabel="Copy failed"
+        writeText={writeText}
+      />,
+    );
+
+    const button = screen.getByRole('button', { name: 'Copy URL' });
+    const status = screen.getByRole('status');
+
+    fireEvent.click(button);
+
+    await waitFor(() => {
+      expect(attempts).toBe(1);
+      expect(status.textContent?.trim()).toBe('Copy failed');
+    });
+
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.click(button);
+
+    await waitFor(() => {
+      expect(attempts).toBe(2);
+    });
+  });
+});
+
+describe('Tabs', () => {
+  it('Tabs switches panels via click and keyboard arrows', async () => {
+    render(
+      <Tabs defaultValue="inquest">
+        <TabsList aria-label="Inspection modes">
+          <TabsTrigger value="inquest">01 Inquest</TabsTrigger>
+          <TabsTrigger value="probe">02 Probe</TabsTrigger>
+          <TabsTrigger value="theme">03 Theme</TabsTrigger>
+        </TabsList>
+        <TabsContent value="inquest">Inquest panel content</TabsContent>
+        <TabsContent value="probe">Probe panel content</TabsContent>
+        <TabsContent value="theme">Theme panel content</TabsContent>
+      </Tabs>,
+    );
+
+    const tablist = screen.getByRole('tablist', { name: 'Inspection modes' });
+
+    expect(tablist).toBeTruthy();
+
+    const inquestTab = screen.getByRole('tab', { name: '01 Inquest' });
+    const probeTab = screen.getByRole('tab', { name: '02 Probe' });
+    const themeTab = screen.getByRole('tab', { name: '03 Theme' });
+
+    expect(inquestTab.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText('Inquest panel content')).toBeTruthy();
+    expect(screen.queryByText('Probe panel content')).toBeNull();
+
+    fireEvent.click(probeTab);
+
+    expect(probeTab.getAttribute('aria-selected')).toBe('true');
+    expect(inquestTab.getAttribute('aria-selected')).toBe('false');
+    expect(screen.getByText('Probe panel content')).toBeTruthy();
+    expect(screen.queryByText('Inquest panel content')).toBeNull();
+
+    probeTab.focus();
+
+    fireEvent.keyDown(probeTab, { key: 'ArrowRight' });
+
+    await waitFor(() => {
+      expect(themeTab.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByText('Theme panel content')).toBeTruthy();
+      expect(screen.queryByText('Probe panel content')).toBeNull();
+    });
+
+    fireEvent.keyDown(themeTab, { key: 'ArrowLeft' });
+
+    await waitFor(() => {
+      expect(probeTab.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByText('Probe panel content')).toBeTruthy();
+    });
+  });
+});

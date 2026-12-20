@@ -1,0 +1,44 @@
+---
+import { SITE_CONFIG } from '@/config/site';
+import JudexMark from './JudexMark.astro';
+
+const footerLinks = [
+  { label: 'Docs', href: SITE_CONFIG.docsUrl, external: true },
+  { label: 'GitHub', href: SITE_CONFIG.githubOrgUrl, external: true },
+  { label: 'browser-extension-mcp', href: SITE_CONFIG.mcpRepoUrl, external: true },
+  { label: 'Privacy', href: '/privacy', external: false },
+  { label: 'Extension Privacy', href: '/privacy/browser-extension', external: false },
+  {
+    label: SITE_CONFIG.emails.support,
+    href: `mailto:${SITE_CONFIG.emails.support}`,
+    external: false,
+  },
+] as const;
+---
+
+<footer class="border-t border-hairline bg-surface">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between md:px-8">
+    <div class="flex shrink-0 items-center gap-2.5">
+      <JudexMark size={20} />
+      <span class="font-mono text-xs tracking-[0.06em] whitespace-nowrap text-ink-muted">
+        Judex Labs — 2026
+      </span>
+    </div>
+
+    <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-1">
+      {
+        footerLinks.map((link) => (
+          <a
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+            class="inline-flex min-h-[44px] items-center text-sm whitespace-nowrap text-ink-muted transition-opacity duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {link.label}
+            {link.external && <span class="sr-only"> (opens in a new tab)</span>}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</footer>

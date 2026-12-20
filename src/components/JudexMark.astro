@@ -1,0 +1,30 @@
+---
+import {
+  JUDEX_MARK_ACCENT_PATH,
+  JUDEX_MARK_PRIMARY_PATH,
+  JUDEX_MARK_VIEWBOX,
+} from '@/lib/brand-mark';
+
+interface Props {
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { size = 24, class: className, label } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox={JUDEX_MARK_VIEWBOX}
+  fill="none"
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <path d={JUDEX_MARK_PRIMARY_PATH} fill="var(--color-ink)" />
+  <path d={JUDEX_MARK_ACCENT_PATH} fill="var(--color-vermilion)" />
+</svg>

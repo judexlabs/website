@@ -1,0 +1,68 @@
+---
+import { SITE_CONFIG } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — Page Not Found | Judex Labs"
+  description="The requested page could not be found on judexlabs.com."
+  canonicalPath="/404"
+  noindex={true}
+>
+  <section class="mx-auto flex w-full max-w-3xl flex-col justify-center px-4 py-20 sm:px-6 sm:py-28 md:px-8">
+    <div class="relative rounded-sm border border-hairline bg-surface p-8 sm:p-12">
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-px -left-px h-3 w-3 border-t border-l border-vermilion"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-px -right-px h-3 w-3 border-t border-r border-hairline-strong"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute -bottom-px -left-px h-3 w-3 border-b border-l border-hairline-strong"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-px -bottom-px h-3 w-3 border-r border-b border-vermilion"
+      ></span>
+
+      <p class="font-mono text-sm tracking-[0.14em] tabular-nums text-vermilion">
+        404 / ROUTE NOT FOUND
+      </p>
+      <h1 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-5xl">
+        Page not found
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-ink-muted">
+        The address you requested does not exist on judexlabs.com. Return to the main portal or
+        jump directly to installation docs and source repositories.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a
+          href="/"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-ink px-5 text-sm font-medium whitespace-nowrap text-canvas transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          Return Home
+        </a>
+        <a
+          href={SITE_CONFIG.docsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-sm border border-hairline-strong bg-surface-elevated px-5 text-sm font-medium whitespace-nowrap text-ink transition-opacity duration-150 hover:border-ink/40 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          Docs ↗<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a
+          href={SITE_CONFIG.githubOrgUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-sm border border-hairline-strong bg-surface-elevated px-5 text-sm font-medium whitespace-nowrap text-ink transition-opacity duration-150 hover:border-ink/40 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          GitHub ↗<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

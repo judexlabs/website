@@ -1,0 +1,279 @@
+---
+import { SITE_CONFIG } from '@/config/site';
+import {
+  CHROME_DATA_USE_CERTIFICATIONS,
+  EXTENSION_DATA_DISCLOSURES,
+  EXTENSION_PERMISSIONS,
+  FIREFOX_DATA_COLLECTION_PERMISSIONS,
+} from '@/data/privacy-extension';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const firefoxJson = JSON.stringify(FIREFOX_DATA_COLLECTION_PERMISSIONS, null, 2);
+const issuesUrl = `${SITE_CONFIG.mcpRepoUrl}/issues`;
+---
+
+<BaseLayout
+  title="Judex Browser Extension Privacy Policy — Judex Labs"
+  description="Store-submission privacy policy for the Judex MV3 browser extension (Chrome, Edge, Firefox): zero Judex telemetry, full permissions table, and Firefox data collection disclosure."
+  canonicalPath="/privacy/browser-extension"
+>
+  <article class="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 sm:py-20 md:px-8">
+    <header class="border-b border-hairline pb-8">
+      <a
+        href="/privacy"
+        class="inline-flex min-h-[44px] items-center font-mono text-xs text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        ← Judex Labs Privacy Policy
+      </a>
+      <h1 class="mt-3 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
+        Judex Browser Extension Privacy Policy
+      </h1>
+      <dl class="mt-6 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt class="font-mono text-xs text-ink-muted">Package</dt>
+          <dd class="mt-1 text-ink">Judex (Chrome / Edge / Firefox MV3)</dd>
+        </div>
+        <div>
+          <dt class="font-mono text-xs text-ink-muted">Version</dt>
+          <dd class="mt-1 font-mono tabular-nums text-ink">{SITE_CONFIG.version}</dd>
+        </div>
+        <div>
+          <dt class="font-mono text-xs text-ink-muted">Effective Date</dt>
+          <dd class="mt-1 tabular-nums text-ink">{SITE_CONFIG.effectiveDate}</dd>
+        </div>
+        <div>
+          <dt class="font-mono text-xs text-ink-muted">Contacts</dt>
+          <dd class="mt-1 flex flex-col gap-0.5 text-ink">
+            <a
+              href={`mailto:${SITE_CONFIG.emails.privacy}`}
+              class="font-mono text-xs underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              {SITE_CONFIG.emails.privacy}
+            </a>
+            <a
+              href={`mailto:${SITE_CONFIG.emails.support}`}
+              class="font-mono text-xs underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              {SITE_CONFIG.emails.support}
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <aside
+      aria-label="Zero-telemetry summary"
+      class="mt-8 rounded-sm border border-pass/40 bg-surface p-5"
+    >
+      <p class="font-mono text-xs tracking-[0.1em] text-pass uppercase">Local-First Guarantee</p>
+      <p class="mt-2 text-base leading-relaxed text-ink">
+        Judex Labs operates no telemetry, analytics, or backend collection servers for the Judex
+        browser extension. Core audits run 100% locally in your browser.
+      </p>
+    </aside>
+
+    <div class="mt-12 space-y-12">
+      <section aria-labelledby="data-summary-heading">
+        <h2 id="data-summary-heading" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+          1. Data Processing Summary
+        </h2>
+        <div
+          tabindex="0"
+          role="region"
+          aria-labelledby="data-summary-caption"
+          class="mt-4 overflow-x-auto rounded-sm border border-hairline bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+            <caption
+              id="data-summary-caption"
+              class="border-b border-hairline px-4 py-3 text-left font-mono text-xs text-ink-muted"
+            >
+              Data processed by feature mode in Judex v{SITE_CONFIG.version}
+            </caption>
+            <thead>
+              <tr class="border-b border-hairline bg-surface-elevated">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                  Feature Mode
+                </th>
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                  Data Processed
+                </th>
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                  Transmitted Off-Device
+                </th>
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                  Destination
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              {
+                EXTENSION_DATA_DISCLOSURES.map((row) => (
+                  <tr>
+                    <th scope="row" class="px-4 py-3.5 align-top font-medium text-ink">
+                      {row.featureMode}
+                    </th>
+                    <td class="px-4 py-3.5 align-top text-ink-muted">{row.dataProcessed}</td>
+                    <td class="px-4 py-3.5 align-top text-ink-muted">{row.transmittedOffDevice}</td>
+                    <td class="px-4 py-3.5 align-top font-mono text-xs text-ink-muted">
+                      {row.destination}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="permissions-heading">
+        <h2 id="permissions-heading" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+          2. Permissions Explained
+        </h2>
+        <div
+          tabindex="0"
+          role="region"
+          aria-labelledby="permissions-caption"
+          class="mt-4 overflow-x-auto rounded-sm border border-hairline bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <table class="w-full min-w-[720px] border-collapse text-left text-sm">
+            <caption
+              id="permissions-caption"
+              class="border-b border-hairline px-4 py-3 text-left font-mono text-xs text-ink-muted"
+            >
+              Browser extension permissions and host permissions ({EXTENSION_PERMISSIONS.length}{' '}
+              total)
+            </caption>
+            <thead>
+              <tr class="border-b border-hairline bg-surface-elevated">
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                  Permission
+                </th>
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                  Type
+                </th>
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                  Applies To
+                </th>
+                <th scope="col" class="px-4 py-3 font-mono text-xs font-medium text-ink">
+                  Justification
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              {
+                EXTENSION_PERMISSIONS.map((row) => (
+                  <tr>
+                    <th
+                      scope="row"
+                      class="px-4 py-3.5 align-top font-mono text-xs font-medium whitespace-nowrap text-ink"
+                    >
+                      {row.permission}
+                    </th>
+                    <td class="px-4 py-3.5 align-top font-mono text-xs whitespace-nowrap text-ink-muted">
+                      {row.type}
+                    </td>
+                    <td class="px-4 py-3.5 align-top whitespace-nowrap text-ink-muted">
+                      {row.appliesTo}
+                    </td>
+                    <td class="px-4 py-3.5 align-top leading-relaxed text-ink-muted">
+                      {row.justification}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="chrome-cert-heading">
+        <h2 id="chrome-cert-heading" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+          3. Chrome Web Store Data Use Certification
+        </h2>
+        <ul class="mt-4 list-disc space-y-2.5 pl-5 text-base leading-relaxed text-ink-muted">
+          {CHROME_DATA_USE_CERTIFICATIONS.map((item) => <li class="text-ink">{item}</li>)}
+        </ul>
+        <p class="mt-4 text-base leading-relaxed text-ink-muted">
+          The use of information received from browser APIs adheres to the{' '}
+          <strong class="font-medium text-ink">Chrome Web Store Limited Use</strong> requirements,
+          including the restrictions on transfer, advertising, and unrelated processing.
+        </p>
+      </section>
+
+      <section aria-labelledby="firefox-disclosure-heading">
+        <h2
+          id="firefox-disclosure-heading"
+          class="text-xl font-semibold tracking-[-0.01em] text-ink"
+        >
+          4. Firefox <code class="font-mono text-base">data_collection_permissions</code> Disclosure
+        </h2>
+        <pre
+          class="mt-4 overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-4 font-mono text-xs leading-relaxed text-ink"
+        ><code>{firefoxJson}</code></pre>
+        <p class="mt-4 text-base leading-relaxed text-ink-muted">
+          No data collection is required to install or run core audits (
+          <code class="font-mono text-sm text-ink">required: [&quot;none&quot;]</code>). The
+          optional <code class="font-mono text-sm text-ink">websiteContent</code> permission covers
+          user-initiated BYOK AI critique requests only. Firefox users can inspect or revoke this
+          permission at any time under{' '}
+          <code class="font-mono text-sm text-ink">about:addons</code> → Permissions and Data.
+        </p>
+      </section>
+
+      <section
+        aria-labelledby="extension-contact-heading"
+        class="rounded-sm border border-hairline bg-surface p-6"
+      >
+        <h2
+          id="extension-contact-heading"
+          class="text-xl font-semibold tracking-[-0.01em] text-ink"
+        >
+          5. Operator, Retention &amp; Contact
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-ink-muted">
+          The Judex browser extension is maintained by{' '}
+          <strong class="font-medium text-ink">Judex Labs</strong>, an independent developer
+          project. Privacy inquiries and access, correction, or deletion requests can be sent to{' '}
+          <a
+            href={`mailto:${SITE_CONFIG.emails.privacy}`}
+            class="font-mono text-sm text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {SITE_CONFIG.emails.privacy}
+          </a>
+          ; we respond within <strong class="font-medium text-ink">30 days</strong>. Consistent with
+          the{' '}
+          <a
+            href="/privacy"
+            class="text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Judex Labs Privacy Policy
+          </a>
+          , direct support and privacy emails are kept only as long as needed to resolve the
+          request and for at most <strong class="font-medium text-ink">3 months</strong> after
+          resolution (or deleted earlier on request).
+        </p>
+        <p class="mt-3 text-base leading-relaxed text-ink-muted">
+          For general support or bug reports, email{' '}
+          <a
+            href={`mailto:${SITE_CONFIG.emails.support}`}
+            class="font-mono text-sm text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {SITE_CONFIG.emails.support}
+          </a>{' '}
+          or open an issue at{' '}
+          <a
+            href={issuesUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            github.com/judexlabs/browser-extension-mcp/issues
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          .
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

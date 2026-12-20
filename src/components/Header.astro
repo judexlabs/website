@@ -1,0 +1,59 @@
+---
+import { SITE_CONFIG } from '@/config/site';
+import JudexMark from './JudexMark.astro';
+
+const navLinks = [
+  { label: 'Philosophy', href: '/#philosophy', external: false },
+  { label: 'Showcase', href: '/#showcase', external: false },
+  { label: 'MCP', href: '/#mcp', external: false },
+  { label: 'Docs', href: SITE_CONFIG.docsUrl, external: true },
+  { label: 'GitHub', href: SITE_CONFIG.githubOrgUrl, external: true },
+] as const;
+---
+
+<header class="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 sm:px-6 md:flex-nowrap md:px-8">
+    <a
+      href="/"
+      class="order-1 inline-flex min-h-[44px] shrink-0 items-center gap-2.5 py-2 text-ink transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    >
+      <JudexMark size={22} />
+      <span class="font-mono text-xs font-semibold tracking-[0.14em] whitespace-nowrap">
+        JUDEX LABS
+      </span>
+    </a>
+
+    <a
+      href="/#install"
+      class="order-2 inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-sm bg-ink px-4 text-sm font-medium whitespace-nowrap text-canvas transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:order-3"
+    >
+      Get Extension
+    </a>
+
+    <nav
+      aria-label="Primary navigation"
+      class="order-3 flex w-full flex-nowrap items-center gap-1 overflow-x-auto border-t border-hairline md:order-2 md:w-auto md:gap-2 md:overflow-visible md:border-t-0"
+    >
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+            class="inline-flex min-h-[44px] shrink-0 items-center gap-1 px-2.5 text-sm whitespace-nowrap text-ink-muted transition-opacity duration-150 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink md:px-3"
+          >
+            <span>{link.label}</span>
+            {link.external && (
+              <>
+                <span aria-hidden="true" class="font-mono text-xs">
+                  ↗
+                </span>
+                <span class="sr-only">(opens in a new tab)</span>
+              </>
+            )}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
