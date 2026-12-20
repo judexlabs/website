@@ -1,0 +1,33 @@
+# Judex Labs
+
+> The ruthless judge for webpages. Deterministic live-DOM layout, contrast, occlusion, and UI quality auditing for developers, designers, and coding agents.
+
+Judex Labs is an independent developer project publishing the **Judex** browser extension (`0.1.0`, MV3 for Chrome, Edge, and Firefox) and the open-source MIT-licensed MCP bridge and agent skill (`@judexlabs/browser-extension-mcp`).
+
+## Available in `0.1.0`
+
+- **14 Deterministic Rules**: Zero-LLM live-DOM checks grouped into Hard Defects (`veto`: `layout/horizontal-overflow`, `layout/silent-text-clipping`, `layout/hit-test-occlusion`, `layout/element-collision`), Visual Order (`warn`: `style/low-contrast`, `layout/distorted-image`, `style/palette-disorder`, `layout/spacing-rhythm`, `layout/micro-misalignment`, `style/weak-hierarchy`), and Interaction Craft (`warn`: `layout/small-touch-target`, `layout/stacking-z-index`, `interaction/missing-state-feedback`, `interaction/form-usability`).
+- **Element Probe**: Live box geometry, spacing guides, typography, colors, and single-element diagnostics (`Alt+Shift+P`).
+- **Theme Sandbox**: In-page palette previews with contrast safeguards, before/after comparison, and instant restore.
+- **Optional BYOK AI Critique**: Bring-your-own OpenAI-compatible API endpoint and key for on-demand design critique. Core audits, Element Probe, and Theme Sandbox run completely inside the browser and upload nothing to Judex Labs servers.
+- **10 Loopback MCP Tools**: Local `stdio` MCP server over `127.0.0.1` (`judex_list_tabs`, `judex_get_page_state`, `judex_run_inquest`, `judex_get_dossier`, `judex_probe_element`, `judex_capture_viewport`, `judex_focus_target`, `judex_clear_overlay`, `judex_preview_theme`, `judex_restore_theme`).
+
+## Pre-Release Status
+
+- Browser store listings (Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons) are in review (`0.1.0`).
+- `@judexlabs/browser-extension-mcp` is not yet published on npm; use the local checkout fallback documented in `INSTALL.md`.
+- `Local Pro` and `Cloud Judge` plans are upcoming and not yet available.
+
+## Canonical URLs
+
+- Homepage: https://judexlabs.com/
+- Website Privacy Policy: https://judexlabs.com/privacy
+- Browser Extension Privacy & Data Disclosure: https://judexlabs.com/privacy/browser-extension
+- MCP Server & Agent Skill (MIT): https://github.com/judexlabs/browser-extension-mcp
+- Installation Guide & Local Checkout Fallback: https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md
+- Sitemap: https://judexlabs.com/sitemap-index.xml
+
+## Contact
+
+- Privacy requests: privacy@judexlabs.com
+- Support & feedback: support@judexlabs.com

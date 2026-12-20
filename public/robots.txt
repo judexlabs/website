@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://judexlabs.com/sitemap-index.xml
