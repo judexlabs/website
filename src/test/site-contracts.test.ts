@@ -19,18 +19,18 @@ const EXPECTED_PERMISSION_NAMES = [
 ] as const;
 
 const EXPECTED_UNIVERSAL_PROMPT =
-  'Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.';
+  'Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.';
 
 const EXPECTED_TAB_COMMANDS = {
   antigravity:
-    'agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex',
+    'agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex',
   'claude-code':
     '/plugin marketplace add judexlabs/browser-extension-mcp\n/plugin install judex@judex',
   codex:
     'codex plugin marketplace add judexlabs/browser-extension-mcp\ncodex plugin add judex@judex',
   dsh: 'dsh plugin --profile web add @judexlabs/browser-extension-mcp\n# For desktop profile:\n# dsh plugin --profile desktop add @judexlabs/browser-extension-mcp',
   other:
-    'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex --skill judex',
+    'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex --skill judex',
 } as const;
 
 const EXPECTED_OTHER_FALLBACK =
@@ -52,7 +52,7 @@ describe('SITE_CONFIG contract', () => {
     expect(SITE_CONFIG.docsIsFallback).toBe(false);
 
     expect(SITE_CONFIG.mcpInstallUrl).toBe(
-      'https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md',
+      'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md',
     );
 
     expect(SITE_CONFIG.emails).toEqual({
@@ -77,7 +77,7 @@ describe('SITE_CONFIG contract', () => {
       expect(url).not.toBe('#');
       expect(url.toLowerCase()).not.toContain('javascript:');
       expect(url).not.toContain('litingyes/judex');
-      expect(url).not.toContain('release/INSTALL.md');
+      expect(url).not.toContain('browser-extension-mcp/blob/main/');
     }
   });
 
@@ -125,7 +125,7 @@ describe('HARNESS_INSTALL_TABS contract', () => {
 
     expect(
       githubTabs.every((tab) =>
-        tab.command.includes('github.com/judexlabs/browser-extension-mcp/tree/main/'),
+        tab.command.includes('github.com/judexlabs/browser-extension-mcp/tree/release/'),
       ),
     ).toBe(true);
 

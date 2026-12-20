@@ -10,14 +10,14 @@ export interface HarnessInstallTab {
 }
 
 export const UNIVERSAL_INSTALL_PROMPT =
-  'Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/main/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.';
+  'Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.';
 
 export const HARNESS_INSTALL_TABS: readonly HarnessInstallTab[] = [
   {
     id: 'antigravity',
     label: 'Antigravity',
     command:
-      'agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex',
+      'agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex',
   },
   {
     id: 'claude-code',
@@ -41,7 +41,7 @@ export const HARNESS_INSTALL_TABS: readonly HarnessInstallTab[] = [
     id: 'other',
     label: 'Other Harnesses',
     command:
-      'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/main/plugins/judex --skill judex',
+      'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex --skill judex',
     note: 'Cursor, Windsurf, OpenCode, Gemini CLI, and other MCP-compatible harnesses.',
     secondaryLabel: 'Full-depth fallback (if your skills CLI lacks tree/ subpath support)',
     secondaryCommand:

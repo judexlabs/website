@@ -26,7 +26,7 @@ Judex Labs is an independent developer project publishing the **Judex** Chrome e
 - Website Privacy Policy: https://judexlabs.com/privacy
 - Browser Extension Privacy & Data Disclosure: https://judexlabs.com/privacy/browser-extension
 - MCP Server & Agent Skill (MIT): https://github.com/judexlabs/browser-extension-mcp
-- Installation Guide & Local Checkout Fallback: https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md
+- Installation Guide & Local Checkout Fallback: https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md
 - Sitemap: https://judexlabs.com/sitemap-index.xml
 
 ## Contact

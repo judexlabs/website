@@ -9,7 +9,7 @@ export interface StoreLinkConfig {
 export type McpPackageStatus = 'unpublished' | 'published';
 
 const MCP_REPO_URL = 'https://github.com/judexlabs/browser-extension-mcp';
-const MCP_INSTALL_URL = `${MCP_REPO_URL}/blob/main/INSTALL.md`;
+const MCP_INSTALL_URL = `${MCP_REPO_URL}/blob/release/INSTALL.md`;
 
 export const SITE_CONFIG = {
   siteUrl: 'https://judexlabs.com',

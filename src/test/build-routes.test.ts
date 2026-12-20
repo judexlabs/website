@@ -24,7 +24,7 @@ const EXPECTED_RULE_IDS = [
 const EXPECTED_MCP_REPO_URL = 'https://github.com/judexlabs/browser-extension-mcp';
 
 const EXPECTED_MCP_FALLBACK_URL =
-  'https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md#4-pre-release--local-checkout-fallback-contributors';
+  'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors';
 
 const EXPECTED_PERMISSIONS = [
   'sidePanel',
@@ -150,7 +150,7 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     expect(html).toContain('href="https://docs.judexlabs.com"');
 
     expect(html).toContain(
-      'href="https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md"',
+      'href="https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md"',
     );
 
     expect(html).toContain(`href="${EXPECTED_MCP_REPO_URL}"`);
