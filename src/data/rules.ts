@@ -120,7 +120,7 @@ export const RULE_ITEMS: readonly RuleItem[] = [
       {
         source: 'MDN',
         title: 'Introduction to the CSS basic box model',
-        url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model/Introduction_to_the_CSS_basic_box_model',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model/Introduction_to_the_CSS_box_model',
       },
     ],
   },
@@ -131,7 +131,7 @@ export const RULE_ITEMS: readonly RuleItem[] = [
     scope: 'inquest-and-probe',
     title: 'Low Contrast',
     summary:
-      'Measures foreground text against rendered backgrounds against WCAG contrast thresholds.',
+      'Measures foreground text against rendered backgrounds using WCAG contrast thresholds.',
     standards: [
       {
         source: 'WCAG',
