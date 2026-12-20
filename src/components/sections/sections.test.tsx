@@ -3,49 +3,34 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { SITE_CONFIG } from '@/config/site';
 import { HARNESS_INSTALL_TABS, UNIVERSAL_INSTALL_PROMPT } from '@/data/harness-install';
 import { RULE_ITEMS } from '@/data/rules';
+import { getRuleGroups } from '@/lib/rule-groups';
 import { HarnessInstaller } from './HarnessInstaller';
-import { RulesMatrix } from './RulesMatrix';
 
 afterEach(() => {
   cleanup();
 });
 
-describe('RulesMatrix', () => {
-  it('RulesMatrix renders all 14 rules by default and filters by group', () => {
-    const { container } = render(<RulesMatrix />);
+describe('getRuleGroups', () => {
+  it('groups all 14 canonical rules in order with matching severities and docs links', () => {
+    const groups = getRuleGroups();
 
-    const list = screen.getByRole('list', { name: 'Deterministic UI rules' });
+    expect(groups.map((group) => group.id)).toEqual([
+      'hard-defects',
+      'visual-order',
+      'interaction-craft',
+    ]);
 
-    expect(within(list).getAllByRole('listitem')).toHaveLength(14);
-    expect(container.querySelectorAll('[data-rule-id]')).toHaveLength(14);
+    expect(groups.map((group) => group.rules.length)).toEqual([4, 6, 4]);
+    expect(groups.map((group) => group.severity)).toEqual(['veto', 'warn', 'warn']);
 
-    for (const rule of RULE_ITEMS) {
-      expect(screen.getByText(rule.id)).toBeTruthy();
+    const groupedIds = groups.flatMap((group) => group.rules.map((rule) => rule.id));
+
+    expect(new Set(groupedIds).size).toBe(14);
+    expect(new Set(groupedIds)).toEqual(new Set(RULE_ITEMS.map((rule) => rule.id)));
+
+    for (const group of groups) {
+      expect(group.docsUrl).toBe(SITE_CONFIG.docsRuleGroupUrls[group.id]);
     }
-
-    fireEvent.click(screen.getByRole('button', { name: 'Hard Defects · Veto (4)' }));
-
-    expect(within(list).getAllByRole('listitem')).toHaveLength(4);
-    expect(container.querySelectorAll('[data-rule-id]')).toHaveLength(14);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Visual Order · Warn (6)' }));
-
-    const visualRows = within(list).getAllByRole('listitem');
-
-    expect(visualRows).toHaveLength(6);
-    expect(visualRows[0]?.className).not.toContain('border-t');
-    expect(visualRows[1]?.className).toContain('border-t');
-    expect(list.className).not.toContain('divide-y');
-    expect(container.querySelectorAll('[data-rule-id]')).toHaveLength(14);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Interaction Craft · Warn (4)' }));
-
-    expect(within(list).getAllByRole('listitem')).toHaveLength(4);
-    expect(container.querySelectorAll('[data-rule-id]')).toHaveLength(14);
-
-    fireEvent.click(screen.getByRole('button', { name: 'All (14)' }));
-
-    expect(within(list).getAllByRole('listitem')).toHaveLength(14);
   });
 });
 

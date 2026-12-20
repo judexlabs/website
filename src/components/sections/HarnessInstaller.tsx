@@ -13,8 +13,8 @@ export function HarnessInstaller({
   packageStatus = SITE_CONFIG.mcpPackageStatus,
 }: HarnessInstallerProps) {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="relative rounded-sm border border-hairline-strong bg-surface p-4 sm:p-5">
+    <div className="flex flex-col gap-5">
+      <div className="rounded-xl border border-hairline-strong bg-surface/50 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-ink">Universal Agent Prompt</h3>
@@ -30,14 +30,14 @@ export function HarnessInstaller({
           />
         </div>
 
-        <pre className="mt-3 overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-ink">
+        <pre className="mt-3 overflow-x-auto rounded-lg border border-hairline bg-canvas p-3.5 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-ink">
           <code>{UNIVERSAL_INSTALL_PROMPT}</code>
         </pre>
       </div>
 
-      <div className="rounded-sm border border-hairline-strong bg-surface">
+      <div className="overflow-hidden rounded-xl border border-hairline-strong bg-surface/50">
         <Tabs defaultValue={DEFAULT_TAB_ID}>
-          <TabsList aria-label="Agent harness installers" className="px-2">
+          <TabsList aria-label="Agent harness installers" className="px-2 sm:px-3">
             {HARNESS_INSTALL_TABS.map((tab) => (
               <TabsTrigger key={tab.id} value={tab.id} className="font-mono text-xs">
                 {tab.label}
@@ -47,7 +47,7 @@ export function HarnessInstaller({
 
           {HARNESS_INSTALL_TABS.map((tab) => (
             <TabsContent key={tab.id} value={tab.id} keepMounted>
-              <div className="flex flex-col gap-4 p-4 pt-6 sm:p-5 sm:pt-7">
+              <div className="flex flex-col gap-4 p-4 pt-5 sm:p-5 sm:pt-6">
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="font-mono text-xs font-medium text-ink-muted">
@@ -64,7 +64,7 @@ export function HarnessInstaller({
                     tabIndex={0}
                     role="region"
                     aria-label={`${tab.label} install command`}
-                    className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+                    className="overflow-x-auto rounded-lg border border-hairline bg-canvas p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                   >
                     <code>{tab.command}</code>
                   </pre>
@@ -88,7 +88,7 @@ export function HarnessInstaller({
                       tabIndex={0}
                       role="region"
                       aria-label={`${tab.label} secondary install command`}
-                      className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+                      className="overflow-x-auto rounded-lg border border-hairline bg-canvas p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                     >
                       <code>{tab.secondaryCommand}</code>
                     </pre>
@@ -112,7 +112,7 @@ export function HarnessInstaller({
                       tabIndex={0}
                       role="region"
                       aria-label={`${tab.label} MCP configuration`}
-                      className="overflow-x-auto rounded-sm border border-hairline bg-surface-elevated p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+                      className="overflow-x-auto rounded-lg border border-hairline bg-canvas p-3.5 font-mono text-xs leading-relaxed text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                     >
                       <code>{tab.configSnippet}</code>
                     </pre>
@@ -123,7 +123,7 @@ export function HarnessInstaller({
           ))}
         </Tabs>
 
-        <div className="border-t border-hairline bg-surface-elevated px-4 py-3 font-mono text-xs leading-relaxed text-ink-muted sm:px-5">
+        <div className="border-t border-hairline bg-surface/60 px-4 py-3 font-mono text-xs leading-relaxed text-ink-muted sm:px-5">
           Strict <code className="text-ink">127.0.0.1</code> loopback · runtime token read from{' '}
           <code className="text-ink">~/.judex/mcp-bridge.json</code> · zero secrets in config
         </div>
@@ -132,13 +132,13 @@ export function HarnessInstaller({
       {packageStatus === 'unpublished' && (
         <aside
           aria-label="Pre-release npm status"
-          className="rounded-sm border border-warn/40 bg-surface-elevated px-4 py-3.5 text-sm leading-relaxed text-ink sm:px-5"
+          className="rounded-xl border border-warn/25 bg-warn-soft px-4 py-3.5 text-sm leading-relaxed text-ink sm:px-5"
         >
           <span className="font-mono text-xs font-semibold tracking-[0.06em] text-warn uppercase">
             Pre-release
           </span>
           <span className="mx-2 text-hairline-strong" aria-hidden="true">
-            |
+            ·
           </span>
           <span className="text-ink-muted">
             <code className="font-mono text-xs text-ink">@judexlabs/browser-extension-mcp</code> is
@@ -147,7 +147,7 @@ export function HarnessInstaller({
               href={SITE_CONFIG.mcpInstallFallbackUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-xs text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="judex-motion-color font-mono text-xs text-accent-ink underline underline-offset-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               INSTALL.md
               <span className="sr-only"> (opens in a new tab)</span>
