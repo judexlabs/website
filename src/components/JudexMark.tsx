@@ -24,7 +24,7 @@ export function JudexMark({ size = 24, className, label }: JudexMarkProps) {
       aria-hidden={label ? undefined : true}
     >
       <path d={JUDEX_MARK_PRIMARY_PATH} fill="var(--color-ink)" />
-      <path d={JUDEX_MARK_ACCENT_PATH} fill="var(--color-vermilion)" />
+      <path d={JUDEX_MARK_ACCENT_PATH} fill="var(--color-accent)" />
     </svg>
   );
 }
