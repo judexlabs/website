@@ -48,6 +48,8 @@ const FORBIDDEN_DIST_SUBSTRINGS = [
   '@judexlabs/core',
   'normalizeThemePatch',
   'litingyes/judex',
+  'optical-crosshair',
+  '@base-ui/react',
 ] as const;
 
 function readBuiltRoute(relativePath: string) {
@@ -148,6 +150,19 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
 
     expect(html).toContain('Store Review Pending');
     expect(html).toContain('href="https://docs.judexlabs.com"');
+    expect(html).toContain('href="https://docs.judexlabs.com/browser-extension/rules"');
+
+    expect(html).toContain(
+      'href="https://docs.judexlabs.com/browser-extension/rules/hard-defects"',
+    );
+
+    expect(html).toContain(
+      'href="https://docs.judexlabs.com/browser-extension/rules/visual-order"',
+    );
+
+    expect(html).toContain(
+      'href="https://docs.judexlabs.com/browser-extension/rules/interaction-craft"',
+    );
 
     expect(html).toContain(
       'href="https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md"',
@@ -287,5 +302,36 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
 
     expect(html).toMatch(/<meta[^>]+name=["']robots["'][^>]+content=["']noindex["']/i);
     expect(html).not.toContain('<astro-island');
+  });
+
+  it('emits dual-theme anti-FOUC script, color-scheme meta, popover reset, and zero native <select> on all routes', () => {
+    const routes = [
+      'index.html',
+      'privacy/index.html',
+      'privacy/browser-extension/index.html',
+      '404.html',
+    ] as const;
+
+    for (const route of routes) {
+      const html = readBuiltRoute(route);
+
+      expect(html, `${route} color-scheme meta`).toContain(
+        '<meta name="color-scheme" content="light dark">',
+      );
+
+      expect(html, `${route} anti-FOUC storage key`).toContain('judex-website-theme');
+      expect(html, `${route} hamur-menu switcher`).toContain('<hamur-menu');
+      expect(html, `${route} must not contain native <select>`).not.toMatch(/<select[\s>]/i);
+    }
+
+    const cssFiles = collectTextAssets(path.join(DIST_DIR, '_astro')).filter((filePath) =>
+      filePath.endsWith('.css'),
+    );
+
+    expect(cssFiles.length).toBeGreaterThan(0);
+
+    const combinedCss = cssFiles.map((filePath) => readFileSync(filePath, 'utf8')).join('\n');
+
+    expect(combinedCss).toContain(':where([popover])');
   });
 });
