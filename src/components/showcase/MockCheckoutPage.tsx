@@ -133,34 +133,35 @@ function ProbeSurface({
   const isHovered = hoveredId === id && !isPinned;
 
   return (
-    <button
-      type="button"
-      data-testid={`probe-target-${id}`}
-      data-pinned={isPinned ? 'true' : 'false'}
-      aria-pressed={isPinned}
-      aria-label={`Pin probe target: ${label}`}
-      onMouseEnter={() => onHover?.(id)}
-      onMouseLeave={() => onHover?.(null)}
-      onFocus={() => onHover?.(id)}
-      onBlur={() => onHover?.(null)}
-      onClick={() => onPin?.(id)}
-      className={cn(
-        'relative block w-full min-w-0 cursor-crosshair rounded-sm text-left transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion',
-        isPinned ? 'ring-2 ring-vermilion ring-offset-1 ring-offset-transparent' : '',
-        isHovered ? 'ring-1 ring-dashed ring-ink-muted' : '',
-        className,
-      )}
-    >
+    <div className={cn('relative min-w-0 rounded-sm', className)}>
       {children}
+      <button
+        type="button"
+        data-testid={`probe-target-${id}`}
+        data-probe-target={id}
+        data-pinned={isPinned ? 'true' : 'false'}
+        aria-pressed={isPinned}
+        aria-label={`Pin probe target: ${label}`}
+        onMouseEnter={() => onHover?.(id)}
+        onMouseLeave={() => onHover?.(null)}
+        onFocus={() => onHover?.(id)}
+        onBlur={() => onHover?.(null)}
+        onClick={() => onPin?.(id)}
+        className={cn(
+          'absolute inset-0 z-10 cursor-crosshair rounded-sm transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion',
+          isPinned ? 'ring-2 ring-vermilion ring-offset-1 ring-offset-transparent' : '',
+          isHovered ? 'ring-1 ring-dashed ring-ink-muted' : '',
+        )}
+      />
       {isPinned ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-2 right-1 rounded-sm bg-vermilion px-1.5 font-mono text-xs font-semibold text-canvas"
+          className="pointer-events-none absolute -top-2 right-1 z-20 rounded-sm bg-vermilion px-1.5 font-mono text-xs font-semibold text-canvas"
         >
           PIN
         </span>
       ) : null}
-    </button>
+    </div>
   );
 }
 
@@ -380,7 +381,8 @@ export function MockCheckoutPage({
               >
                 <span
                   aria-hidden="true"
-                  className="inline-block h-1.5 w-1.5 rounded-full bg-pass"
+                  className="inline-block h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: 'var(--mc-muted)' }}
                 />
                 <span>Support online</span>
               </div>

@@ -133,6 +133,10 @@ export function InquestMode({ prefersReducedMotion }: InquestModeProps) {
   }
 
   function handleFocusDefect(id: string) {
+    clearPendingTimer();
+
+    setScanning(false);
+
     setDefectsVisible(true);
 
     setFocusedDefectId(id);

@@ -107,6 +107,8 @@ describe('ShowcaseInstrument', () => {
 
     const taxTarget = screen.getByTestId('probe-target-probe-tax-note');
 
+    expect(taxTarget.querySelector('h1,h2,h3,h4,h5,h6,p,div,aside,section')).toBeNull();
+
     fireEvent.click(taxTarget);
 
     expect(taxTarget.getAttribute('aria-pressed')).toBe('true');
@@ -174,5 +176,25 @@ describe('ShowcaseInstrument', () => {
     expect(screen.getByText(/0 VETO · 0 WARN · VERIFIED/)).toBeTruthy();
     expect(screen.getByText(/judex_run_inquest\(\{ showOverlay: false \}\)/)).toBeTruthy();
     expect(within(viewport).queryAllByTestId(/^defect-overlay-/)).toHaveLength(0);
+  });
+
+  it('Inquest focusing a finding during an active scan cancels scanning immediately', () => {
+    render(<ShowcaseInstrument prefersReducedMotion={false} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run Inquest' }));
+
+    expect(screen.getByTestId('inquest-verdict').textContent).toContain('Scanning 14 rules');
+
+    const panel = screen.getByRole('complementary', { name: 'Inquest findings panel' });
+
+    const findingButton = within(panel).getByRole('button', {
+      name: /layout\/silent-text-clipping/,
+    });
+
+    fireEvent.click(findingButton);
+
+    expect(screen.getByTestId('inquest-verdict').textContent).toContain('3 VETO · 1 WARN');
+    expect(screen.queryByTestId('inquest-scan-line')).toBeNull();
+    expect(screen.getByTestId('defect-overlay-clipping').getAttribute('data-focused')).toBe('true');
   });
 });
