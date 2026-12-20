@@ -1,6 +1,10 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+@source '..';
+@source not '../test';
+@source not '../**/*.test.ts';
+@source not '../**/*.test.tsx';
 
 @theme {
   --color-canvas: #0f1013;

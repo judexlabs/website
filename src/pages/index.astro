@@ -1,0 +1,363 @@
+---
+import { HarnessInstaller } from '@/components/sections/HarnessInstaller';
+import { RulesMatrix } from '@/components/sections/RulesMatrix';
+import { ShowcaseInstrument } from '@/components/showcase/ShowcaseInstrument';
+import { SITE_CONFIG } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const softwareApplicationJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Judex',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Chrome, Microsoft Edge, Firefox',
+  softwareVersion: SITE_CONFIG.version,
+  url: SITE_CONFIG.siteUrl,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+
+const philosophyPillars = [
+  {
+    index: '01',
+    title: 'Deterministic before Probabilistic',
+    body: 'Catch layout overflow, clipped copy, occlusion, and WCAG contrast mathematically in milliseconds with zero token burn, before asking a model for aesthetic judgment.',
+  },
+  {
+    index: '02',
+    title: 'Built for localhost, Not Cloud Scrapers',
+    body: 'Dev UI lives behind local servers and auth. Judex runs natively inside your Chrome tab and communicates over 127.0.0.1 loopback.',
+  },
+  {
+    index: '03',
+    title: 'Open Bridge, Private Craft',
+    body: 'The protocol, judex-mcp server, and agent skill are MIT-licensed and auditable on GitHub; the core rule engine and extension remain focused, zero-telemetry tools.',
+  },
+] as const;
+
+const storeCards = [
+  {
+    key: 'chrome',
+    name: 'Chrome',
+    platform: 'Chrome Web Store · MV3',
+    liveLabel: 'Add to Chrome',
+    config: SITE_CONFIG.stores.chrome,
+  },
+  {
+    key: 'edge',
+    name: 'Microsoft Edge',
+    platform: 'Edge Add-ons · MV3',
+    liveLabel: 'Get for Edge',
+    config: SITE_CONFIG.stores.edge,
+  },
+  {
+    key: 'firefox',
+    name: 'Firefox',
+    platform: 'Firefox Add-ons · MV3',
+    liveLabel: 'Get for Firefox',
+    config: SITE_CONFIG.stores.firefox,
+  },
+] as const;
+
+const roadmapTiers = [
+  {
+    status: 'Available Now',
+    title: 'Local Free (0.1.0)',
+    highlight: true,
+    body: '14 deterministic W3C/WCAG rules, Element Probe, Theme Sandbox, optional BYOK AI Critique (OpenAI-compatible endpoint), and MIT MCP bridge & Agent Skill.',
+    footnote: 'Zero Judex telemetry · runs locally in your browser.',
+  },
+  {
+    status: 'Upcoming',
+    title: 'Local Pro (One-Time License)',
+    highlight: false,
+    body: 'Visual craft/anti-slop and local SEO/GEO packs, DESIGN.md extraction & drift guard, and expanded BYOK workspace with project design context, multi-model routing, and one-click theme patch apply.',
+    footnote: 'No subscription required for local features.',
+  },
+  {
+    status: 'Upcoming',
+    title: 'Optional Cloud Judge',
+    highlight: false,
+    body: 'Hosted adversarial judge compatible with localhost uploads, live external SEO/GEO verification, and team CI/PR gates.',
+    footnote: 'Strictly optional · core local engine stays offline.',
+  },
+] as const;
+---
+
+<BaseLayout
+  title="Judex Labs — The ruthless judge for the AI Agent era"
+  description="Deterministic live-DOM inspection, visual craft auditing, WCAG-guarded theme previews, and loopback MCP verification for AI coding agents."
+  canonicalPath="/"
+  jsonLd={[softwareApplicationJsonLd]}
+>
+  <section
+    aria-labelledby="hero-heading"
+    class="optical-crosshair border-b border-hairline bg-canvas"
+  >
+    <div class="mx-auto w-full max-w-6xl px-4 pt-10 pb-8 sm:px-6 sm:pt-12 sm:pb-9 md:px-8 lg:pt-12 lg:pb-8">
+      <div class="max-w-3xl">
+        <h1
+          id="hero-heading"
+          class="text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.375rem] lg:leading-[1.05]"
+        >
+          The ruthless judge for the AI Agent era.
+        </h1>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+          Deterministic DOM inspection, visual craft &amp; loopback MCP verification — before broken
+          UI ever leaves <code class="font-mono text-[0.92em] text-ink">localhost</code>.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href="#install"
+            class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-sm bg-ink px-5 text-sm font-medium whitespace-nowrap text-canvas transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Install Extension
+          </a>
+          <a
+            href="#mcp"
+            class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-sm border border-hairline-strong bg-surface-elevated px-5 text-sm font-medium whitespace-nowrap text-ink transition-opacity duration-150 hover:border-ink/40 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Connect Coding Agent
+          </a>
+        </div>
+
+        <p class="mt-5 font-mono text-xs leading-relaxed text-ink-muted tabular-nums">
+          0 tokens · &lt;20ms local audit · 14 W3C/WCAG rules · 127.0.0.1 loopback
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="showcase"
+    aria-labelledby="showcase-heading"
+    class="scroll-mt-20 border-b border-hairline bg-canvas"
+  >
+    <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 md:px-8">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2
+          id="showcase-heading"
+          class="font-mono text-xs font-medium tracking-[0.12em] text-ink-muted uppercase"
+        >
+          Judex Live Instrument
+        </h2>
+        <span class="font-mono text-xs text-ink-muted">
+          Interactive simulation · no extension required
+        </span>
+      </div>
+
+      <ShowcaseInstrument client:load />
+    </div>
+  </section>
+
+  <section
+    id="philosophy"
+    aria-labelledby="philosophy-heading"
+    class="scroll-mt-20 border-b border-hairline bg-canvas"
+  >
+    <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 md:px-8">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs font-medium tracking-[0.12em] text-vermilion uppercase">
+          01 / Philosophy
+        </p>
+        <h2
+          id="philosophy-heading"
+          class="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl"
+        >
+          Evidence first. Opinion second.
+        </h2>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {
+          philosophyPillars.map((pillar) => (
+            <article class="relative flex flex-col gap-3 rounded-sm border border-hairline-strong bg-surface p-6">
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute -top-px -left-px h-2.5 w-2.5 border-t border-l border-ink/40"
+              />
+              <span class="font-mono text-xs font-medium text-ink-muted tabular-nums">
+                {pillar.index}
+              </span>
+              <h3 class="text-lg font-semibold tracking-[-0.01em] text-ink">{pillar.title}</h3>
+              <p class="text-sm leading-relaxed text-ink-muted">{pillar.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="mcp"
+    aria-labelledby="mcp-heading"
+    class="scroll-mt-20 border-b border-hairline bg-canvas"
+  >
+    <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 md:px-8">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs font-medium tracking-[0.12em] text-vermilion uppercase">
+          02 / Standards &amp; Agent Bridge
+        </p>
+        <h2
+          id="mcp-heading"
+          class="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl"
+        >
+          14 deterministic rules. One loopback MCP bridge.
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-ink-muted">
+          Every finding maps to published W3C, WCAG, WAI-ARIA, or MDN specifications and flows over
+          local <code class="font-mono text-sm text-ink">127.0.0.1</code> stdio MCP to your coding
+          agent.
+        </p>
+      </div>
+
+      <div class="mt-10">
+        <h3 class="mb-4 text-lg font-semibold tracking-[-0.01em] text-ink">Rule Catalog</h3>
+        <RulesMatrix client:visible />
+      </div>
+
+      <div class="mt-14 border-t border-hairline pt-12">
+        <div class="mb-5 max-w-2xl">
+          <h3 class="text-lg font-semibold tracking-[-0.01em] text-ink">
+            Connect Your Coding Agent
+          </h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+            Commands match{' '}
+            <a
+              href={SITE_CONFIG.docsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-mono text-xs text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              INSTALL.md
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>{' '}
+            in <code class="font-mono text-xs text-ink">judexlabs/browser-extension-mcp</code> (MIT).
+          </p>
+        </div>
+        <HarnessInstaller client:visible />
+      </div>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-heading" class="scroll-mt-20 bg-canvas">
+    <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 md:px-8">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs font-medium tracking-[0.12em] text-vermilion uppercase">
+          03 / Install ({SITE_CONFIG.version})
+        </p>
+        <h2
+          id="install-heading"
+          class="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl"
+        >
+          Install Judex for your browser.
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-ink-muted">
+          Core audits, Element Probe, and Theme Sandbox run 100% locally with zero Judex telemetry.
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+        {
+          storeCards.map((store) => (
+            <article class="relative flex flex-col justify-between gap-5 rounded-sm border border-hairline-strong bg-surface p-6">
+              <div>
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 class="text-lg font-semibold text-ink">{store.name}</h3>
+                    <p class="mt-0.5 font-mono text-xs text-ink-muted">{store.platform}</p>
+                  </div>
+                </div>
+
+                {store.config.status === 'live' && store.config.url ? (
+                  <p class="mt-4 font-mono text-xs text-ink tabular-nums">
+                    v{store.config.version} · Available on store
+                  </p>
+                ) : (
+                  <p class="mt-4 inline-flex items-center rounded-sm border border-warn/40 bg-surface-elevated px-2.5 py-1 font-mono text-xs text-warn tabular-nums">
+                    {store.config.version} · Store Review Pending
+                  </p>
+                )}
+              </div>
+
+              {store.config.status === 'live' && store.config.url ? (
+                <a
+                  href={store.config.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm bg-ink px-4 text-sm font-medium text-canvas transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  {store.liveLabel}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                <div class="flex flex-col gap-2">
+                  <a
+                    href={SITE_CONFIG.mcpRepoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm border border-hairline-strong bg-surface-elevated px-4 text-sm font-medium text-ink transition-opacity duration-150 hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    View MCP Setup on GitHub
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  <a
+                    href="/privacy/browser-extension"
+                    class="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm px-3 text-xs text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    Read Release &amp; Privacy Details
+                  </a>
+                </div>
+              )}
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="mt-14 border-t border-hairline pt-12">
+        <div class="max-w-2xl">
+          <h3 class="text-lg font-semibold tracking-[-0.01em] text-ink">Product Trajectory</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+            What ships today in <code class="font-mono text-xs text-ink">0.1.0</code> versus what
+            is planned next — no accounts or payments required today.
+          </p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {
+            roadmapTiers.map((tier) => (
+              <article
+                class:list={[
+                  'flex flex-col justify-between gap-4 rounded-sm border p-5',
+                  tier.highlight
+                    ? 'border-ink/40 bg-surface-elevated'
+                    : 'border-hairline bg-surface',
+                ]}
+              >
+                <div>
+                  <span
+                    class:list={[
+                      'inline-flex items-center rounded-sm px-2 py-0.5 font-mono text-xs font-medium uppercase',
+                      tier.highlight
+                        ? 'bg-ink text-canvas'
+                        : 'border border-hairline-strong text-ink-muted',
+                    ]}
+                  >
+                    {tier.status}
+                  </span>
+                  <h4 class="mt-3 text-base font-semibold text-ink">{tier.title}</h4>
+                  <p class="mt-2 text-sm leading-relaxed text-ink-muted">{tier.body}</p>
+                </div>
+                <p class="font-mono text-xs text-ink-muted">{tier.footnote}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

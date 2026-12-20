@@ -1,8 +1,30 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 
 const DIST_DIR = path.resolve(import.meta.dirname, '../../dist');
+
+const EXPECTED_RULE_IDS = [
+  'layout/horizontal-overflow',
+  'layout/silent-text-clipping',
+  'layout/hit-test-occlusion',
+  'layout/element-collision',
+  'style/low-contrast',
+  'layout/distorted-image',
+  'style/palette-disorder',
+  'layout/spacing-rhythm',
+  'layout/micro-misalignment',
+  'style/weak-hierarchy',
+  'layout/small-touch-target',
+  'layout/stacking-z-index',
+  'interaction/missing-state-feedback',
+  'interaction/form-usability',
+] as const;
+
+const EXPECTED_MCP_REPO_URL = 'https://github.com/judexlabs/browser-extension-mcp';
+
+const EXPECTED_MCP_FALLBACK_URL =
+  'https://github.com/judexlabs/browser-extension-mcp/blob/main/INSTALL.md#4-pre-release--local-checkout-fallback-contributors';
 
 const EXPECTED_PERMISSIONS = [
   'sidePanel',
@@ -15,6 +37,19 @@ const EXPECTED_PERMISSIONS = [
   'https://*/*',
 ] as const;
 
+const SCANNED_EXTENSIONS = new Set(['.html', '.txt', '.xml', '.js', '.css']);
+
+const FORBIDDEN_DIST_SUBSTRINGS = [
+  'href="#"',
+  'javascript:void(0)',
+  'animate-pulse',
+  '/Users/',
+  'file:../',
+  '@judexlabs/core',
+  'normalizeThemePatch',
+  'litingyes/judex',
+] as const;
+
 function readBuiltRoute(relativePath: string) {
   const fullPath = path.join(DIST_DIR, relativePath);
 
@@ -23,6 +58,27 @@ function readBuiltRoute(relativePath: string) {
   }
 
   return readFileSync(fullPath, 'utf8');
+}
+
+function collectTextAssets(directory: string): string[] {
+  const entries = readdirSync(directory, { withFileTypes: true });
+  const files: string[] = [];
+
+  for (const entry of entries) {
+    const fullPath = path.join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      files.push(...collectTextAssets(fullPath));
+    } else if (entry.isFile() && SCANNED_EXTENSIONS.has(path.extname(entry.name))) {
+      files.push(fullPath);
+    }
+  }
+
+  return files;
+}
+
+function extractXmlLocs(xml: string) {
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((match) => (match[1] ?? '').trim());
 }
 
 function extractJsonLd(html: string) {
@@ -49,9 +105,10 @@ function assertSharedSeoMetadata(html: string, routeLabel: string) {
   expect(JSON.stringify(organization)).toContain('support@judexlabs.com');
 }
 
-describe('built static legal and 404 routes', () => {
-  it('emits shared canonical, OG image, and Organization JSON-LD metadata on all three routes', () => {
+describe('built static homepage, legal, GEO, and 404 routes', () => {
+  it('emits shared canonical, OG image, and Organization JSON-LD metadata on all HTML routes', () => {
     const routes = [
+      'index.html',
       'privacy/index.html',
       'privacy/browser-extension/index.html',
       '404.html',
@@ -59,6 +116,101 @@ describe('built static legal and 404 routes', () => {
 
     for (const route of routes) {
       assertSharedSeoMetadata(readBuiltRoute(route), route);
+    }
+  });
+
+  it('prerenders complete homepage content, 14 rule IDs, JSON-LD, store fallbacks, and roadmap copy', () => {
+    const html = readBuiltRoute('index.html');
+
+    expect(html).toMatch(/<h1[\s>]/i);
+    expect(html).toContain('The ruthless judge for the AI Agent era.');
+    expect(html).toContain('3 VETO');
+    expect(html).toContain('1 WARN');
+
+    for (const ruleId of EXPECTED_RULE_IDS) {
+      expect(html, `rule ${ruleId}`).toContain(ruleId);
+    }
+
+    const jsonLdEntries = extractJsonLd(html);
+    const appJsonLd = jsonLdEntries.find((entry) => entry['@type'] === 'SoftwareApplication');
+
+    expect(appJsonLd, 'SoftwareApplication JSON-LD').toBeDefined();
+    expect(appJsonLd?.name).toBe('Judex');
+    expect(appJsonLd?.applicationCategory).toBe('DeveloperApplication');
+    expect(appJsonLd?.softwareVersion).toBe('0.1.0');
+
+    const offers = appJsonLd?.offers as Record<string, unknown> | undefined;
+
+    expect(offers?.['@type']).toBe('Offer');
+    expect(offers?.price).toBe('0');
+    expect(offers?.priceCurrency).toBe('USD');
+
+    expect(html).toContain('Store Review Pending');
+    expect(html).toContain(`href="${EXPECTED_MCP_REPO_URL}"`);
+    expect(html).toContain('href="/privacy/browser-extension"');
+    expect(html).toContain(`href="${EXPECTED_MCP_FALLBACK_URL}"`);
+
+    expect(html).toContain('Available Now');
+    expect(html).toContain('Upcoming');
+
+    const installMatch = html.match(/<section[^>]+id=["']install["'][\s\S]*?<\/section>/i);
+
+    expect(installMatch, '#install section').not.toBeNull();
+
+    const installHtml = installMatch?.[0] ?? '';
+
+    expect(installHtml).not.toMatch(
+      /\b(buy now|subscribe|join waitlist|start free trial|add to cart)\b/i,
+    );
+  });
+
+  it('ships zero forbidden patterns, leaks, dead anchors, or local paths in dist text assets', () => {
+    const assets = collectTextAssets(DIST_DIR);
+
+    expect(assets.length).toBeGreaterThan(0);
+
+    for (const filePath of assets) {
+      const relative = path.relative(DIST_DIR, filePath);
+      const content = readFileSync(filePath, 'utf8');
+
+      for (const forbidden of FORBIDDEN_DIST_SUBSTRINGS) {
+        expect(content, `${relative} must not contain ${forbidden}`).not.toContain(forbidden);
+      }
+    }
+  });
+
+  it('publishes valid robots.txt, llms.txt, and slashless sitemap excluding /404', () => {
+    const robots = readBuiltRoute('robots.txt');
+
+    expect(robots).toContain('https://judexlabs.com/sitemap-index.xml');
+
+    const llms = readBuiltRoute('llms.txt');
+
+    expect(llms).toContain('/privacy/browser-extension');
+    expect(llms).toContain('judexlabs/browser-extension-mcp');
+
+    const sitemapIndex = readBuiltRoute('sitemap-index.xml');
+    const childUrls = extractXmlLocs(sitemapIndex);
+
+    expect(childUrls.length).toBeGreaterThan(0);
+
+    const pageUrls: string[] = [];
+
+    for (const childUrl of childUrls) {
+      const childPath = new URL(childUrl).pathname.replace(/^\/+/, '');
+      const childXml = readBuiltRoute(childPath);
+
+      pageUrls.push(...extractXmlLocs(childXml));
+    }
+
+    expect(pageUrls).toContain('https://judexlabs.com/');
+    expect(pageUrls).toContain('https://judexlabs.com/privacy');
+    expect(pageUrls).toContain('https://judexlabs.com/privacy/browser-extension');
+    expect(pageUrls).not.toContain('https://judexlabs.com/privacy/');
+    expect(pageUrls).not.toContain('https://judexlabs.com/privacy/browser-extension/');
+
+    for (const url of pageUrls) {
+      expect(url, `sitemap excludes /404: ${url}`).not.toMatch(/\/404\/?$/);
     }
   });
 
