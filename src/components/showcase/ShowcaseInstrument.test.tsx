@@ -181,7 +181,7 @@ describe('ShowcaseInstrument', () => {
     const viewport = screen.getByTestId('mock-checkout-viewport');
 
     expect(viewport.getAttribute('data-fixed')).toBe('false');
-    expect(screen.getByText(/judex_list_tabs/)).toBeTruthy();
+    expect(screen.getByText(/inquest_list_tabs/)).toBeTruthy();
     expect(screen.getByText(/3 VETO · 1 WARN · 11ms · 14 rules/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /02 Patch/ }));
@@ -205,7 +205,7 @@ describe('ShowcaseInstrument', () => {
 
     expect(activeBadge.className).toContain('text-ink');
     expect(activeBadge.className).not.toContain('text-pass');
-    expect(screen.getByText(/judex_run_inquest\(\{ showOverlay: false \}\)/)).toBeTruthy();
+    expect(screen.getByText(/inquest_run\(\{ showOverlay: false \}\)/)).toBeTruthy();
     expect(within(viewport).queryAllByTestId(/^defect-overlay-/)).toHaveLength(0);
   });
 

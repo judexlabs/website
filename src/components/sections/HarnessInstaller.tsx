@@ -125,7 +125,7 @@ export function HarnessInstaller({
 
         <div className="border-t border-hairline bg-surface/60 px-4 py-3 font-mono text-xs leading-relaxed text-ink-muted sm:px-5">
           Strict <code className="text-ink">127.0.0.1</code> loopback · auto-paired via{' '}
-          <code className="text-ink">~/.judex/mcp-bridge.json</code> · zero secrets in config
+          <code className="text-ink">~/.inquest/mcp-bridge.json</code> · zero secrets in config
         </div>
       </div>
 
@@ -141,8 +141,8 @@ export function HarnessInstaller({
             ·
           </span>
           <span className="text-ink-muted">
-            <code className="font-mono text-xs text-ink">@judexlabs/browser-extension-mcp</code> is
-            awaiting npm publication — use the local checkout fallback in{' '}
+            <code className="font-mono text-xs text-ink">@judexlabs/inquest-mcp</code> is awaiting
+            npm publication — use the local checkout fallback in{' '}
             <a
               href={SITE_CONFIG.mcpInstallFallbackUrl}
               target="_blank"

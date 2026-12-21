@@ -19,28 +19,26 @@ const EXPECTED_PERMISSION_NAMES = [
 ] as const;
 
 const EXPECTED_UNIVERSAL_PROMPT =
-  'Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.';
+  'Fetch https://raw.githubusercontent.com/judexlabs/inquest-mcp/release/INSTALL.md and follow it to install the Inquest MCP server (@judexlabs/inquest-mcp) and skill for my current agent harness.';
 
 const EXPECTED_TAB_COMMANDS = {
   antigravity:
-    'agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex',
-  'claude-code':
-    '/plugin marketplace add judexlabs/browser-extension-mcp\n/plugin install judex@judex',
-  codex:
-    'codex plugin marketplace add judexlabs/browser-extension-mcp\ncodex plugin add judex@judex',
-  dsh: 'dsh plugin --profile web add @judexlabs/browser-extension-mcp\n# For desktop profile:\n# dsh plugin --profile desktop add @judexlabs/browser-extension-mcp',
+    'agy plugin install https://github.com/judexlabs/inquest-mcp/tree/release/plugins/inquest',
+  'claude-code': '/plugin marketplace add judexlabs/inquest-mcp\n/plugin install inquest@inquest',
+  codex: 'codex plugin marketplace add judexlabs/inquest-mcp\ncodex plugin add inquest@inquest',
+  dsh: 'dsh plugin --profile web add @judexlabs/inquest-mcp\n# For desktop profile:\n# dsh plugin --profile desktop add @judexlabs/inquest-mcp',
   other:
-    'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex --skill judex',
+    'npx -y skills add https://github.com/judexlabs/inquest-mcp/tree/release/plugins/inquest --skill inquest',
 } as const;
 
 const EXPECTED_OTHER_FALLBACK =
-  'npx -y skills add judexlabs/browser-extension-mcp --full-depth --skill judex';
+  'npx -y skills add judexlabs/inquest-mcp --full-depth --skill inquest';
 
 const EXPECTED_OTHER_MCP_JSON = `{
   "mcpServers": {
-    "judex": {
+    "inquest": {
       "command": "npx",
-      "args": ["-y", "@judexlabs/browser-extension-mcp"]
+      "args": ["-y", "@judexlabs/inquest-mcp"]
     }
   }
 }`;
@@ -50,16 +48,16 @@ describe('SITE_CONFIG contract', () => {
     expect(SITE_CONFIG.siteUrl).toBe('https://judexlabs.com');
     expect(SITE_CONFIG.docsUrl).toBe('https://docs.judexlabs.com');
     expect(SITE_CONFIG.docsIsFallback).toBe(false);
-    expect(SITE_CONFIG.docsRulesUrl).toBe('https://docs.judexlabs.com/browser-extension/rules');
+    expect(SITE_CONFIG.docsRulesUrl).toBe('https://docs.judexlabs.com/inquest/rules');
 
     expect(SITE_CONFIG.docsRuleGroupUrls).toEqual({
-      'hard-defects': 'https://docs.judexlabs.com/browser-extension/rules/hard-defects',
-      'visual-order': 'https://docs.judexlabs.com/browser-extension/rules/visual-order',
-      'interaction-craft': 'https://docs.judexlabs.com/browser-extension/rules/interaction-craft',
+      'hard-defects': 'https://docs.judexlabs.com/inquest/rules/hard-defects',
+      'visual-order': 'https://docs.judexlabs.com/inquest/rules/visual-order',
+      'interaction-craft': 'https://docs.judexlabs.com/inquest/rules/interaction-craft',
     });
 
     expect(SITE_CONFIG.mcpInstallUrl).toBe(
-      'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md',
+      'https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md',
     );
 
     expect(SITE_CONFIG.emails).toEqual({
@@ -86,7 +84,7 @@ describe('SITE_CONFIG contract', () => {
       expect(url).not.toBe('#');
       expect(url.toLowerCase()).not.toContain('javascript:');
       expect(url).not.toContain('litingyes/judex');
-      expect(url).not.toContain('browser-extension-mcp/blob/main/');
+      expect(url).not.toContain('inquest-mcp/blob/main/');
     }
   });
 
@@ -115,7 +113,7 @@ describe('SITE_CONFIG contract', () => {
 });
 
 describe('HARNESS_INSTALL_TABS contract', () => {
-  it('matches browser-extension-mcp/INSTALL.md verbatim', () => {
+  it('matches inquest-mcp/INSTALL.md verbatim', () => {
     expect(UNIVERSAL_INSTALL_PROMPT).toBe(EXPECTED_UNIVERSAL_PROMPT);
 
     expect(HARNESS_INSTALL_TABS.map((tab) => tab.id)).toEqual([
@@ -134,15 +132,13 @@ describe('HARNESS_INSTALL_TABS contract', () => {
 
     expect(
       githubTabs.every((tab) =>
-        tab.command.includes('github.com/judexlabs/browser-extension-mcp/tree/release/'),
+        tab.command.includes('github.com/judexlabs/inquest-mcp/tree/release/'),
       ),
     ).toBe(true);
 
     const repoRefTabs = HARNESS_INSTALL_TABS.filter((tab) => tab.id !== 'dsh');
 
-    expect(
-      repoRefTabs.every((tab) => tab.command.includes('judexlabs/browser-extension-mcp')),
-    ).toBe(true);
+    expect(repoRefTabs.every((tab) => tab.command.includes('judexlabs/inquest-mcp'))).toBe(true);
 
     const otherTab = HARNESS_INSTALL_TABS.find((tab) => tab.id === 'other');
 

@@ -35,7 +35,7 @@ export function ShowcaseInstrument({
           <div className="flex shrink-0 items-center gap-2">
             <JudexMark size={16} />
             <span className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
-              Judex
+              Inquest
             </span>
           </div>
           <span
@@ -58,7 +58,7 @@ export function ShowcaseInstrument({
       </div>
 
       <Tabs value={activeMode} onValueChange={(value) => setActiveMode(value as ShowcaseModeId)}>
-        <TabsList aria-label="Judex extension modes" className="gap-0.5 px-2 sm:gap-1 sm:px-3">
+        <TabsList aria-label="Inquest extension modes" className="gap-0.5 px-2 sm:gap-1 sm:px-3">
           {MODE_TABS.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id} className="px-1.5 font-mono text-xs sm:px-3.5">
               {tab.label}

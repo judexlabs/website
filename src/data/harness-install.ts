@@ -10,48 +10,46 @@ export interface HarnessInstallTab {
 }
 
 export const UNIVERSAL_INSTALL_PROMPT =
-  'Fetch https://raw.githubusercontent.com/judexlabs/browser-extension-mcp/release/INSTALL.md and follow it to install the Judex MCP server (@judexlabs/browser-extension-mcp) and skill for my current agent harness.';
+  'Fetch https://raw.githubusercontent.com/judexlabs/inquest-mcp/release/INSTALL.md and follow it to install the Inquest MCP server (@judexlabs/inquest-mcp) and skill for my current agent harness.';
 
 export const HARNESS_INSTALL_TABS: readonly HarnessInstallTab[] = [
   {
     id: 'antigravity',
     label: 'Antigravity',
     command:
-      'agy plugin install https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex',
+      'agy plugin install https://github.com/judexlabs/inquest-mcp/tree/release/plugins/inquest',
   },
   {
     id: 'claude-code',
     label: 'Claude Code',
-    command: '/plugin marketplace add judexlabs/browser-extension-mcp\n/plugin install judex@judex',
+    command: '/plugin marketplace add judexlabs/inquest-mcp\n/plugin install inquest@inquest',
     note: 'Run inside Claude Code.',
   },
   {
     id: 'codex',
     label: 'Codex',
-    command:
-      'codex plugin marketplace add judexlabs/browser-extension-mcp\ncodex plugin add judex@judex',
+    command: 'codex plugin marketplace add judexlabs/inquest-mcp\ncodex plugin add inquest@inquest',
   },
   {
     id: 'dsh',
     label: 'DeepSeek Harness',
     command:
-      'dsh plugin --profile web add @judexlabs/browser-extension-mcp\n# For desktop profile:\n# dsh plugin --profile desktop add @judexlabs/browser-extension-mcp',
+      'dsh plugin --profile web add @judexlabs/inquest-mcp\n# For desktop profile:\n# dsh plugin --profile desktop add @judexlabs/inquest-mcp',
   },
   {
     id: 'other',
     label: 'Other Harnesses',
     command:
-      'npx -y skills add https://github.com/judexlabs/browser-extension-mcp/tree/release/plugins/judex --skill judex',
+      'npx -y skills add https://github.com/judexlabs/inquest-mcp/tree/release/plugins/inquest --skill inquest',
     note: 'Cursor, Windsurf, OpenCode, Gemini CLI, and other MCP-compatible harnesses.',
     secondaryLabel: 'Full-depth fallback (if your skills CLI lacks tree/ subpath support)',
-    secondaryCommand:
-      'npx -y skills add judexlabs/browser-extension-mcp --full-depth --skill judex',
+    secondaryCommand: 'npx -y skills add judexlabs/inquest-mcp --full-depth --skill inquest',
     configLabel: 'Register the MCP server in mcpServers config',
     configSnippet: `{
   "mcpServers": {
-    "judex": {
+    "inquest": {
       "command": "npx",
-      "args": ["-y", "@judexlabs/browser-extension-mcp"]
+      "args": ["-y", "@judexlabs/inquest-mcp"]
     }
   }
 }`,

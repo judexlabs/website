@@ -44,7 +44,7 @@ export const EXTENSION_PERMISSIONS: readonly PermissionRow[] = [
     permission: 'sidePanel',
     type: 'permissions',
     justification:
-      'Hosts the persistent Judex Side Panel workspace alongside the active webpage so users can inspect audit findings, element details, and theme previews without closing the panel.',
+      'Hosts the persistent Inquest Side Panel workspace alongside the active webpage so users can inspect audit findings, element details, and theme previews without closing the panel.',
   },
   {
     permission: 'tabs',

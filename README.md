@@ -1,6 +1,6 @@
 # Judex Labs Website (`judexlabs.com`)
 
-Static marketing portal and browser-extension privacy site for **Judex Labs**, built with Astro 7, Paper/Obsidian dual theme, `@hamur/ui-web`, React 19 + `@hamur/ui-react`, Tailwind CSS v4, and Cloudflare Workers Static Assets.
+Static marketing portal and Inquest privacy site for **Judex Labs**, built with Astro 7, Paper/Obsidian dual theme, `@hamur/ui-web`, React 19 + `@hamur/ui-react`, Tailwind CSS v4, and Cloudflare Workers Static Assets.
 
 ## Prerequisites
 

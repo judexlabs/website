@@ -409,10 +409,10 @@ export const MCP_LOOP_STEPS: readonly McpLoopStep[] = [
     id: 'inspect',
     stepNumber: 1,
     label: 'Inspect',
-    toolCall: 'judex_list_tabs() → judex_run_inquest({ showOverlay: true })',
+    toolCall: 'inquest_list_tabs() → inquest_run({ showOverlay: true })',
     summary: 'Agent lists active Chrome tabs and runs a 14-rule deterministic layout audit.',
     codeSnippet: `{
-  "tool": "judex_run_inquest",
+  "tool": "inquest_run",
   "args": { "tabId": 42, "showOverlay": true },
   "verdict": { "veto": 3, "warn": 1, "elapsedMs": 11 }
 }`,
@@ -441,11 +441,11 @@ export const MCP_LOOP_STEPS: readonly McpLoopStep[] = [
     id: 'verify',
     stepNumber: 3,
     label: 'Verify',
-    toolCall: 'judex_run_inquest({ showOverlay: false })',
+    toolCall: 'inquest_run({ showOverlay: false })',
     summary:
       'Headless re-verification confirms zero blocking layout defects and clears the overlay.',
     codeSnippet: `{
-  "tool": "judex_run_inquest",
+  "tool": "inquest_run",
   "args": { "tabId": 42, "showOverlay": false },
   "verdict": { "veto": 0, "warn": 0, "status": "VERIFIED" }
 }`,

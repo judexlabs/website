@@ -8,7 +8,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 const softwareApplicationJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Judex',
+  name: 'Inquest',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Google Chrome',
   softwareVersion: SITE_CONFIG.version,
@@ -29,12 +29,12 @@ const philosophyPillars = [
   {
     index: '02',
     title: 'Built for localhost, Not Cloud Scrapers',
-    body: 'Dev UI lives behind local servers and auth. Judex runs natively inside your browser tab and communicates over 127.0.0.1 loopback.',
+    body: 'Dev UI lives behind local servers and auth. Inquest runs natively inside your browser tab and communicates over 127.0.0.1 loopback.',
   },
   {
     index: '03',
     title: 'Open Bridge, Private Craft',
-    body: 'The protocol, judex-mcp server, and agent skill are MIT-licensed and auditable on GitHub; the core rule engine and extension remain focused, zero-telemetry tools.',
+    body: 'The protocol, inquest-mcp server, and agent skill are MIT-licensed and auditable on GitHub; the core rule engine and extension remain focused, zero-telemetry tools.',
   },
 ] as const;
 
@@ -46,7 +46,7 @@ const roadmapTiers = [
     title: 'Local Free (0.1.0)',
     highlight: true,
     body: '14 deterministic W3C/WCAG rules, Element Probe, Theme Sandbox, optional BYOK AI Critique (OpenAI-compatible endpoint), and MIT MCP bridge & Agent Skill.',
-    footnote: 'Zero Judex telemetry · runs locally in your browser.',
+    footnote: 'Zero Inquest telemetry · runs locally in your browser.',
   },
   {
     status: 'Upcoming',
@@ -115,7 +115,7 @@ const roadmapTiers = [
           id="showcase-heading"
           class="font-mono text-[0.6875rem] font-semibold tracking-[0.08em] text-ink-subtle uppercase"
         >
-          Judex Live Instrument
+          Inquest Live Instrument
         </h2>
         <span class="font-mono text-xs text-ink-subtle">
           Interactive simulation · no extension required
@@ -219,7 +219,7 @@ const roadmapTiers = [
             </a>{' '}
             in{' '}
             <code class="rounded-md border border-hairline bg-surface-elevated px-1.5 py-0.5 font-mono text-xs text-ink">
-              judexlabs/browser-extension-mcp
+              judexlabs/inquest-mcp
             </code>{' '}
             (MIT).
           </p>
@@ -240,10 +240,10 @@ const roadmapTiers = [
           id="install-heading"
           class="text-2xl font-semibold tracking-[-0.02em] text-ink text-balance sm:text-3xl"
         >
-          Install Judex for Google Chrome.
+          Install Inquest for Google Chrome.
         </h2>
         <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-muted text-pretty">
-          Core audits, Element Probe, and Theme Sandbox run 100% locally with zero Judex telemetry.
+          Core audits, Element Probe, and Theme Sandbox run 100% locally with zero Inquest telemetry.
         </p>
       </div>
 
@@ -285,7 +285,7 @@ const roadmapTiers = [
               <span class="sr-only"> (opens in a new tab)</span>
             </a>
             <a
-              href="/privacy/browser-extension"
+              href="/privacy/inquest"
               class="judex-motion-color inline-flex min-h-10 items-center justify-center rounded-lg px-2 text-sm font-medium whitespace-nowrap text-accent-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Read Release &amp; Privacy Details

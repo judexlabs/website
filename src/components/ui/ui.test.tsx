@@ -39,7 +39,7 @@ describe('CopyButton', () => {
 
     render(
       <CopyButton
-        text="npx -y @judexlabs/browser-extension-mcp"
+        text="npx -y @judexlabs/inquest-mcp"
         label="Copy command"
         copiedLabel="Copied"
         writeText={writeText}
@@ -60,7 +60,7 @@ describe('CopyButton', () => {
     fireEvent.click(button);
 
     await waitFor(() => {
-      expect(copied).toEqual(['npx -y @judexlabs/browser-extension-mcp']);
+      expect(copied).toEqual(['npx -y @judexlabs/inquest-mcp']);
       expect(status.textContent?.trim()).toBe('Copied');
       expect(status.className).toContain('text-ink');
       expect(status.className).not.toContain('text-pass');

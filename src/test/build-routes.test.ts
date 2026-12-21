@@ -21,10 +21,10 @@ const EXPECTED_RULE_IDS = [
   'interaction/form-usability',
 ] as const;
 
-const EXPECTED_MCP_REPO_URL = 'https://github.com/judexlabs/browser-extension-mcp';
+const EXPECTED_MCP_REPO_URL = 'https://github.com/judexlabs/inquest-mcp';
 
 const EXPECTED_MCP_FALLBACK_URL =
-  'https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors';
+  'https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors';
 
 const EXPECTED_PERMISSIONS = [
   'sidePanel',
@@ -46,6 +46,8 @@ const FORBIDDEN_DIST_SUBSTRINGS = [
   '/Users/',
   'file:../',
   '@judexlabs/core',
+  '@judexlabs/inquest-core',
+  '@judexlabs/inquest-extension',
   'normalizeThemePatch',
   'litingyes/judex',
   'optical-crosshair',
@@ -112,7 +114,7 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     const routes = [
       'index.html',
       'privacy/index.html',
-      'privacy/browser-extension/index.html',
+      'privacy/inquest/index.html',
       '404.html',
     ] as const;
 
@@ -137,7 +139,7 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     const appJsonLd = jsonLdEntries.find((entry) => entry['@type'] === 'SoftwareApplication');
 
     expect(appJsonLd, 'SoftwareApplication JSON-LD').toBeDefined();
-    expect(appJsonLd?.name).toBe('Judex');
+    expect(appJsonLd?.name).toBe('Inquest');
     expect(appJsonLd?.applicationCategory).toBe('DeveloperApplication');
     expect(appJsonLd?.operatingSystem).toBe('Google Chrome');
     expect(appJsonLd?.softwareVersion).toBe('0.1.0');
@@ -150,26 +152,20 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
 
     expect(html).toContain('Store Review Pending');
     expect(html).toContain('href="https://docs.judexlabs.com"');
-    expect(html).toContain('href="https://docs.judexlabs.com/browser-extension/rules"');
+    expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules"');
+
+    expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/hard-defects"');
+
+    expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/visual-order"');
+
+    expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/interaction-craft"');
 
     expect(html).toContain(
-      'href="https://docs.judexlabs.com/browser-extension/rules/hard-defects"',
-    );
-
-    expect(html).toContain(
-      'href="https://docs.judexlabs.com/browser-extension/rules/visual-order"',
-    );
-
-    expect(html).toContain(
-      'href="https://docs.judexlabs.com/browser-extension/rules/interaction-craft"',
-    );
-
-    expect(html).toContain(
-      'href="https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md"',
+      'href="https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md"',
     );
 
     expect(html).toContain(`href="${EXPECTED_MCP_REPO_URL}"`);
-    expect(html).toContain('href="/privacy/browser-extension"');
+    expect(html).toContain('href="/privacy/inquest"');
     expect(html).toContain(`href="${EXPECTED_MCP_FALLBACK_URL}"`);
 
     expect(html).toContain('Available Now');
@@ -219,8 +215,8 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     const llms = readBuiltRoute('llms.txt');
 
     expect(llms).toContain('https://docs.judexlabs.com');
-    expect(llms).toContain('/privacy/browser-extension');
-    expect(llms).toContain('judexlabs/browser-extension-mcp');
+    expect(llms).toContain('/privacy/inquest');
+    expect(llms).toContain('judexlabs/inquest-mcp');
 
     const sitemapIndex = readBuiltRoute('sitemap-index.xml');
     const childUrls = extractXmlLocs(sitemapIndex);
@@ -238,9 +234,9 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
 
     expect(pageUrls).toContain('https://judexlabs.com/');
     expect(pageUrls).toContain('https://judexlabs.com/privacy');
-    expect(pageUrls).toContain('https://judexlabs.com/privacy/browser-extension');
+    expect(pageUrls).toContain('https://judexlabs.com/privacy/inquest');
     expect(pageUrls).not.toContain('https://judexlabs.com/privacy/');
-    expect(pageUrls).not.toContain('https://judexlabs.com/privacy/browser-extension/');
+    expect(pageUrls).not.toContain('https://judexlabs.com/privacy/inquest/');
 
     for (const url of pageUrls) {
       expect(url, `sitemap excludes /404: ${url}`).not.toMatch(/\/404\/?$/);
@@ -256,7 +252,7 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     expect(html).toContain('30 days');
     expect(html).toContain('privacy@judexlabs.com');
     expect(html).toContain('support@judexlabs.com');
-    expect(html).toContain('href="/privacy/browser-extension"');
+    expect(html).toContain('href="/privacy/inquest"');
 
     const normalized = html.toLowerCase();
 
@@ -269,10 +265,11 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     expect(normalized).not.toContain('gtag(');
   });
 
-  it('ships zero client JS islands and complete store-parity disclosures on /privacy/browser-extension', () => {
-    const html = readBuiltRoute('privacy/browser-extension/index.html');
+  it('ships zero client JS islands and complete store-parity disclosures on /privacy/inquest', () => {
+    const html = readBuiltRoute('privacy/inquest/index.html');
 
     expect(html).not.toContain('<astro-island');
+    expect(html).toContain('Inquest Side Panel');
     expect(html).toContain('independent developer project');
     expect(html).toContain('3 months');
     expect(html).toContain('30 days');
@@ -293,8 +290,15 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
       'data_collection_permissions',
       'about:addons',
     ]) {
-      expect(html, `privacy/browser-extension must not contain ${removed}`).not.toContain(removed);
+      expect(html, `privacy/inquest must not contain ${removed}`).not.toContain(removed);
     }
+  });
+
+  it('redirects /privacy/browser-extension to /privacy/inquest via Cloudflare _redirects without emitting legacy HTML', () => {
+    const redirects = readBuiltRoute('_redirects');
+
+    expect(redirects).toContain('/privacy/browser-extension /privacy/inquest 301');
+    expect(existsSync(path.join(DIST_DIR, 'privacy/browser-extension/index.html'))).toBe(false);
   });
 
   it('marks /404 as noindex with zero client JS islands', () => {
@@ -308,7 +312,7 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     const routes = [
       'index.html',
       'privacy/index.html',
-      'privacy/browser-extension/index.html',
+      'privacy/inquest/index.html',
       '404.html',
     ] as const;
 

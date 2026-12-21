@@ -12,11 +12,11 @@
 
 ## Legal & Store-Listing Parity
 
-- Keep `/privacy/browser-extension` and `src/data/privacy-extension.ts` strictly aligned with the browser extension store listing (`CHROMEWEBSTORE.md`): 4-row data disclosure table, 8-row permissions table, and 3 Chrome Data Use certifications.
+- Keep `/privacy/inquest` and `src/data/privacy-extension.ts` strictly aligned with the browser extension store listing (`CHROMEWEBSTORE.md`): 4-row data disclosure table, 8-row permissions table, and 3 Chrome Data Use certifications.
 - Operator is **Judex Labs** (independent developer project; do not invent corporate registrations).
 - Contact emails: `privacy@judexlabs.com`, `support@judexlabs.com`, `social@judexlabs.com`.
 - Support email retention: max 3 months after resolution (or deleted earlier on request). Global user-rights response: within 30 days.
-- Do not fabricate launch availability: mark stores as `review-pending` with `url: null` until live, and mark `@judexlabs/browser-extension-mcp` as `unpublished` with the `INSTALL.md` local checkout fallback until published on npm.
+- Do not fabricate launch availability: mark stores as `review-pending` with `url: null` until live, and mark `@judexlabs/inquest-mcp` as `unpublished` with the `INSTALL.md` local checkout fallback until published on npm.
 
 ## Anti-Slop & Visual Discipline
 

@@ -2,7 +2,7 @@
 
 > The ruthless judge for webpages. Deterministic live-DOM layout, contrast, occlusion, and UI quality auditing for developers, designers, and coding agents.
 
-Judex Labs is an independent developer project publishing the **Judex** Chrome extension (`0.1.0`, Manifest V3) and the open-source MIT-licensed MCP bridge and agent skill (`@judexlabs/browser-extension-mcp`).
+Judex Labs is an independent developer project publishing the **Inquest** Chrome extension (`0.1.0`, Manifest V3) and the open-source MIT-licensed MCP bridge and agent skill (`@judexlabs/inquest-mcp`).
 
 ## Available in `0.1.0`
 
@@ -10,12 +10,12 @@ Judex Labs is an independent developer project publishing the **Judex** Chrome e
 - **Element Probe**: Live box geometry, spacing guides, typography, colors, and single-element diagnostics (`Alt+Shift+P`).
 - **Theme Sandbox**: In-page palette previews with contrast safeguards, before/after comparison, and instant restore.
 - **Optional BYOK AI Critique**: Bring-your-own OpenAI-compatible API endpoint and key for on-demand design critique. Core audits, Element Probe, and Theme Sandbox run completely inside the browser and upload nothing to Judex Labs servers.
-- **10 Loopback MCP Tools**: Local `stdio` MCP server over `127.0.0.1` (`judex_list_tabs`, `judex_get_page_state`, `judex_run_inquest`, `judex_get_dossier`, `judex_probe_element`, `judex_capture_viewport`, `judex_focus_target`, `judex_clear_overlay`, `judex_preview_theme`, `judex_restore_theme`).
+- **10 Loopback MCP Tools**: Local `stdio` MCP server over `127.0.0.1` (`inquest_list_tabs`, `inquest_get_page_state`, `inquest_run`, `inquest_get_dossier`, `inquest_probe_element`, `inquest_capture_viewport`, `inquest_focus_target`, `inquest_clear_overlay`, `inquest_preview_theme`, `inquest_restore_theme`).
 
 ## Pre-Release Status
 
 - Chrome Web Store listing is in review (`0.1.0`).
-- `@judexlabs/browser-extension-mcp` is not yet published on npm; use the local checkout fallback documented in `INSTALL.md`.
+- `@judexlabs/inquest-mcp` is not yet published on npm; use the local checkout fallback documented in `INSTALL.md`.
 - `Local Pro` and `Cloud Judge` plans are upcoming and not yet available.
 
 ## Canonical URLs
@@ -24,9 +24,9 @@ Judex Labs is an independent developer project publishing the **Judex** Chrome e
 - Documentation: https://docs.judexlabs.com
 - Documentation Agent Index: https://docs.judexlabs.com/llms.txt
 - Website Privacy Policy: https://judexlabs.com/privacy
-- Browser Extension Privacy & Data Disclosure: https://judexlabs.com/privacy/browser-extension
-- MCP Server & Agent Skill (MIT): https://github.com/judexlabs/browser-extension-mcp
-- Installation Guide & Local Checkout Fallback: https://github.com/judexlabs/browser-extension-mcp/blob/release/INSTALL.md
+- Browser Extension Privacy & Data Disclosure: https://judexlabs.com/privacy/inquest
+- MCP Server & Agent Skill (MIT): https://github.com/judexlabs/inquest-mcp
+- Installation Guide & Local Checkout Fallback: https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md
 - Sitemap: https://judexlabs.com/sitemap-index.xml
 
 ## Contact
