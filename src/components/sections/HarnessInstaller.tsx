@@ -124,7 +124,7 @@ export function HarnessInstaller({
         </Tabs>
 
         <div className="border-t border-hairline bg-surface/60 px-4 py-3 font-mono text-xs leading-relaxed text-ink-muted sm:px-5">
-          Strict <code className="text-ink">127.0.0.1</code> loopback · runtime token read from{' '}
+          Strict <code className="text-ink">127.0.0.1</code> loopback · auto-paired via{' '}
           <code className="text-ink">~/.judex/mcp-bridge.json</code> · zero secrets in config
         </div>
       </div>

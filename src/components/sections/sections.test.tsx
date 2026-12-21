@@ -41,6 +41,7 @@ describe('HarnessInstaller', () => {
     expect(screen.getByText(UNIVERSAL_INSTALL_PROMPT)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Copy prompt' })).toBeTruthy();
     expect(screen.getByText(/127\.0\.0\.1/)).toBeTruthy();
+    expect(screen.getByText(/auto-paired via/)).toBeTruthy();
     expect(screen.getByText(/~\/\.judex\/mcp-bridge\.json/)).toBeTruthy();
 
     for (const tab of HARNESS_INSTALL_TABS) {
