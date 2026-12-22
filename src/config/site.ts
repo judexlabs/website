@@ -27,7 +27,7 @@ export const SITE_CONFIG = {
   mcpRepoUrl: MCP_REPO_URL,
   mcpInstallUrl: MCP_INSTALL_URL,
   mcpInstallFallbackUrl: `${MCP_INSTALL_URL}#4-pre-release--local-checkout-fallback-contributors`,
-  mcpPackageStatus: 'unpublished' as McpPackageStatus,
+  mcpPackageStatus: 'published' as McpPackageStatus,
   version: '0.1.0',
   effectiveDate: 'December 20, 2026',
   emails: {

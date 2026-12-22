@@ -101,8 +101,8 @@ describe('SITE_CONFIG contract', () => {
     expect(isValid).toBe(true);
   });
 
-  it('marks MCP package as unpublished with the INSTALL.md fallback anchor', () => {
-    expect(SITE_CONFIG.mcpPackageStatus).toBe('unpublished');
+  it('marks MCP package as published while retaining the INSTALL.md fallback anchor', () => {
+    expect(SITE_CONFIG.mcpPackageStatus).toBe('published');
 
     expect(
       SITE_CONFIG.mcpInstallFallbackUrl.endsWith(

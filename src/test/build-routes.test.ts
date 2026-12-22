@@ -166,7 +166,8 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
 
     expect(html).toContain(`href="${EXPECTED_MCP_REPO_URL}"`);
     expect(html).toContain('href="/privacy/inquest"');
-    expect(html).toContain(`href="${EXPECTED_MCP_FALLBACK_URL}"`);
+    expect(html).not.toContain(`href="${EXPECTED_MCP_FALLBACK_URL}"`);
+    expect(html).not.toContain('awaiting npm publication');
 
     expect(html).toContain('Available Now');
     expect(html).toContain('Upcoming');

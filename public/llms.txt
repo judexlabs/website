@@ -12,10 +12,10 @@ Judex Labs is an independent developer project publishing the **Inquest** Chrome
 - **Optional BYOK AI Critique**: Bring-your-own OpenAI-compatible API endpoint and key for on-demand design critique. Core audits, Element Probe, and Theme Sandbox run completely inside the browser and upload nothing to Judex Labs servers.
 - **10 Loopback MCP Tools**: Local `stdio` MCP server over `127.0.0.1` (`inquest_list_tabs`, `inquest_get_page_state`, `inquest_run`, `inquest_get_dossier`, `inquest_probe_element`, `inquest_capture_viewport`, `inquest_focus_target`, `inquest_clear_overlay`, `inquest_preview_theme`, `inquest_restore_theme`).
 
-## Pre-Release Status
+## Release Status
 
 - Chrome Web Store listing is in review (`0.1.0`).
-- `@judexlabs/inquest-mcp` is not yet published on npm; use the local checkout fallback documented in `INSTALL.md`.
+- `@judexlabs/inquest-mcp` (`0.1.0`) is published on npm (`npx -y @judexlabs/inquest-mcp`).
 - `Local Pro` and `Cloud Judge` plans are upcoming and not yet available.
 
 ## Canonical URLs

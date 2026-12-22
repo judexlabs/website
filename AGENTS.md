@@ -16,7 +16,7 @@
 - Operator is **Judex Labs** (independent developer project; do not invent corporate registrations).
 - Contact emails: `privacy@judexlabs.com`, `support@judexlabs.com`, `social@judexlabs.com`.
 - Support email retention: max 3 months after resolution (or deleted earlier on request). Global user-rights response: within 30 days.
-- Do not fabricate launch availability: mark stores as `review-pending` with `url: null` until live, and mark `@judexlabs/inquest-mcp` as `unpublished` with the `INSTALL.md` local checkout fallback until published on npm.
+- Do not fabricate launch availability: mark stores as `review-pending` with `url: null` until live, and keep `mcpPackageStatus` aligned with actual npm publication status (`@judexlabs/inquest-mcp@0.1.0` is published).
 
 ## Anti-Slop & Visual Discipline
 

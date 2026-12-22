@@ -35,7 +35,7 @@ describe('getRuleGroups', () => {
 });
 
 describe('HarnessInstaller', () => {
-  it('HarnessInstaller shows universal prompt, switches all 5 harness tabs, and renders unpublished fallback notice', () => {
+  it('HarnessInstaller shows universal prompt, switches all 5 harness tabs, and hides unpublished fallback notice when published', () => {
     render(<HarnessInstaller />);
 
     expect(screen.getByText(UNIVERSAL_INSTALL_PROMPT)).toBeTruthy();
@@ -82,6 +82,12 @@ describe('HarnessInstaller', () => {
     expect(secondaryRegion.textContent).toContain(otherTab?.secondaryCommand ?? '');
     expect(configRegion.tabIndex).toBe(0);
     expect(configRegion.textContent).toContain(otherTab?.configSnippet ?? '');
+
+    expect(screen.queryByRole('complementary', { name: 'Pre-release npm status' })).toBeNull();
+  });
+
+  it('renders pre-release fallback notice when packageStatus is unpublished', () => {
+    render(<HarnessInstaller packageStatus="unpublished" />);
 
     const fallbackLink = screen.getByRole('link', {
       name: /INSTALL\.md/,
