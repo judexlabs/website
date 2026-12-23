@@ -278,6 +278,11 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     expect(html).toContain('support@judexlabs.com');
     expect(html).toContain('ws://127.0.0.1');
     expect(html).toContain('websiteContent');
+    expect(html).toContain('On-Demand SEO/GEO Network Probe');
+    expect(html).toContain('/robots.txt');
+    expect(html).toContain('/llms.txt');
+    expect(html).toContain('Optional BYOK AI SEO/GEO Suggestions');
+    expect(html).toContain('no screenshot');
     expect(html).toContain('href="/privacy"');
 
     for (const permission of EXPECTED_PERMISSIONS) {

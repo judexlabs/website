@@ -37,6 +37,20 @@ export const EXTENSION_DATA_DISCLOSURES: readonly DataDisclosureRow[] = [
     transmittedOffDevice: 'Yes — only when explicitly configured and triggered by user',
     destination: 'User-configured OpenAI-compatible API endpoint',
   },
+  {
+    featureMode: 'On-Demand SEO/GEO Network Probe',
+    dataProcessed:
+      "Same-origin raw HTML, /robots.txt, sitemap, /llms.txt, and /llms-full.txt fetched anonymously (credentials: 'omit', cache: 'no-store')",
+    transmittedOffDevice: 'Yes — user browser ↔ active site only (zero Judex Labs reporting)',
+    destination: "Active page's own origin",
+  },
+  {
+    featureMode: 'Optional BYOK AI SEO/GEO Suggestions',
+    dataProcessed:
+      'Text-only structured SEO/GEO findings and snippet context (websiteContent; no screenshot)',
+    transmittedOffDevice: 'Yes — only when explicitly configured and triggered by user',
+    destination: 'User-configured OpenAI-compatible API endpoint',
+  },
 ];
 
 export const EXTENSION_PERMISSIONS: readonly PermissionRow[] = [

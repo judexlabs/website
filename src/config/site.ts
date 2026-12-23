@@ -29,7 +29,7 @@ export const SITE_CONFIG = {
   mcpInstallFallbackUrl: `${MCP_INSTALL_URL}#4-pre-release--local-checkout-fallback-contributors`,
   mcpPackageStatus: 'published' as McpPackageStatus,
   version: '0.1.0',
-  effectiveDate: 'December 20, 2026',
+  effectiveDate: 'December 23, 2026',
   emails: {
     privacy: 'privacy@judexlabs.com',
     support: 'support@judexlabs.com',

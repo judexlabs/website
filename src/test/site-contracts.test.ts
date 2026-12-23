@@ -149,7 +149,7 @@ describe('HARNESS_INSTALL_TABS contract', () => {
 
 describe('privacy-extension disclosure contract', () => {
   it('matches CHROMEWEBSTORE.md rows, permissions, and Chrome Data Use certifications', () => {
-    expect(EXTENSION_DATA_DISCLOSURES).toHaveLength(4);
+    expect(EXTENSION_DATA_DISCLOSURES).toHaveLength(6);
     expect(EXTENSION_PERMISSIONS.map((row) => row.permission)).toEqual(EXPECTED_PERMISSION_NAMES);
     expect(CHROME_DATA_USE_CERTIFICATIONS).toHaveLength(3);
   });
