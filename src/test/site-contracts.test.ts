@@ -176,7 +176,16 @@ describe('HARNESS_INSTALL_TABS contract', () => {
 
 describe('privacy-extension disclosure contract', () => {
   it('matches CHROMEWEBSTORE.md rows, permissions, and Chrome Data Use certifications', () => {
-    expect(EXTENSION_DATA_DISCLOSURES).toHaveLength(6);
+    expect(EXTENSION_DATA_DISCLOSURES).toHaveLength(7);
+
+    expect(EXTENSION_DATA_DISCLOSURES).toContainEqual({
+      featureMode: 'Optional Judex Labs Account & Pro License',
+      dataProcessed:
+        'OAuth account identifier, email, subscription/license/trial status, and signed entitlement ticket (zero webpage DOM, screenshots, SEO probes, or BYOK keys)',
+      transmittedOffDevice: 'Yes — only when user signs in to start a trial or activate Pro',
+      destination: 'https://id.judexlabs.com (Judex Labs)',
+    });
+
     expect(EXTENSION_PERMISSIONS.map((row) => row.permission)).toEqual(EXPECTED_PERMISSION_NAMES);
     expect(CHROME_DATA_USE_CERTIFICATIONS).toHaveLength(3);
   });

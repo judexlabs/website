@@ -51,6 +51,13 @@ export const EXTENSION_DATA_DISCLOSURES: readonly DataDisclosureRow[] = [
     transmittedOffDevice: 'Yes — only when explicitly configured and triggered by user',
     destination: 'User-configured OpenAI-compatible API endpoint',
   },
+  {
+    featureMode: 'Optional Judex Labs Account & Pro License',
+    dataProcessed:
+      'OAuth account identifier, email, subscription/license/trial status, and signed entitlement ticket (zero webpage DOM, screenshots, SEO probes, or BYOK keys)',
+    transmittedOffDevice: 'Yes — only when user signs in to start a trial or activate Pro',
+    destination: 'https://id.judexlabs.com (Judex Labs)',
+  },
 ];
 
 export const EXTENSION_PERMISSIONS: readonly PermissionRow[] = [
@@ -64,7 +71,7 @@ export const EXTENSION_PERMISSIONS: readonly PermissionRow[] = [
     permission: 'tabs',
     type: 'permissions',
     justification:
-      "Reads the active tab's URL and title to determine whether the page is inspectable (skipping restricted browser/store URLs), updates panel context when switching tabs, and captures the visible tab screenshot only when explicitly requested for optional AI critique or a paired local Agent.",
+      "Reads the active tab's URL and title to determine whether the page is inspectable (skipping restricted browser/store URLs), updates panel context when switching tabs, captures the visible tab screenshot only when explicitly requested for optional AI critique or a paired local Agent, and handles optional account sign-in handoff on id.judexlabs.com and checkout completion detection.",
   },
   {
     permission: 'activeTab',
@@ -82,13 +89,13 @@ export const EXTENSION_PERMISSIONS: readonly PermissionRow[] = [
     permission: 'storage',
     type: 'permissions',
     justification:
-      'Saves user preferences locally (language, appearance theme, floating toolbar mode, pinned origins, optional BYOK AI configuration, and optional local Agent bridge settings).',
+      'Saves user preferences locally (language, appearance theme, floating toolbar mode, pinned origins, optional BYOK AI configuration, and optional local Agent bridge settings), as well as optional OAuth session tokens, cached JWKS public keys, and the signed entitlement ticket.',
   },
   {
     permission: 'alarms',
     type: 'permissions',
     justification:
-      'Schedules lightweight periodic keepalive checks only when the user enables the optional local loopback Agent bridge so the connection recovers reliably when the browser wakes up.',
+      'Schedules lightweight periodic keepalive checks when the user enables the optional local loopback Agent bridge so the connection recovers reliably when the browser wakes up, and runs periodic background entitlement refreshes while signed in.',
   },
   {
     permission: 'http://*/*',

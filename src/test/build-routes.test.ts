@@ -280,6 +280,8 @@ describe('built multi-product portal, product entry, legal, GEO, and 404 routes'
     expect(inquestPrivacy).not.toContain('<astro-island');
     expect(inquestPrivacy).toContain('Inquest Side Panel');
     expect(inquestPrivacy).toContain('websiteContent');
+    expect(inquestPrivacy).toContain('Optional Judex Labs Account');
+    expect(inquestPrivacy).toContain('https://id.judexlabs.com');
 
     for (const permission of EXPECTED_PERMISSIONS) {
       expect(inquestPrivacy, `permission ${permission}`).toContain(permission);
