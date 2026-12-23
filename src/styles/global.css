@@ -150,6 +150,12 @@
 
   body {
     min-height: 100svh;
+    caret-color: var(--color-accent);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
   }
 
   code,

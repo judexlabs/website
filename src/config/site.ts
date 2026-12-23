@@ -12,10 +12,28 @@ const DOCS_URL = 'https://docs.judexlabs.com';
 const DOCS_RULES_URL = `${DOCS_URL}/inquest/rules`;
 const MCP_REPO_URL = 'https://github.com/judexlabs/inquest-mcp';
 const MCP_INSTALL_URL = `${MCP_REPO_URL}/blob/release/INSTALL.md`;
+const REMAND_REPO_URL = 'https://github.com/judexlabs/remand';
+const REMAND_DOCS_URL = `${DOCS_URL}/remand`;
+
+const CHROME_STORE_URL =
+  'https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid';
 
 export const SITE_CONFIG = {
   siteUrl: 'https://judexlabs.com',
+  docketUrl: 'https://docket.judexlabs.com',
+  docketRepoUrl: 'https://github.com/judexlabs/docket',
+  remandUrl: 'https://judexlabs.com/remand',
+  remandRepoUrl: REMAND_REPO_URL,
+  remandDocsUrl: REMAND_DOCS_URL,
+  remandDocsRuleUrl: `${REMAND_DOCS_URL}/rules`,
+  remandDocsConfigUrl: `${REMAND_DOCS_URL}/configuration`,
+  remandDocsMcpUrl: `${REMAND_DOCS_URL}/mcp`,
+  remandInstallScriptUrl: `${REMAND_REPO_URL}/releases/latest/download/install.sh`,
+  remandVersion: '0.1.0',
+  inquestUrl: 'https://judexlabs.com/inquest',
+  inquestDocsUrl: `${DOCS_URL}/inquest`,
   docsUrl: DOCS_URL,
+  docsLlmsUrl: `${DOCS_URL}/llms.txt`,
   docsRulesUrl: DOCS_RULES_URL,
   docsRuleGroupUrls: {
     'hard-defects': `${DOCS_RULES_URL}/hard-defects`,
@@ -36,6 +54,6 @@ export const SITE_CONFIG = {
     social: 'social@judexlabs.com',
   },
   stores: {
-    chrome: { status: 'review-pending', url: null, version: '0.1.0' } as StoreLinkConfig,
+    chrome: { status: 'live', url: CHROME_STORE_URL, version: '0.1.0' } as StoreLinkConfig,
   },
 } as const;

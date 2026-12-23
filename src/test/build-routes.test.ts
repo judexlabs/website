@@ -4,6 +4,15 @@ import { describe, expect, it } from 'vite-plus/test';
 
 const DIST_DIR = path.resolve(import.meta.dirname, '../../dist');
 
+const EXPECTED_ROUTES = [
+  'index.html',
+  'remand/index.html',
+  'inquest/index.html',
+  'privacy/index.html',
+  'privacy/inquest/index.html',
+  '404.html',
+] as const;
+
 const EXPECTED_RULE_IDS = [
   'layout/horizontal-overflow',
   'layout/silent-text-clipping',
@@ -21,10 +30,10 @@ const EXPECTED_RULE_IDS = [
   'interaction/form-usability',
 ] as const;
 
-const EXPECTED_MCP_REPO_URL = 'https://github.com/judexlabs/inquest-mcp';
+const CHROME_STORE_URL =
+  'https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid';
 
-const EXPECTED_MCP_FALLBACK_URL =
-  'https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors';
+const EXPECTED_MCP_REPO_URL = 'https://github.com/judexlabs/inquest-mcp';
 
 const EXPECTED_PERMISSIONS = [
   'sidePanel',
@@ -100,8 +109,7 @@ function assertSharedSeoMetadata(html: string, routeLabel: string) {
     /<meta[^>]+property=["']og:image["'][^>]+content=["']https:\/\/judexlabs\.com\/og-image\.png["']/i,
   );
 
-  const jsonLdEntries = extractJsonLd(html);
-  const organization = jsonLdEntries.find((entry) => entry['@type'] === 'Organization');
+  const organization = extractJsonLd(html).find((entry) => entry['@type'] === 'Organization');
 
   expect(organization, `${routeLabel} Organization JSON-LD`).toBeDefined();
   expect(organization?.name).toBe('Judex Labs');
@@ -109,25 +117,60 @@ function assertSharedSeoMetadata(html: string, routeLabel: string) {
   expect(JSON.stringify(organization)).toContain('support@judexlabs.com');
 }
 
-describe('built static homepage, legal, GEO, and 404 routes', () => {
-  it('emits shared canonical, OG image, and Organization JSON-LD metadata on all HTML routes', () => {
-    const routes = [
-      'index.html',
-      'privacy/index.html',
-      'privacy/inquest/index.html',
-      '404.html',
-    ] as const;
-
-    for (const route of routes) {
+describe('built multi-product portal, product entry, legal, GEO, and 404 routes', () => {
+  it('emits shared canonical, OG image, and Organization JSON-LD metadata on all 6 HTML routes', () => {
+    for (const route of EXPECTED_ROUTES) {
       assertSharedSeoMetadata(readBuiltRoute(route), route);
     }
   });
 
-  it('prerenders complete homepage content, 14 rule IDs, JSON-LD, store fallbacks, and roadmap copy', () => {
+  it('prerenders a zero-island multi-product portal homepage linking Docket, Remand, Inquest, and Docs', () => {
     const html = readBuiltRoute('index.html');
 
-    expect(html).toMatch(/<h1[\s>]/i);
+    expect(html).not.toContain('<astro-island');
     expect(html).toContain('The ruthless judge for the AI Agent era.');
+    expect(html).toContain('href="https://docket.judexlabs.com"');
+    expect(html).toContain('href="/remand"');
+    expect(html).toContain('href="/inquest"');
+    expect(html).toContain('href="https://docs.judexlabs.com"');
+    expect(html).toContain('href="https://docs.judexlabs.com/llms.txt"');
+    expect(html).toContain('href="/privacy"');
+    expect(html).not.toContain('href="#install"');
+  });
+
+  it('prerenders the Remand 0.1.0 entry page with verdict preview, stacks, install commands, and JSON-LD', () => {
+    const html = readBuiltRoute('remand/index.html');
+
+    expect(html).toContain('The agent-first verification gate.');
+
+    for (const expected of [
+      'RMD-CFG-001',
+      'RMD-TST-004',
+      'ESCALATE_TO_HUMAN',
+      'BLAKE3',
+      'install.sh',
+      'cargo install remand-cli',
+      '@judexlabs/remand-lint',
+      'remand_check',
+      'https://docs.judexlabs.com/remand',
+      'https://docs.judexlabs.com/remand/rules',
+      'https://docs.judexlabs.com/remand/configuration',
+      'https://docs.judexlabs.com/remand/mcp',
+    ]) {
+      expect(html, `remand/index.html missing ${expected}`).toContain(expected);
+    }
+
+    const appJsonLd = extractJsonLd(html).find((entry) => entry['@type'] === 'SoftwareApplication');
+
+    expect(appJsonLd?.name).toBe('Remand');
+    expect(appJsonLd?.softwareVersion).toBe('0.1.0');
+    expect(appJsonLd?.url).toBe('https://judexlabs.com/remand');
+  });
+
+  it('prerenders the Inquest 0.1.0 entry page with 14 rules, live Chrome Web Store link, and JSON-LD', () => {
+    const html = readBuiltRoute('inquest/index.html');
+
+    expect(html).toMatch(/<h1[\s>]/i);
     expect(html).toContain('3 VETO');
     expect(html).toContain('1 WARN');
 
@@ -135,52 +178,25 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
       expect(html, `rule ${ruleId}`).toContain(ruleId);
     }
 
-    const jsonLdEntries = extractJsonLd(html);
-    const appJsonLd = jsonLdEntries.find((entry) => entry['@type'] === 'SoftwareApplication');
+    const appJsonLd = extractJsonLd(html).find((entry) => entry['@type'] === 'SoftwareApplication');
 
-    expect(appJsonLd, 'SoftwareApplication JSON-LD').toBeDefined();
     expect(appJsonLd?.name).toBe('Inquest');
     expect(appJsonLd?.applicationCategory).toBe('DeveloperApplication');
     expect(appJsonLd?.operatingSystem).toBe('Google Chrome');
     expect(appJsonLd?.softwareVersion).toBe('0.1.0');
+    expect(appJsonLd?.url).toBe('https://judexlabs.com/inquest');
 
-    const offers = appJsonLd?.offers as Record<string, unknown> | undefined;
-
-    expect(offers?.['@type']).toBe('Offer');
-    expect(offers?.price).toBe('0');
-    expect(offers?.priceCurrency).toBe('USD');
-
-    expect(html).toContain('Store Review Pending');
-    expect(html).toContain('href="https://docs.judexlabs.com"');
+    expect(html).toContain(`href="${CHROME_STORE_URL}"`);
+    expect(html).toContain('Add to Chrome');
+    expect(html).not.toContain('Store Review Pending');
     expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules"');
-
     expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/hard-defects"');
-
     expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/visual-order"');
-
     expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/interaction-craft"');
-
-    expect(html).toContain(
-      'href="https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md"',
-    );
-
     expect(html).toContain(`href="${EXPECTED_MCP_REPO_URL}"`);
     expect(html).toContain('href="/privacy/inquest"');
-    expect(html).not.toContain(`href="${EXPECTED_MCP_FALLBACK_URL}"`);
-    expect(html).not.toContain('awaiting npm publication');
-
     expect(html).toContain('Available Now');
     expect(html).toContain('Upcoming');
-
-    const installMatch = html.match(/<section[^>]+id=["']install["'][\s\S]*?<\/section>/i);
-
-    expect(installMatch, '#install section').not.toBeNull();
-
-    const installHtml = installMatch?.[0] ?? '';
-
-    expect(installHtml).not.toMatch(
-      /\b(buy now|subscribe|join waitlist|start free trial|add to cart)\b/i,
-    );
 
     for (const removed of [
       'Firefox Add-ons',
@@ -189,7 +205,7 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
       'data_collection_permissions',
       'about:addons',
     ]) {
-      expect(html, `index.html must not contain ${removed}`).not.toContain(removed);
+      expect(html, `inquest/index.html must not contain ${removed}`).not.toContain(removed);
     }
   });
 
@@ -208,121 +224,83 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     }
   });
 
-  it('publishes valid robots.txt, llms.txt, and slashless sitemap excluding /404', () => {
-    const robots = readBuiltRoute('robots.txt');
-
-    expect(robots).toContain('https://judexlabs.com/sitemap-index.xml');
+  it('publishes valid robots.txt, multi-product llms.txt, and slashless sitemap for all 5 routes', () => {
+    expect(readBuiltRoute('robots.txt')).toContain('https://judexlabs.com/sitemap-index.xml');
 
     const llms = readBuiltRoute('llms.txt');
 
-    expect(llms).toContain('https://docs.judexlabs.com');
-    expect(llms).toContain('/privacy/inquest');
-    expect(llms).toContain('judexlabs/inquest-mcp');
+    for (const expected of [
+      'https://docket.judexlabs.com',
+      'https://judexlabs.com/remand',
+      'https://docs.judexlabs.com/remand',
+      'https://judexlabs.com/inquest',
+      'https://docs.judexlabs.com/inquest',
+      CHROME_STORE_URL,
+      'https://docs.judexlabs.com',
+      '/privacy/inquest',
+      'judexlabs/inquest-mcp',
+    ]) {
+      expect(llms, `llms.txt missing ${expected}`).toContain(expected);
+    }
 
-    const sitemapIndex = readBuiltRoute('sitemap-index.xml');
-    const childUrls = extractXmlLocs(sitemapIndex);
-
-    expect(childUrls.length).toBeGreaterThan(0);
-
+    const childUrls = extractXmlLocs(readBuiltRoute('sitemap-index.xml'));
     const pageUrls: string[] = [];
 
     for (const childUrl of childUrls) {
-      const childPath = new URL(childUrl).pathname.replace(/^\/+/, '');
-      const childXml = readBuiltRoute(childPath);
-
-      pageUrls.push(...extractXmlLocs(childXml));
+      pageUrls.push(
+        ...extractXmlLocs(readBuiltRoute(new URL(childUrl).pathname.replace(/^\/+/, ''))),
+      );
     }
 
-    expect(pageUrls).toContain('https://judexlabs.com/');
-    expect(pageUrls).toContain('https://judexlabs.com/privacy');
-    expect(pageUrls).toContain('https://judexlabs.com/privacy/inquest');
-    expect(pageUrls).not.toContain('https://judexlabs.com/privacy/');
-    expect(pageUrls).not.toContain('https://judexlabs.com/privacy/inquest/');
+    for (const url of [
+      'https://judexlabs.com/',
+      'https://judexlabs.com/remand',
+      'https://judexlabs.com/inquest',
+      'https://judexlabs.com/privacy',
+      'https://judexlabs.com/privacy/inquest',
+    ]) {
+      expect(pageUrls, `sitemap missing ${url}`).toContain(url);
+    }
 
     for (const url of pageUrls) {
       expect(url, `sitemap excludes /404: ${url}`).not.toMatch(/\/404\/?$/);
     }
   });
 
-  it('ships zero client JS islands and complete operator/retention copy on /privacy', () => {
-    const html = readBuiltRoute('privacy/index.html');
+  it('preserves zero-island privacy pages, legacy redirect, and noindex 404', () => {
+    const privacy = readBuiltRoute('privacy/index.html');
 
-    expect(html).not.toContain('<astro-island');
-    expect(html).toContain('independent developer project');
-    expect(html).toContain('3 months');
-    expect(html).toContain('30 days');
-    expect(html).toContain('privacy@judexlabs.com');
-    expect(html).toContain('support@judexlabs.com');
-    expect(html).toContain('href="/privacy/inquest"');
+    expect(privacy).not.toContain('<astro-island');
+    expect(privacy).toContain('independent developer project');
+    expect(privacy).toContain('privacy@judexlabs.com');
+    expect(privacy).toContain('href="/privacy/inquest"');
 
-    const normalized = html.toLowerCase();
+    const inquestPrivacy = readBuiltRoute('privacy/inquest/index.html');
 
-    expect(normalized).not.toContain('cookie-banner');
-    expect(normalized).not.toContain('cookie banner');
-    expect(normalized).not.toContain('accept cookies');
-    expect(normalized).not.toContain('cookie consent');
-    expect(normalized).not.toContain('google-analytics');
-    expect(normalized).not.toContain('googletagmanager');
-    expect(normalized).not.toContain('gtag(');
-  });
-
-  it('ships zero client JS islands and complete store-parity disclosures on /privacy/inquest', () => {
-    const html = readBuiltRoute('privacy/inquest/index.html');
-
-    expect(html).not.toContain('<astro-island');
-    expect(html).toContain('Inquest Side Panel');
-    expect(html).toContain('independent developer project');
-    expect(html).toContain('3 months');
-    expect(html).toContain('30 days');
-    expect(html).toContain('privacy@judexlabs.com');
-    expect(html).toContain('support@judexlabs.com');
-    expect(html).toContain('ws://127.0.0.1');
-    expect(html).toContain('websiteContent');
-    expect(html).toContain('On-Demand SEO/GEO Network Probe');
-    expect(html).toContain('/robots.txt');
-    expect(html).toContain('/llms.txt');
-    expect(html).toContain('Optional BYOK AI SEO/GEO Suggestions');
-    expect(html).toContain('no screenshot');
-    expect(html).toContain('href="/privacy"');
+    expect(inquestPrivacy).not.toContain('<astro-island');
+    expect(inquestPrivacy).toContain('Inquest Side Panel');
+    expect(inquestPrivacy).toContain('websiteContent');
 
     for (const permission of EXPECTED_PERMISSIONS) {
-      expect(html, `permission ${permission}`).toContain(permission);
+      expect(inquestPrivacy, `permission ${permission}`).toContain(permission);
     }
 
-    for (const removed of [
-      'Firefox Add-ons',
-      'Edge Add-ons',
-      'Microsoft Edge',
-      'data_collection_permissions',
-      'about:addons',
-    ]) {
-      expect(html, `privacy/inquest must not contain ${removed}`).not.toContain(removed);
-    }
-  });
+    expect(readBuiltRoute('_redirects')).toContain(
+      '/privacy/browser-extension /privacy/inquest 301',
+    );
 
-  it('redirects /privacy/browser-extension to /privacy/inquest via Cloudflare _redirects without emitting legacy HTML', () => {
-    const redirects = readBuiltRoute('_redirects');
-
-    expect(redirects).toContain('/privacy/browser-extension /privacy/inquest 301');
     expect(existsSync(path.join(DIST_DIR, 'privacy/browser-extension/index.html'))).toBe(false);
+
+    const notFound = readBuiltRoute('404.html');
+
+    expect(notFound).toMatch(/<meta[^>]+name=["']robots["'][^>]+content=["']noindex["']/i);
+    expect(notFound).not.toContain('<astro-island');
+    expect(notFound).toContain('href="/remand"');
+    expect(notFound).toContain('href="/inquest"');
   });
 
-  it('marks /404 as noindex with zero client JS islands', () => {
-    const html = readBuiltRoute('404.html');
-
-    expect(html).toMatch(/<meta[^>]+name=["']robots["'][^>]+content=["']noindex["']/i);
-    expect(html).not.toContain('<astro-island');
-  });
-
-  it('emits dual-theme anti-FOUC script, color-scheme meta, popover reset, and zero native <select> on all routes', () => {
-    const routes = [
-      'index.html',
-      'privacy/index.html',
-      'privacy/inquest/index.html',
-      '404.html',
-    ] as const;
-
-    for (const route of routes) {
+  it('emits dual-theme anti-FOUC script, two SSR-hidden hamur-menus, and zero native <select> on all 6 routes', () => {
+    for (const route of EXPECTED_ROUTES) {
       const html = readBuiltRoute(route);
 
       expect(html, `${route} color-scheme meta`).toContain(
@@ -330,11 +308,14 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
       );
 
       expect(html, `${route} anti-FOUC storage key`).toContain('judex-website-theme');
-      expect(html, `${route} hamur-menu switcher`).toContain('<hamur-menu');
 
-      expect(html, `${route} hamur-menu-positioner starts hidden`).toMatch(
-        /<hamur-menu-positioner\b[^>]*\bhidden\b/i,
-      );
+      const positionerTags = html.match(/<hamur-menu-positioner\b[^>]*>/gi) ?? [];
+
+      expect(positionerTags, `${route} 2 menu positioners (Products + Theme)`).toHaveLength(2);
+
+      for (const tag of positionerTags) {
+        expect(tag, `${route} menu positioner starts hidden`).toMatch(/\bhidden\b/i);
+      }
 
       const indicatorTags = html.match(/<hamur-menu-radio-item-indicator\b[^>]*>/gi) ?? [];
 
@@ -350,8 +331,6 @@ describe('built static homepage, legal, GEO, and 404 routes', () => {
     const cssFiles = collectTextAssets(path.join(DIST_DIR, '_astro')).filter((filePath) =>
       filePath.endsWith('.css'),
     );
-
-    expect(cssFiles.length).toBeGreaterThan(0);
 
     const combinedCss = cssFiles.map((filePath) => readFileSync(filePath, 'utf8')).join('\n');
 

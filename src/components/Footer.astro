@@ -3,11 +3,13 @@ import { SITE_CONFIG } from '@/config/site';
 import JudexMark from './JudexMark.astro';
 
 const footerLinks = [
+  { label: 'Docket', href: SITE_CONFIG.docketUrl, external: true },
+  { label: 'Remand', href: '/remand', external: false },
+  { label: 'Inquest', href: '/inquest', external: false },
   { label: 'Docs', href: SITE_CONFIG.docsUrl, external: true },
   { label: 'GitHub', href: SITE_CONFIG.githubOrgUrl, external: true },
-  { label: 'inquest-mcp', href: SITE_CONFIG.mcpRepoUrl, external: true },
   { label: 'Privacy', href: '/privacy', external: false },
-  { label: 'Extension Privacy', href: '/privacy/inquest', external: false },
+  { label: 'Inquest Privacy', href: '/privacy/inquest', external: false },
   {
     label: SITE_CONFIG.emails.support,
     href: `mailto:${SITE_CONFIG.emails.support}`,

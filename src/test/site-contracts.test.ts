@@ -6,6 +6,7 @@ import {
   EXTENSION_DATA_DISCLOSURES,
   EXTENSION_PERMISSIONS,
 } from '@/data/privacy-extension';
+import { getProductForPath, PRODUCTS } from '@/data/products';
 
 const EXPECTED_PERMISSION_NAMES = [
   'sidePanel',
@@ -46,6 +47,13 @@ const EXPECTED_OTHER_MCP_JSON = `{
 describe('SITE_CONFIG contract', () => {
   it('defines canonical URLs and emails without dead or stale references', () => {
     expect(SITE_CONFIG.siteUrl).toBe('https://judexlabs.com');
+    expect(SITE_CONFIG.docketUrl).toBe('https://docket.judexlabs.com');
+    expect(SITE_CONFIG.docketRepoUrl).toBe('https://github.com/judexlabs/docket');
+    expect(SITE_CONFIG.remandUrl).toBe('https://judexlabs.com/remand');
+    expect(SITE_CONFIG.remandRepoUrl).toBe('https://github.com/judexlabs/remand');
+    expect(SITE_CONFIG.remandDocsUrl).toBe('https://docs.judexlabs.com/remand');
+    expect(SITE_CONFIG.inquestUrl).toBe('https://judexlabs.com/inquest');
+    expect(SITE_CONFIG.inquestDocsUrl).toBe('https://docs.judexlabs.com/inquest');
     expect(SITE_CONFIG.docsUrl).toBe('https://docs.judexlabs.com');
     expect(SITE_CONFIG.docsIsFallback).toBe(false);
     expect(SITE_CONFIG.docsRulesUrl).toBe('https://docs.judexlabs.com/inquest/rules');
@@ -68,7 +76,19 @@ describe('SITE_CONFIG contract', () => {
 
     const configuredUrls = [
       SITE_CONFIG.siteUrl,
+      SITE_CONFIG.docketUrl,
+      SITE_CONFIG.docketRepoUrl,
+      SITE_CONFIG.remandUrl,
+      SITE_CONFIG.remandRepoUrl,
+      SITE_CONFIG.remandDocsUrl,
+      SITE_CONFIG.remandDocsRuleUrl,
+      SITE_CONFIG.remandDocsConfigUrl,
+      SITE_CONFIG.remandDocsMcpUrl,
+      SITE_CONFIG.remandInstallScriptUrl,
+      SITE_CONFIG.inquestUrl,
+      SITE_CONFIG.inquestDocsUrl,
       SITE_CONFIG.docsUrl,
+      SITE_CONFIG.docsLlmsUrl,
       SITE_CONFIG.docsRulesUrl,
       ...Object.values(SITE_CONFIG.docsRuleGroupUrls),
       SITE_CONFIG.githubOrgUrl,
@@ -88,17 +108,24 @@ describe('SITE_CONFIG contract', () => {
     }
   });
 
-  it('keeps store links consistent with review status', () => {
+  it('keeps store links consistent with live Chrome Web Store release status', () => {
     expect(Object.keys(SITE_CONFIG.stores)).toEqual(['chrome']);
 
     const store = SITE_CONFIG.stores.chrome;
 
-    const isValid =
-      store.status === 'review-pending'
-        ? store.url === null
-        : typeof store.url === 'string' && store.url.startsWith('https://');
+    expect(store.status).toBe('live');
 
-    expect(isValid).toBe(true);
+    expect(store.url).toBe(
+      'https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid',
+    );
+  });
+
+  it('registers Docket, Remand, and Inquest in pipeline order', () => {
+    expect(PRODUCTS.map((product) => product.id)).toEqual(['docket', 'remand', 'inquest']);
+    expect(getProductForPath('/remand')?.id).toBe('remand');
+    expect(getProductForPath('/inquest')?.id).toBe('inquest');
+    expect(getProductForPath('/')).toBeNull();
+    expect(getProductForPath('/privacy')).toBeNull();
   });
 
   it('marks MCP package as published while retaining the INSTALL.md fallback anchor', () => {

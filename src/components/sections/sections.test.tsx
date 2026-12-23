@@ -2,9 +2,11 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { SITE_CONFIG } from '@/config/site';
 import { HARNESS_INSTALL_TABS, UNIVERSAL_INSTALL_PROMPT } from '@/data/harness-install';
+import { REMAND_INSTALL_TABS } from '@/data/remand-install';
 import { RULE_ITEMS } from '@/data/rules';
 import { getRuleGroups } from '@/lib/rule-groups';
 import { HarnessInstaller } from './HarnessInstaller';
+import { RemandInstaller } from './RemandInstaller';
 
 afterEach(() => {
   cleanup();
@@ -98,5 +100,39 @@ describe('HarnessInstaller', () => {
     expect(fallbackLink.getAttribute('href')).toContain(
       'INSTALL.md#4-pre-release--local-checkout-fallback-contributors',
     );
+  });
+});
+
+describe('RemandInstaller', () => {
+  it('switches all 4 Remand install tabs with focusable command regions and copy controls', () => {
+    render(<RemandInstaller />);
+
+    for (const tab of REMAND_INSTALL_TABS) {
+      const trigger = screen.getByRole('tab', { name: tab.label });
+
+      fireEvent.click(trigger);
+
+      expect(trigger.getAttribute('aria-selected')).toBe('true');
+
+      const panel = screen.getByRole('tabpanel', { name: tab.label });
+
+      const commandRegion = within(panel).getByRole('region', {
+        name: `${tab.label} install command`,
+      });
+
+      expect(commandRegion.tabIndex).toBe(0);
+      expect(commandRegion.textContent).toContain(tab.command);
+
+      const secondaryRegion = within(panel).getByRole('region', {
+        name: `${tab.label} secondary command`,
+      });
+
+      expect(secondaryRegion.tabIndex).toBe(0);
+      expect(secondaryRegion.textContent).toContain(tab.secondaryCommand ?? '');
+
+      expect(within(panel).getByRole('button', { name: 'Copy command' })).toBeTruthy();
+    }
+
+    expect(screen.getByRole('link', { name: /docs\.judexlabs\.com\/remand/ })).toBeTruthy();
   });
 });

@@ -1,0 +1,363 @@
+---
+import { HarnessInstaller } from '@/components/sections/HarnessInstaller';
+import RulesOverview from '@/components/sections/RulesOverview.astro';
+import { ShowcaseInstrument } from '@/components/showcase/ShowcaseInstrument';
+import { SITE_CONFIG } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const softwareApplicationJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Inquest',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Google Chrome',
+  softwareVersion: SITE_CONFIG.version,
+  url: SITE_CONFIG.inquestUrl,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+
+const philosophyPillars = [
+  {
+    index: '01',
+    title: 'Deterministic before Probabilistic',
+    body: 'Catch layout overflow, clipped copy, occlusion, and WCAG contrast mathematically in milliseconds with zero token burn, before asking a model for aesthetic judgment.',
+  },
+  {
+    index: '02',
+    title: 'Built for localhost, Not Cloud Scrapers',
+    body: 'Dev UI lives behind local servers and auth. Inquest runs natively inside your browser tab and communicates over 127.0.0.1 loopback.',
+  },
+  {
+    index: '03',
+    title: 'Open Bridge, Private Craft',
+    body: 'The protocol, inquest-mcp server, and agent skill are MIT-licensed and auditable on GitHub; the core rule engine and extension remain focused, zero-telemetry tools.',
+  },
+] as const;
+
+const chromeStore = SITE_CONFIG.stores.chrome;
+
+const roadmapTiers = [
+  {
+    status: 'Available Now',
+    title: 'Local Free (0.1.0)',
+    highlight: true,
+    body: '14 deterministic W3C/WCAG rules, Element Probe, Theme Sandbox, optional BYOK AI Critique (OpenAI-compatible endpoint), and MIT MCP bridge & Agent Skill.',
+    footnote: 'Zero Inquest telemetry · runs locally in your browser.',
+  },
+  {
+    status: 'Upcoming',
+    title: 'Local Pro (One-Time License)',
+    highlight: false,
+    body: 'Visual craft/anti-slop and local SEO/GEO packs, DESIGN.md extraction & drift guard, and expanded BYOK workspace with project design context, multi-model routing, and one-click theme patch apply.',
+    footnote: 'No subscription required for local features.',
+  },
+  {
+    status: 'Upcoming',
+    title: 'Optional Cloud Judge',
+    highlight: false,
+    body: 'Hosted adversarial judge compatible with localhost uploads, live external SEO/GEO verification, and team CI/PR gates.',
+    footnote: 'Strictly optional · core local engine stays offline.',
+  },
+] as const;
+---
+
+<BaseLayout
+  title="Inquest — Deterministic Live-DOM Judge | Judex Labs"
+  description="Deterministic live-DOM inspection, visual craft auditing, WCAG-guarded theme previews, and loopback MCP verification for Google Chrome and AI coding agents."
+  canonicalPath="/inquest"
+  jsonLd={[softwareApplicationJsonLd]}
+>
+  <section aria-labelledby="hero-heading" class="bg-canvas">
+    <div class="mx-auto w-full max-w-6xl px-4 pt-16 pb-12 sm:px-6 sm:pt-24 sm:pb-16">
+      <div class="max-w-3xl">
+        <h1
+          id="hero-heading"
+          class="text-[clamp(2.125rem,4.5vw,3.375rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-ink text-balance"
+        >
+          Deterministic live-DOM verification for Chrome and coding agents.
+        </h1>
+        <p class="mt-4 max-w-[58ch] text-[1.0625rem] leading-[1.65] text-ink-muted text-pretty">
+          Inquest inspects rendered DOM, visual craft, and contrast directly in your tab — before
+          broken UI ever leaves{' '}
+          <code class="rounded-md border border-hairline bg-surface-elevated px-1.5 py-0.5 font-mono text-[0.875em] text-ink">localhost</code>.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="#install"
+            class="judex-motion-color inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-ink px-4.5 py-2 text-sm font-medium whitespace-nowrap text-canvas hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Install Extension
+          </a>
+          <a
+            href="#mcp"
+            class="judex-motion-color inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-hairline-strong bg-surface/60 px-4.5 py-2 text-sm font-medium whitespace-nowrap text-ink hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Connect Coding Agent
+          </a>
+        </div>
+
+        <p class="mt-6 font-mono text-xs leading-relaxed text-ink-subtle tabular-nums">
+          0 tokens · &lt;20ms local audit · 14 W3C/WCAG rules · 127.0.0.1 loopback
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="showcase" aria-labelledby="showcase-heading" class="scroll-mt-20 bg-canvas">
+    <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2
+          id="showcase-heading"
+          class="font-mono text-[0.6875rem] font-semibold tracking-[0.08em] text-ink-subtle uppercase"
+        >
+          Inquest Live Instrument
+        </h2>
+        <span class="font-mono text-xs text-ink-subtle">
+          Interactive simulation · no extension required
+        </span>
+      </div>
+
+      <ShowcaseInstrument client:load />
+    </div>
+  </section>
+
+  <section
+    id="philosophy"
+    aria-labelledby="philosophy-heading"
+    class="scroll-mt-20 border-t border-hairline bg-canvas"
+  >
+    <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div class="max-w-2xl">
+        <h2
+          id="philosophy-heading"
+          class="text-2xl font-semibold tracking-[-0.02em] text-ink text-balance sm:text-3xl"
+        >
+          Evidence first. Opinion second.
+        </h2>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {
+          philosophyPillars.map((pillar) => (
+            <article class="flex flex-col gap-2.5 rounded-xl border border-hairline bg-surface/40 p-6">
+              <span class="font-mono text-xs font-medium text-ink-subtle tabular-nums">
+                {pillar.index}
+              </span>
+              <h3 class="text-base font-semibold tracking-[-0.01em] text-ink">{pillar.title}</h3>
+              <p class="text-sm leading-relaxed text-ink-muted text-pretty">{pillar.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="rules"
+    aria-labelledby="rules-heading"
+    class="scroll-mt-20 border-t border-hairline bg-canvas"
+  >
+    <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <h2
+            id="rules-heading"
+            class="text-2xl font-semibold tracking-[-0.02em] text-ink text-balance sm:text-3xl"
+          >
+            14 deterministic rules. One loopback MCP bridge.
+          </h2>
+          <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-muted text-pretty">
+            Every finding maps to published W3C, WCAG, WAI-ARIA, or MDN specifications and flows
+            over a local{' '}
+            <code class="rounded-md border border-hairline bg-surface-elevated px-1.5 py-0.5 font-mono text-[0.85em] text-ink">
+              127.0.0.1
+            </code>{' '}
+            loopback WebSocket to the{' '}
+            <code class="rounded-md border border-hairline bg-surface-elevated px-1.5 py-0.5 font-mono text-[0.85em] text-ink">
+              stdio
+            </code>{' '}
+            MCP server in your coding agent.
+          </p>
+        </div>
+
+        <a
+          href={SITE_CONFIG.docsRulesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="judex-motion-color inline-flex min-h-8 shrink-0 items-center gap-1.5 text-sm font-medium whitespace-nowrap text-accent-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span>Read full rule reference</span>
+          <span aria-hidden="true">→</span>
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+
+      <div class="mt-8">
+        <RulesOverview />
+      </div>
+
+      <div id="mcp" class="mt-14 scroll-mt-20 border-t border-hairline pt-12">
+        <div class="mb-5 max-w-2xl">
+          <h3 class="text-lg font-semibold tracking-[-0.01em] text-ink">
+            Connect Your Coding Agent
+          </h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-muted text-pretty">
+            Commands match{' '}
+            <a
+              href={SITE_CONFIG.mcpInstallUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="judex-motion-color font-mono text-xs text-accent-ink underline underline-offset-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              INSTALL.md
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>{' '}
+            in{' '}
+            <code class="rounded-md border border-hairline bg-surface-elevated px-1.5 py-0.5 font-mono text-xs text-ink">
+              judexlabs/inquest-mcp
+            </code>{' '}
+            (MIT).
+          </p>
+        </div>
+        <HarnessInstaller client:visible />
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="install"
+    aria-labelledby="install-heading"
+    class="scroll-mt-20 border-t border-hairline bg-canvas"
+  >
+    <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div class="max-w-2xl">
+        <h2
+          id="install-heading"
+          class="text-2xl font-semibold tracking-[-0.02em] text-ink text-balance sm:text-3xl"
+        >
+          Install Inquest for Google Chrome.
+        </h2>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-muted text-pretty">
+          Core audits, Element Probe, and Theme Sandbox run 100% locally with zero Inquest telemetry.
+        </p>
+      </div>
+
+      <article class="mt-8 flex flex-col gap-6 rounded-xl border border-hairline-strong bg-surface/50 p-6 sm:p-8">
+        <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h3 class="text-lg font-semibold tracking-[-0.01em] text-ink">Google Chrome</h3>
+            <p class="mt-1 font-mono text-xs text-ink-muted">Chrome Web Store · MV3</p>
+
+            {chromeStore.status === 'live' && chromeStore.url ? (
+              <p class="mt-4 inline-flex min-h-6 items-center rounded-full border border-pass/25 bg-pass-soft px-2.5 font-mono text-xs font-medium text-pass tabular-nums">
+                {chromeStore.version} · Available on Chrome Web Store
+              </p>
+            ) : (
+              <p class="mt-4 inline-flex min-h-6 items-center rounded-full border border-warn/25 bg-warn-soft px-2.5 font-mono text-xs font-medium text-warn tabular-nums">
+                {chromeStore.version} · Store Review Pending
+              </p>
+            )}
+          </div>
+
+          {chromeStore.status === 'live' && chromeStore.url ? (
+            <a
+              href={chromeStore.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="judex-motion-color inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-ink px-5 text-sm font-medium whitespace-nowrap text-canvas hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Add to Chrome
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <a
+              href={SITE_CONFIG.mcpRepoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="judex-motion-color inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-hairline-strong bg-canvas px-4 py-2 text-sm font-medium whitespace-nowrap text-ink hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              View MCP Setup on GitHub
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-hairline pt-5 text-sm">
+          <a
+            href={SITE_CONFIG.inquestDocsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="judex-motion-color inline-flex min-h-8 items-center text-accent-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Read Inquest Docs ↗<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a
+            href={SITE_CONFIG.mcpRepoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="judex-motion-color inline-flex min-h-8 items-center text-ink-muted hover:text-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            View MCP Setup on GitHub ↗<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a
+            href="/privacy/inquest"
+            class="judex-motion-color inline-flex min-h-8 items-center text-ink-muted hover:text-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Privacy &amp; Permissions
+          </a>
+        </div>
+      </article>
+
+      <div class="mt-14 border-t border-hairline pt-12">
+        <div class="max-w-2xl">
+          <h3 class="text-lg font-semibold tracking-[-0.01em] text-ink">Product Trajectory</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-muted text-pretty">
+            What ships today in{' '}
+            <code class="rounded-md border border-hairline bg-surface-elevated px-1.5 py-0.5 font-mono text-xs text-ink">
+              0.1.0
+            </code>{' '}
+            versus what is planned next — no accounts or payments required today.
+          </p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {
+            roadmapTiers.map((tier) => (
+              <article
+                class:list={[
+                  'flex flex-col justify-between gap-4 rounded-xl border p-6',
+                  tier.highlight
+                    ? 'border-hairline-strong bg-surface/60'
+                    : 'border-hairline bg-surface/30',
+                ]}
+              >
+                <div>
+                  <span
+                    class:list={[
+                      'inline-flex min-h-6 items-center rounded-full px-2.5 font-mono text-xs font-medium',
+                      tier.highlight
+                        ? 'bg-accent-soft text-accent-ink'
+                        : 'border border-hairline bg-canvas text-ink-muted',
+                    ]}
+                  >
+                    {tier.status}
+                  </span>
+                  <h4 class="mt-3.5 text-base font-semibold tracking-[-0.01em] text-ink">
+                    {tier.title}
+                  </h4>
+                  <p class="mt-2 text-sm leading-relaxed text-ink-muted text-pretty">{tier.body}</p>
+                </div>
+                <p class="font-mono text-xs text-ink-subtle">{tier.footnote}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

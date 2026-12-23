@@ -18,7 +18,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     </h1>
     <p class="mt-3 text-[1.0625rem] leading-[1.65] text-ink-muted text-pretty">
       The address you requested does not exist on judexlabs.com. Return to the main portal or jump
-      directly to installation docs and source repositories.
+      directly to a product, documentation, or source repository.
     </p>
 
     <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -29,10 +29,33 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         Return Home
       </a>
       <a
+        href="/remand"
+        class="judex-motion-color inline-flex min-h-10 items-center justify-center rounded-lg border border-hairline-strong bg-surface/60 px-4.5 py-2 text-sm font-medium whitespace-nowrap text-ink hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Remand
+      </a>
+      <a
+        href="/inquest"
+        class="judex-motion-color inline-flex min-h-10 items-center justify-center rounded-lg border border-hairline-strong bg-surface/60 px-4.5 py-2 text-sm font-medium whitespace-nowrap text-ink hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Inquest
+      </a>
+    </div>
+
+    <nav aria-label="External recovery links" class="mt-8 flex flex-wrap items-center gap-5 border-t border-hairline pt-6 text-sm">
+      <a
+        href={SITE_CONFIG.docketUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="judex-motion-color inline-flex min-h-8 items-center text-accent-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Docket ↗<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+      <a
         href={SITE_CONFIG.docsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="judex-motion-color inline-flex min-h-10 items-center justify-center rounded-lg border border-hairline-strong bg-surface/60 px-4.5 py-2 text-sm font-medium whitespace-nowrap text-ink hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        class="judex-motion-color inline-flex min-h-8 items-center text-accent-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Docs ↗<span class="sr-only"> (opens in a new tab)</span>
       </a>
@@ -40,10 +63,10 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         href={SITE_CONFIG.githubOrgUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="judex-motion-color inline-flex min-h-10 items-center justify-center rounded-lg border border-hairline-strong bg-surface/60 px-4.5 py-2 text-sm font-medium whitespace-nowrap text-ink hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        class="judex-motion-color inline-flex min-h-8 items-center text-ink-muted hover:text-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         GitHub ↗<span class="sr-only"> (opens in a new tab)</span>
       </a>
-    </div>
+    </nav>
   </section>
 </BaseLayout>

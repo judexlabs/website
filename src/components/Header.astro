@@ -1,88 +1,158 @@
 ---
 import { SITE_CONFIG } from '@/config/site';
+import { getProductForPath, PRODUCTS } from '@/data/products';
 import JudexMark from './JudexMark.astro';
 
-const navLinks = [
-  { label: 'Showcase', href: '/#showcase', external: false },
-  { label: 'Rules', href: '/#rules', external: false },
-  { label: 'MCP', href: '/#mcp', external: false },
-  { label: 'Docs', href: SITE_CONFIG.docsUrl, external: true },
-] as const;
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+const activeProduct = getProductForPath(currentPath);
+const docsHref = activeProduct?.docsUrl ?? SITE_CONFIG.docsUrl;
+const githubHref = activeProduct?.repoUrl ?? SITE_CONFIG.githubOrgUrl;
+const showInstallCta = activeProduct !== null;
 ---
 
 <header class="sticky top-0 z-40 border-b border-hairline bg-canvas/90 backdrop-blur-md">
   <div class="mx-auto flex min-h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
-    <div class="flex min-w-0 items-center gap-6">
+    <div class="flex min-w-0 items-center gap-3 sm:gap-5">
       <a
         href="/"
         class="judex-motion-color inline-flex min-h-9 min-w-0 shrink-0 items-center gap-2 rounded-md hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-2.5"
       >
         <JudexMark size={20} class="shrink-0" />
-        <span class="truncate font-mono text-[0.8125rem] font-semibold tracking-[0.09em] whitespace-nowrap text-ink uppercase">
+        <span class="hidden truncate font-mono text-[0.8125rem] font-semibold tracking-[0.09em] whitespace-nowrap text-ink uppercase sm:inline">
           Judex Labs
         </span>
+        <span class="sr-only sm:hidden">Judex Labs</span>
       </a>
 
-      <nav aria-label="Primary navigation" class="hidden items-center gap-1 md:flex">
-        {
-          navLinks.map((link) => (
-            <a
-              href={link.href}
-              target={link.external ? '_blank' : undefined}
-              rel={link.external ? 'noopener noreferrer' : undefined}
-              class="judex-motion-color inline-flex min-h-8.5 items-center gap-1 rounded-md px-2.5 text-[0.8125rem] font-medium whitespace-nowrap text-ink-muted hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-1.5">
+        <hamur-menu>
+          <hamur-menu-trigger>
+            <button
+              type="button"
+              aria-label="Products"
+              title="Products"
+              class="judex-motion-color inline-flex min-h-8.5 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 text-xs font-medium whitespace-nowrap text-ink hover:border-hairline-strong hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <span>{link.label}</span>
-              {link.external && (
-                <>
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M7 17 17 7" />
-                    <path d="M8 7h9v9" />
-                  </svg>
-                  <span class="sr-only">(opens in a new tab)</span>
-                </>
-              )}
-            </a>
-          ))
-        }
+              <span>{activeProduct ? activeProduct.name : 'Products'}</span>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                class="shrink-0 text-ink-muted"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          </hamur-menu-trigger>
+          <hamur-menu-positioner hidden data-menu-align="start" class="judex-menu-positioner">
+            <hamur-menu-popup
+              class="judex-menu-popup judex-product-menu-popup"
+              aria-label="Products"
+            >
+              {PRODUCTS.map((product) => {
+                const isCurrent = activeProduct?.id === product.id;
+
+                return (
+                  <hamur-menu-link-item>
+                    <a
+                      href={product.href}
+                      target={product.external ? '_blank' : undefined}
+                      rel={product.external ? 'noopener noreferrer' : undefined}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      class="judex-menu-item"
+                    >
+                      <span class="flex min-w-0 flex-col gap-0.5">
+                        <span class="inline-flex items-center gap-1.5 font-medium text-ink">
+                          <span class="font-mono text-[0.6875rem] font-normal text-ink-muted tabular-nums">
+                            {product.stageNumber}
+                          </span>
+                          <span>{product.name}</span>
+                        </span>
+                        <span class="text-[0.75rem] font-normal text-ink-muted">
+                          {product.menuSubtitle}
+                        </span>
+                      </span>
+                      {isCurrent && (
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                          class="judex-menu-check"
+                        >
+                          <path d="m5 12 4.5 4.5L19 7" />
+                        </svg>
+                      )}
+                      {product.external && (
+                        <>
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            class="shrink-0 text-ink-muted"
+                          >
+                            <path d="M7 17 17 7" />
+                            <path d="M8 7h9v9" />
+                          </svg>
+                          <span class="sr-only">(opens in a new tab)</span>
+                        </>
+                      )}
+                    </a>
+                  </hamur-menu-link-item>
+                );
+              })}
+            </hamur-menu-popup>
+          </hamur-menu-positioner>
+        </hamur-menu>
+
+        <a
+          href={docsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="judex-motion-color inline-flex min-h-8.5 items-center gap-1 rounded-md px-2.5 text-[0.8125rem] font-medium whitespace-nowrap text-ink-muted hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span>Docs</span>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M7 17 17 7" />
+            <path d="M8 7h9v9" />
+          </svg>
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
       </nav>
     </div>
 
     <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
-      <a
-        href={SITE_CONFIG.docsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="judex-motion-color inline-flex min-h-8.5 items-center gap-1 rounded-md px-2 text-[0.8125rem] font-medium whitespace-nowrap text-ink-muted hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
-      >
-        <span>Docs</span>
-        <svg
-          width="11"
-          height="11"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M7 17 17 7" />
-          <path d="M8 7h9v9" />
-        </svg>
-        <span class="sr-only">(opens in a new tab)</span>
-      </a>
-
       <hamur-menu>
         <hamur-menu-trigger>
           <button
@@ -283,7 +353,7 @@ const navLinks = [
       <span class="mx-1 hidden h-4 w-px bg-hairline sm:block" aria-hidden="true"></span>
 
       <a
-        href={SITE_CONFIG.githubOrgUrl}
+        href={githubHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="GitHub (opens in a new tab)"
@@ -295,12 +365,14 @@ const navLinks = [
         </svg>
       </a>
 
-      <a
-        href="/#install"
-        class="judex-motion-color ml-0.5 inline-flex min-h-8.5 shrink-0 items-center justify-center rounded-lg bg-ink px-3.5 text-[0.8125rem] font-medium whitespace-nowrap text-canvas hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        Install
-      </a>
+      {showInstallCta && (
+        <a
+          href="#install"
+          class="judex-motion-color ml-0.5 inline-flex min-h-8.5 shrink-0 items-center justify-center rounded-lg bg-ink px-3.5 text-[0.8125rem] font-medium whitespace-nowrap text-canvas hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Install
+        </a>
+      )}
     </div>
   </div>
 </header>
@@ -381,6 +453,10 @@ const navLinks = [
     transform-origin: var(--transform-origin, top right);
   }
 
+  :global(.judex-product-menu-popup) {
+    min-width: 15.5rem;
+  }
+
   :global(.judex-menu-popup[hidden]) {
     display: none;
   }
@@ -410,6 +486,7 @@ const navLinks = [
     color: var(--color-ink);
   }
 
+  :global(.judex-menu-item[aria-current='page']),
   :global(.judex-menu-item[aria-current='true']),
   :global(.judex-menu-item[data-checked]) {
     color: var(--color-ink);

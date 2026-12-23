@@ -1,32 +1,50 @@
 # Judex Labs
 
-> The ruthless judge for webpages. Deterministic live-DOM layout, contrast, occlusion, and UI quality auditing for developers, designers, and coding agents.
+> Deterministic falsification, verification gating, and live-DOM inspection for the AI Agent era.
 
-Judex Labs is an independent developer project publishing the **Inquest** Chrome extension (`0.1.0`, Manifest V3) and the open-source MIT-licensed MCP bridge and agent skill (`@judexlabs/inquest-mcp`).
+Judex Labs is an independent developer project building three deterministic verification gates across the software lifecycle: **Docket** (before code), **Remand** (`0.1.0`, at the gate), and **Inquest** (`0.1.0`, in the browser). Detailed bilingual product documentation lives at `https://docs.judexlabs.com`.
 
-## Available in `0.1.0`
+## Products
 
-- **14 Deterministic Rules**: Zero-LLM live-DOM checks grouped into Hard Defects (`veto`: `layout/horizontal-overflow`, `layout/silent-text-clipping`, `layout/hit-test-occlusion`, `layout/element-collision`), Visual Order (`warn`: `style/low-contrast`, `layout/distorted-image`, `style/palette-disorder`, `layout/spacing-rhythm`, `layout/micro-misalignment`, `style/weak-hierarchy`), and Interaction Craft (`warn`: `layout/small-touch-target`, `layout/stacking-z-index`, `interaction/missing-state-feedback`, `interaction/form-usability`).
-- **Element Probe**: Live box geometry, spacing guides, typography, colors, and single-element diagnostics (`Alt+Shift+P`).
-- **Theme Sandbox**: In-page palette previews with contrast safeguards, before/after comparison, and instant restore.
-- **Optional BYOK AI Critique**: Bring-your-own OpenAI-compatible API endpoint and key for on-demand design critique. Core audits, Element Probe, and Theme Sandbox run completely inside the browser and upload nothing to Judex Labs servers.
-- **10 Loopback MCP Tools**: Local `stdio` MCP server over `127.0.0.1` (`inquest_list_tabs`, `inquest_get_page_state`, `inquest_run`, `inquest_get_dossier`, `inquest_probe_element`, `inquest_capture_viewport`, `inquest_focus_target`, `inquest_clear_overlay`, `inquest_preview_theme`, `inquest_restore_theme`).
+### 01 · Before Code — Docket
 
-## Release Status
+- Open evidence docket for falsifying product and engineering ideas using structured Cases, SHA-256 verified Exhibits, evidence-backed Challenges, Panel Reviews, and a public Kill Log.
+- License: Apache-2.0 (code) / CC BY-SA 4.0 (community case archive).
+- Web app: https://docket.judexlabs.com
+- Repository: https://github.com/judexlabs/docket
 
-- Chrome Web Store listing is in review (`0.1.0`).
-- `@judexlabs/inquest-mcp` (`0.1.0`) is published on npm (`npx -y @judexlabs/inquest-mcp`).
-- `Local Pro` and `Cloud Judge` plans are upcoming and not yet available.
+### 02 · At the Gate — Remand (`0.1.0`)
+
+- Agent-first verification gate wrapping native linters, formatters, and test runners (`vp`/Oxlint/ESLint, Clippy/rustfmt, Ruff, golangci-lint/gofmt) with diff-aware Tree-sitter integrity guards, BLAKE3-hashed test receipts, unidirectional entropy ratchets, `@judexlabs/remand-lint` (`0.1.0`), and a 5-tool read-only stdio MCP server.
+- 35 canonical rules (20 built-in + 15 `@judexlabs/remand-lint` JS/TS rules).
+- License: MIT.
+- Product page: https://judexlabs.com/remand
+- Documentation: https://docs.judexlabs.com/remand
+- Agent Corpus: https://docs.judexlabs.com/remand/llms-full.txt
+- Repository: https://github.com/judexlabs/remand
+
+### 03 · In the Browser — Inquest (`0.1.0`)
+
+- Deterministic Google Chrome (Manifest V3) extension for live-DOM auditing across 14 W3C/WCAG rules, Element Probe (`Alt+Shift+P`), WCAG-guarded Theme Sandbox, optional BYOK AI Critique, and a 10-tool `127.0.0.1` loopback MCP bridge (`@judexlabs/inquest-mcp@0.1.0`, MIT).
+- Chrome Web Store (live): https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid
+- Product page: https://judexlabs.com/inquest
+- Documentation: https://docs.judexlabs.com/inquest
+- Agent Corpus: https://docs.judexlabs.com/inquest/llms-full.txt
+- MCP Server & Agent Skill (MIT): https://github.com/judexlabs/inquest-mcp
+- Privacy & Data Disclosure: https://judexlabs.com/privacy/inquest
 
 ## Canonical URLs
 
-- Homepage: https://judexlabs.com/
-- Documentation: https://docs.judexlabs.com
+- Portal Homepage: https://judexlabs.com/
+- Remand Entry Page: https://judexlabs.com/remand
+- Inquest Entry Page: https://judexlabs.com/inquest
+- Documentation Hub: https://docs.judexlabs.com
 - Documentation Agent Index: https://docs.judexlabs.com/llms.txt
+- Remand Documentation Corpus: https://docs.judexlabs.com/remand/llms-full.txt
+- Inquest Documentation Corpus: https://docs.judexlabs.com/inquest/llms-full.txt
+- Docket Web App: https://docket.judexlabs.com
 - Website Privacy Policy: https://judexlabs.com/privacy
-- Browser Extension Privacy & Data Disclosure: https://judexlabs.com/privacy/inquest
-- MCP Server & Agent Skill (MIT): https://github.com/judexlabs/inquest-mcp
-- Installation Guide & Local Checkout Fallback: https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md
+- Inquest Extension Privacy Policy: https://judexlabs.com/privacy/inquest
 - Sitemap: https://judexlabs.com/sitemap-index.xml
 
 ## Contact
