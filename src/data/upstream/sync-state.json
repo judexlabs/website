@@ -1,35 +1,20 @@
 {
   "schemaVersion": 1,
   "sources": {
-    "inquest-extension": {
-      "file": "inquest-extension.json",
-      "secondaryVersions": {
-        "chromeLive": "0.1.0"
-      },
-      "sha256": "4c0f6b1b9c770865566c6864ec2af997ad6c69e8b860335ff81223bc614f7756",
-      "syncedAt": "2026-12-24",
-      "syncedMajorMinor": "0.3",
-      "syncedVersion": "0.3.0"
-    },
     "inquest-mcp": {
-      "file": "inquest-mcp.json",
-      "secondaryVersions": {
-        "protocol": "0.3.0"
-      },
-      "sha256": "b5542a6c0c54eea24175bf03fcecf9be3e288bb37322bb40ad2acd71f48a3c18",
-      "syncedAt": "2026-12-24",
       "syncedMajorMinor": "0.3",
-      "syncedVersion": "0.3.0"
+      "lastReviewedVersion": "0.3.0",
+      "lastReviewedAt": "2026-12-24"
+    },
+    "inquest-extension": {
+      "syncedMajorMinor": "0.3",
+      "lastReviewedVersion": "0.3.0",
+      "lastReviewedAt": "2026-12-24"
     },
     "remand": {
-      "file": "remand.json",
-      "secondaryVersions": {
-        "lint": "0.1.0"
-      },
-      "sha256": "c5f0ec558ce7a22bc7d0d6d27c5e5939770fbe182a0d04e8b628020a07feceb0",
-      "syncedAt": "2026-12-24",
       "syncedMajorMinor": "0.1",
-      "syncedVersion": "0.1.0"
+      "lastReviewedVersion": "0.1.0",
+      "lastReviewedAt": "2026-12-24"
     }
   }
 }

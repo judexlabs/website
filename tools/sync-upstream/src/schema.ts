@@ -8,7 +8,6 @@ const ALLOWED_REPOS: readonly string[] = [
 ];
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const SHA256_RE = /^[0-9a-f]{64}$/;
 const MAJOR_MINOR_RE = /^\d+\.\d+$/;
 const SEVERITIES = new Set(['veto', 'warn']);
 const SCOPES = new Set(['inquest-and-probe', 'inquest-only', 'probe-only']);
@@ -452,19 +451,16 @@ export function validateSyncState(input: unknown, options: { allowPartial?: bool
     const loc = `sync-state.sources.${id}`;
     const entry = assertRecord(sources[id], loc);
 
-    if (entry.file !== `${id}.json`) {
-      throw new Error(`${loc}.file: expected "${id}.json"`);
+    if (!ISO_DATE_RE.test(assertNonEmptyString(entry.lastReviewedAt, `${loc}.lastReviewedAt`))) {
+      throw new Error(`${loc}.lastReviewedAt: expected YYYY-MM-DD`);
     }
 
-    if (!SHA256_RE.test(assertNonEmptyString(entry.sha256, `${loc}.sha256`))) {
-      throw new Error(`${loc}.sha256: expected 64 lowercase hex chars`);
-    }
+    const lastReviewedVersion = assertNonEmptyString(
+      entry.lastReviewedVersion,
+      `${loc}.lastReviewedVersion`,
+    );
 
-    if (!ISO_DATE_RE.test(assertNonEmptyString(entry.syncedAt, `${loc}.syncedAt`))) {
-      throw new Error(`${loc}.syncedAt: expected YYYY-MM-DD`);
-    }
-
-    const syncedVersion = assertNonEmptyString(entry.syncedVersion, `${loc}.syncedVersion`);
+    parseSemver(lastReviewedVersion);
 
     const syncedMajorMinor = assertNonEmptyString(
       entry.syncedMajorMinor,
@@ -473,19 +469,11 @@ export function validateSyncState(input: unknown, options: { allowPartial?: bool
 
     if (
       !MAJOR_MINOR_RE.test(syncedMajorMinor) ||
-      majorMinorOf(syncedVersion) !== syncedMajorMinor
+      majorMinorOf(lastReviewedVersion) !== syncedMajorMinor
     ) {
       throw new Error(
-        `${loc}.syncedMajorMinor ("${syncedMajorMinor}") does not match syncedVersion ("${syncedVersion}")`,
+        `${loc}.syncedMajorMinor ("${syncedMajorMinor}") does not match lastReviewedVersion ("${lastReviewedVersion}")`,
       );
-    }
-
-    const secondary = assertRecord(entry.secondaryVersions, `${loc}.secondaryVersions`);
-
-    for (const [key, val] of Object.entries(secondary)) {
-      if (val !== null) {
-        parseSemver(assertNonEmptyString(val, `${loc}.secondaryVersions.${key}`));
-      }
     }
   }
 

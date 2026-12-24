@@ -18,33 +18,49 @@ import { verifyDataDir } from '../../tools/sync-upstream/src/sync.ts';
 
 const UPSTREAM_DIR = path.resolve(import.meta.dirname, '../data/upstream');
 
+function parseMajorMinor(raw: string) {
+  const match = raw.match(/^(\d+)\.(\d+)(?:\.\d+)?/);
+
+  if (match === null) {
+    throw new Error(`Invalid version or major.minor string: "${raw}".`);
+  }
+
+  return { major: Number(match[1]), minor: Number(match[2]), label: `${match[1]}.${match[2]}` };
+}
+
+function compareMajorMinor(left: string, right: string) {
+  const a = parseMajorMinor(left);
+  const b = parseMajorMinor(right);
+
+  return a.major !== b.major ? a.major - b.major : a.minor - b.minor;
+}
+
 describe('upstream snapshot parity', () => {
-  it('verifies canonical JSON, SHA-256 digests, and primary/secondary artifact versions', () => {
+  it('verifies canonical snapshots and aligns human sync-state major.minor watermarks', () => {
     const state = verifyDataDir(UPSTREAM_DIR);
+    const mcpState = state.sources['inquest-mcp'];
+    const extState = state.sources['inquest-extension'];
+    const remandState = state.sources.remand;
 
-    expect(state.sources['inquest-mcp'].syncedMajorMinor).toBe('0.3');
-    expect(state.sources['inquest-mcp'].syncedVersion).toBe('0.3.0');
-    expect(state.sources['inquest-mcp'].syncedAt).toBe('2026-12-24');
-
-    expect(state.sources['inquest-mcp'].secondaryVersions.protocol).toBe(
-      UPSTREAM_INQUEST_MCP.artifacts.protocol.version,
+    expect(mcpState.syncedMajorMinor).toBe(
+      parseMajorMinor(UPSTREAM_INQUEST_MCP.artifacts.mcp.version).label,
     );
 
-    expect(state.sources['inquest-extension'].syncedMajorMinor).toBe('0.3');
-    expect(state.sources['inquest-extension'].syncedVersion).toBe('0.3.0');
-    expect(state.sources['inquest-extension'].syncedAt).toBe('2026-12-24');
+    expect(
+      compareMajorMinor(UPSTREAM_INQUEST_MCP.artifacts.protocol.version, mcpState.syncedMajorMinor),
+    ).toBeLessThanOrEqual(0);
 
-    expect(state.sources['inquest-extension'].secondaryVersions.chromeLive).toBe(
-      UPSTREAM_INQUEST_EXTENSION.stores.chrome.liveVersion,
+    expect(extState.syncedMajorMinor).toBe(
+      parseMajorMinor(UPSTREAM_INQUEST_EXTENSION.version).label,
     );
 
-    expect(state.sources.remand.syncedMajorMinor).toBe('0.1');
-    expect(state.sources.remand.syncedVersion).toBe('0.1.0');
-    expect(state.sources.remand.syncedAt).toBe('2026-12-24');
-
-    expect(state.sources.remand.secondaryVersions.lint).toBe(
-      UPSTREAM_REMAND.artifacts.lint.version,
+    expect(remandState.syncedMajorMinor).toBe(
+      parseMajorMinor(UPSTREAM_REMAND.artifacts.cli.version).label,
     );
+
+    expect(
+      compareMajorMinor(UPSTREAM_REMAND.artifacts.lint.version, remandState.syncedMajorMinor),
+    ).toBeLessThanOrEqual(0);
 
     expect(UPSTREAM_SYNC_STATE).toEqual(state);
   });

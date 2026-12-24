@@ -169,7 +169,7 @@ describe('website sync-upstream workflow contract', () => {
 
     expect(labelsStep).toContain('stale-drift');
 
-    expect(staleStep).toContain("if: github.event_name == 'schedule'");
+    expect(staleStep).toContain("if: always() && github.event_name == 'schedule'");
 
     expect(staleStep).toContain('findStaleSyncPrNumbers');
 
@@ -178,14 +178,22 @@ describe('website sync-upstream workflow contract', () => {
     expect(staleStep).toContain('GITHUB_STEP_SUMMARY');
   });
 
-  it('invokes website CLI flags verbatim, preserves human branches, and opens PRs on failing tests', () => {
+  it('invokes website CLI flags verbatim, protects sync-state and full branch history, stays <= 500 lines, and opens PRs on failing tests', () => {
     const syncStep = extractStepBlock(WORKFLOW_TEXT, 'Sync upstream snapshots and update PRs');
+
+    expect(WORKFLOW_TEXT.replace(/\r\n/g, '\n').trimEnd().split('\n').length).toBeLessThanOrEqual(
+      500,
+    );
+
+    expect(syncStep).toContain('GITHUB_TOKEN: ${{ github.token }}');
 
     expect(syncStep).toContain('--source inquest-extension --from-file');
 
     expect(syncStep).toContain('--sha256');
 
     expect(syncStep).toContain('--source "${SOURCE_ID}" --repo');
+
+    expect(syncStep).toContain('json_get "${EVENT_FILE}" repo "judexlabs/${SOURCE_ID}"');
 
     expect(syncStep).toContain('--tag');
 
@@ -196,6 +204,10 @@ describe('website sync-upstream workflow contract', () => {
     expect(syncStep).not.toContain('--from-event');
 
     expect(syncStep).not.toContain('--poll-public');
+
+    expect(syncStep).not.toContain('sync-state.json');
+
+    expect(syncStep).toContain('git add -- "${SNAPSHOT_FILE}"');
 
     expect(syncStep).toContain('set +e');
 
@@ -209,7 +221,17 @@ describe('website sync-upstream workflow contract', () => {
 
     expect(syncStep).toContain('buildSyncPrBody');
 
-    expect(syncStep).toContain('HEAD_AUTHOR_LOGIN');
+    expect(syncStep).toContain('repos/${REPO}/compare/release...${BRANCH}');
+
+    expect(syncStep).toContain('isBot(tip?.author)');
+
+    expect(syncStep).toContain('isBot(tip?.committer)');
+
+    expect(syncStep).toContain('commits.length >= aheadBy');
+
+    expect(syncStep).toContain('commits.every((c) => isBot(c?.author) && isBot(c?.committer))');
+
+    expect(syncStep).toContain('"non-bot-history"');
 
     expect(syncStep).toContain('--force-with-lease="refs/heads/${BRANCH}:${EXPECTED_REMOTE_SHA}"');
 

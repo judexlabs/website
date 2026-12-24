@@ -121,12 +121,9 @@ export interface SyncStateFile {
   readonly schemaVersion: 1;
   readonly sources: {
     readonly [K in SourceId]: {
-      readonly file: `${K}.json`;
-      readonly sha256: string;
-      readonly syncedAt: string;
       readonly syncedMajorMinor: string;
-      readonly syncedVersion: string;
-      readonly secondaryVersions: Readonly<Record<string, string | null>>;
+      readonly lastReviewedVersion: string;
+      readonly lastReviewedAt: string;
     };
   };
 }
