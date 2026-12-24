@@ -26,6 +26,14 @@ const remandStackCount = UPSTREAM_REMAND.supportedStacks.length;
 const remandMcpToolCount = UPSTREAM_REMAND.mcpTools.length;
 const inquestRuleCount = UPSTREAM_INQUEST_MCP.rules.length;
 const inquestMcpToolCount = UPSTREAM_INQUEST_MCP.mcpTools.length;
+const chromeStore = SITE_CONFIG.stores.chrome;
+
+const inquestStatusLabel =
+  chromeStore.status !== 'live'
+    ? `${SITE_CONFIG.version} · Store Review Pending`
+    : chromeStore.liveVersion && chromeStore.liveVersion !== SITE_CONFIG.version
+      ? `${SITE_CONFIG.version} · Chrome Web Store (live ${chromeStore.liveVersion})`
+      : `${SITE_CONFIG.version} · Chrome Web Store`;
 
 export const PRODUCTS: readonly ProductEntry[] = [
   {
@@ -72,7 +80,7 @@ export const PRODUCTS: readonly ProductEntry[] = [
     stageNumber: '03',
     stageLabel: 'In the Browser',
     name: 'Inquest',
-    statusLabel: `${SITE_CONFIG.version} · Chrome Web Store`,
+    statusLabel: inquestStatusLabel,
     tagline: 'Deterministic live-DOM judge.',
     summary: `Inspect real localhost and authenticated pages in Google Chrome with ${inquestRuleCount} W3C/WCAG & craft rules, Element Probe, WCAG-guarded Theme Sandbox, optional BYOK AI Critique, and a ${inquestMcpToolCount}-tool 127.0.0.1 loopback MCP bridge.`,
     facts: [

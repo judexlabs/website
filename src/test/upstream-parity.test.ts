@@ -92,6 +92,7 @@ describe('upstream snapshot parity', () => {
 
     expect(remand?.facts).toContain(`${UPSTREAM_REMAND.rules.length} canonical rules`);
     expect(inquest?.facts).toContain(`${UPSTREAM_INQUEST_MCP.rules.length} W3C/WCAG & craft rules`);
+    expect(inquest?.statusLabel).toBe('0.3.0 · Chrome Web Store (live 0.1.0)');
 
     expect(inquest?.summary).toContain(
       `${UPSTREAM_INQUEST_MCP.mcpTools.length}-tool 127.0.0.1 loopback MCP bridge`,

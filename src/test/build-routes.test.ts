@@ -137,6 +137,7 @@ describe('built multi-product portal, product entry, legal, GEO, and 404 routes'
 
     expect(html).not.toContain('<astro-island');
     expect(html).toContain('The ruthless judge for the AI Agent era.');
+    expect(html).toContain('0.3.0 · Chrome Web Store (live 0.1.0)');
     expect(html).toContain('href="https://docket.judexlabs.com"');
     expect(html).toContain('href="/remand"');
     expect(html).toContain('href="/inquest"');
