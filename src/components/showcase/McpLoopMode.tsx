@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { RULE_ITEMS } from '@/data/rules';
 import { cn } from '@/lib/utils';
 import { MCP_LOOP_STEPS, THEME_PRESETS } from './fixtures';
 import { MockCheckoutPage } from './MockCheckoutPage';
@@ -144,7 +145,7 @@ export function McpLoopMode({ prefersReducedMotion }: McpLoopModeProps) {
                     : 'text-accent-ink',
             )}
           >
-            {scanning ? 'Scanning 14 rules…' : activeStep.verdictLabel}
+            {scanning ? `Scanning ${RULE_ITEMS.length} rules…` : activeStep.verdictLabel}
           </p>
         </section>
 

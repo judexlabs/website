@@ -32,6 +32,21 @@ const GROUP_METADATA: readonly Omit<RuleGroupSummary, 'rules'>[] = [
     description: 'Target size, stacking contexts, state feedback, and accessible form labeling.',
     docsUrl: SITE_CONFIG.docsRuleGroupUrls['interaction-craft'],
   },
+  {
+    id: 'design-drift',
+    title: 'Design Drift',
+    severity: 'warn',
+    description: 'Color token, typography, radius scale, and forbidden pattern contract checks.',
+    docsUrl: SITE_CONFIG.docsRuleGroupUrls['design-drift'],
+  },
+  {
+    id: 'slop',
+    title: 'Anti-Slop',
+    severity: 'warn',
+    description:
+      'Catches dead affordances, fake telemetry, eyebrow pill spam, and heavy decoration.',
+    docsUrl: SITE_CONFIG.docsRuleGroupUrls.slop,
+  },
 ];
 
 export function getRuleGroups() {

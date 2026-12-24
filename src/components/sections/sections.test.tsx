@@ -13,21 +13,23 @@ afterEach(() => {
 });
 
 describe('getRuleGroups', () => {
-  it('groups all 14 canonical rules in order with matching severities and docs links', () => {
+  it('groups all 22 canonical rules in order with matching severities and docs links', () => {
     const groups = getRuleGroups();
 
     expect(groups.map((group) => group.id)).toEqual([
       'hard-defects',
       'visual-order',
       'interaction-craft',
+      'design-drift',
+      'slop',
     ]);
 
-    expect(groups.map((group) => group.rules.length)).toEqual([4, 6, 4]);
-    expect(groups.map((group) => group.severity)).toEqual(['veto', 'warn', 'warn']);
+    expect(groups.map((group) => group.rules.length)).toEqual([4, 6, 4, 4, 4]);
+    expect(groups.map((group) => group.severity)).toEqual(['veto', 'warn', 'warn', 'warn', 'warn']);
 
     const groupedIds = groups.flatMap((group) => group.rules.map((rule) => rule.id));
 
-    expect(new Set(groupedIds).size).toBe(14);
+    expect(new Set(groupedIds).size).toBe(22);
     expect(new Set(groupedIds)).toEqual(new Set(RULE_ITEMS.map((rule) => rule.id)));
 
     for (const group of groups) {

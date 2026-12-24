@@ -9,7 +9,7 @@ export default defineConfig({
     singleQuote: true,
     semi: true,
     sortPackageJson: true,
-    ignorePatterns,
+    ignorePatterns: [...ignorePatterns, 'src/data/upstream/*.json'],
   },
   lint: {
     extends: [landminesAll as NonNullable<UserConfig['lint']>],
@@ -24,7 +24,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ['src/test/site-contracts.test.ts'],
+        files: ['src/test/site-contracts.test.ts', 'src/test/upstream-parity.test.ts'],
         rules: {
           'landmines/test-dir-only-cross-functional': 'off',
         },
@@ -46,7 +46,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'tools/sync-upstream/**/*.test.ts'],
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
     },

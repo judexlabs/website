@@ -28,6 +28,14 @@ const EXPECTED_RULE_IDS = [
   'layout/stacking-z-index',
   'interaction/missing-state-feedback',
   'interaction/form-usability',
+  'design-drift/color-token-bypass',
+  'design-drift/typography-drift',
+  'design-drift/radius-scale-drift',
+  'design-drift/forbidden-pattern',
+  'slop/placeholder-or-dead-affordance',
+  'slop/fake-live-telemetry',
+  'slop/eyebrow-pill-spam',
+  'slop/heavy-ai-decoration',
 ] as const;
 
 const CHROME_STORE_URL =
@@ -167,7 +175,7 @@ describe('built multi-product portal, product entry, legal, GEO, and 404 routes'
     expect(appJsonLd?.url).toBe('https://judexlabs.com/remand');
   });
 
-  it('prerenders the Inquest 0.1.0 entry page with 14 rules, live Chrome Web Store link, and JSON-LD', () => {
+  it('prerenders the Inquest 0.3.0 entry page with 22 rules, live Chrome Web Store link, and JSON-LD', () => {
     const html = readBuiltRoute('inquest/index.html');
 
     expect(html).toMatch(/<h1[\s>]/i);
@@ -183,7 +191,7 @@ describe('built multi-product portal, product entry, legal, GEO, and 404 routes'
     expect(appJsonLd?.name).toBe('Inquest');
     expect(appJsonLd?.applicationCategory).toBe('DeveloperApplication');
     expect(appJsonLd?.operatingSystem).toBe('Google Chrome');
-    expect(appJsonLd?.softwareVersion).toBe('0.1.0');
+    expect(appJsonLd?.softwareVersion).toBe('0.3.0');
     expect(appJsonLd?.url).toBe('https://judexlabs.com/inquest');
 
     expect(html).toContain(`href="${CHROME_STORE_URL}"`);
@@ -193,6 +201,8 @@ describe('built multi-product portal, product entry, legal, GEO, and 404 routes'
     expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/hard-defects"');
     expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/visual-order"');
     expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/interaction-craft"');
+    expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/design-drift"');
+    expect(html).toContain('href="https://docs.judexlabs.com/inquest/rules/slop"');
     expect(html).toContain(`href="${EXPECTED_MCP_REPO_URL}"`);
     expect(html).toContain('href="/privacy/inquest"');
     expect(html).toContain('Available Now');
