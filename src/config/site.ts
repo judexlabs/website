@@ -1,6 +1,6 @@
 import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 
-export type StoreStatus = 'review-pending' | 'live';
+export type StoreStatus = 'review-pending' | 'live' | 'unlisted';
 
 export interface StoreLinkConfig {
   readonly status: StoreStatus;

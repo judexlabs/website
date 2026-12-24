@@ -64,7 +64,7 @@ export interface UpstreamManifestMap {
     readonly stores: {
       readonly chrome: {
         extensionId: string;
-        status: 'live' | 'review-pending';
+        status: 'live' | 'review-pending' | 'unlisted';
         url: string | null;
         liveVersion: string | null;
       };

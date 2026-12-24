@@ -20,7 +20,7 @@ function normalizeJsonValue(value: unknown): unknown {
   }
 
   if (Array.isArray(value)) {
-    return value.map((item) => normalizeJsonValue(item));
+    return value.map((item) => (item === undefined ? null : normalizeJsonValue(item)));
   }
 
   if (typeof value === 'object') {

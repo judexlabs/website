@@ -93,7 +93,7 @@ function makeMcpManifest(version = '0.3.0', protocolVersion = version) {
 function makeExtensionManifest(
   overrides: Partial<{
     version: string;
-    status: 'live' | 'review-pending';
+    status: 'live' | 'review-pending' | 'unlisted';
     url: string | null;
     liveVersion: string | null;
     repo?: string;
@@ -208,6 +208,12 @@ describe('canonicalizeJson and SHA-256 verification', () => {
     const roundTrip: unknown = JSON.parse(canonical);
 
     expect(Object.hasOwn(roundTrip as object, protoKey)).toBe(true);
+  });
+
+  it('coerces undefined elements inside arrays to null', () => {
+    expect(canonicalizeJson({ list: ['a', undefined, 'b'] })).toBe(
+      '{\n  "list": [\n    "a",\n    null,\n    "b"\n  ]\n}\n',
+    );
   });
 
   it('verifies SHA-256 digests with constant-time comparison', () => {
@@ -342,6 +348,24 @@ describe('manifest schema and stores.chrome invariants', () => {
         'inquest-extension',
         makeExtensionManifest({
           status: 'review-pending',
+          url: 'https://chromewebstore.google.com/detail/x',
+          liveVersion: null,
+        }),
+      ),
+    ).toThrow(/non-live status/);
+
+    expect(() =>
+      validateManifest(
+        'inquest-extension',
+        makeExtensionManifest({ status: 'unlisted', url: null, liveVersion: null }),
+      ),
+    ).not.toThrow();
+
+    expect(() =>
+      validateManifest(
+        'inquest-extension',
+        makeExtensionManifest({
+          status: 'unlisted',
           url: 'https://chromewebstore.google.com/detail/x',
           liveVersion: null,
         }),

@@ -295,8 +295,14 @@ function validateInquestExtension(root: Record<string, unknown>) {
 
   assertNonEmptyString(chrome.extensionId, `${loc}.stores.chrome.extensionId`);
 
-  if (chrome.status !== 'live' && chrome.status !== 'review-pending') {
-    throw new Error(`${loc}.stores.chrome.status: expected "live" or "review-pending"`);
+  if (
+    chrome.status !== 'live' &&
+    chrome.status !== 'review-pending' &&
+    chrome.status !== 'unlisted'
+  ) {
+    throw new Error(
+      `${loc}.stores.chrome.status: expected "live", "review-pending", or "unlisted"`,
+    );
   }
 
   if (chrome.status === 'live') {
