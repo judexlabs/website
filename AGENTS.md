@@ -27,7 +27,7 @@
 
 ## Code & Test Rules
 
-- Follow `@interfere/landmines` rules: `max-file-lines <= 500`, `max-exports-per-module <= 6`, and no test doubles (`vi.fn`, `vi.spyOn`, `vi.mock` — use plain injected fakes).
+- Follow `@judexlabs/remand-lint` (`all` preset) and `vite-plus` lint rules: `max-exports-per-module <= 6` and no test doubles (`vi.fn`, `vi.spyOn`, `vi.mock` — use plain injected fakes). Note: `max-file-lines` (500) and `max-files-per-directory` (20) will be re-enforced when the `remand` CLI is integrated in Phase 2.
 - Import test helpers from `'vite-plus/test'`.
 - Keep `.astro` routes clean; `astro check` typechecks `.astro` files while `vp check --deny-warnings` checks `.ts`, `.tsx`, and `.mjs`.
 - Legal and `404` routes must ship zero React islands (`<astro-island>`), loading only the lightweight theme-switcher script shared with the site header.
@@ -38,9 +38,13 @@ Prerequisites: Node.js `>=22.18.0` and `pnpm`.
 
 ```bash
 pnpm check    # astro check && vp check --deny-warnings
+pnpm lint     # vp check --deny-warnings
+pnpm format   # vp fmt
 pnpm test     # vp test
 pnpm build    # astro build (outputs ./dist)
 pnpm preview  # wrangler dev (local Workers Static Assets preview)
 ```
+
+`.vite-hooks/pre-commit` runs `vp staged` (`vp check --fix` on staged `*.{ts,tsx,js,jsx,mjs,json}` files); enable hooks locally with `pnpm exec vp hooks enable`.
 
 Do not run `git push` or `wrangler deploy` without explicit user confirmation.
