@@ -197,6 +197,8 @@ describe('built multi-product portal, product entry, legal, GEO, and 404 routes'
     expect(html).toContain('href="/privacy/inquest"');
     expect(html).toContain('Available Now');
     expect(html).toContain('Upcoming');
+    expect(html).toContain('Inquest Pro');
+    expect(html).not.toContain('Local Pro');
 
     for (const removed of [
       'Firefox Add-ons',
