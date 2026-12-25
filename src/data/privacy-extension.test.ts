@@ -71,6 +71,7 @@ describe('hashLegalSource', () => {
 
     expect(hashLegalSource(row)).toMatch(/^[0-9a-f]{64}$/);
     expect(hashLegalSource(row)).toBe(hashLegalSource(reordered));
+    expect(hashLegalSource({ a: 1, Z: 2 })).toBe(sha256Hex('{"Z":2,"a":1}'));
   });
 });
 

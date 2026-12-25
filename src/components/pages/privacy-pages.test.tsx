@@ -160,6 +160,17 @@ describe('PrivacyInquestPage', () => {
     expect(text).toContain('https://id.judexlabs.com');
     expect(text).toContain('30 days');
     expect(text).toContain('3 months');
+
+    const regions = container.querySelectorAll('[role="region"]');
+
+    expect(regions).toHaveLength(2);
+    expect(regions[0]?.getAttribute('tabindex')).toBe('0');
+    expect(regions[0]?.getAttribute('aria-labelledby')).toBe('data-summary-caption');
+    expect(container.querySelector('#data-summary-caption')?.tagName).toBe('CAPTION');
+    expect(regions[1]?.getAttribute('tabindex')).toBe('0');
+    expect(regions[1]?.getAttribute('aria-labelledby')).toBe('permissions-caption');
+    expect(container.querySelector('#permissions-caption')?.tagName).toBe('CAPTION');
+
     const privacyLinks = screen.getAllByRole('link', { name: /Judex Labs Privacy Policy/ });
 
     expect(privacyLinks.length).toBeGreaterThanOrEqual(2);

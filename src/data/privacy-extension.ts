@@ -119,7 +119,9 @@ function canonicalizeValue(value: unknown): unknown {
   }
 
   if (value !== null && typeof value === 'object') {
-    const entries = Object.entries(value).sort(([left], [right]) => left.localeCompare(right));
+    const entries = Object.entries(value).sort(([left], [right]) =>
+      left < right ? -1 : left > right ? 1 : 0,
+    );
     const normalized: Record<string, unknown> = {};
 
     for (const [key, entryValue] of entries) {

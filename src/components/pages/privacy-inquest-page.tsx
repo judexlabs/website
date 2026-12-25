@@ -171,9 +171,17 @@ export function PrivacyInquestPage({ locale }: PrivacyInquestPageProps) {
             >
               {dict.dataSummaryHeading}
             </h2>
-            <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="data-summary-caption"
+              className="mt-4 overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_[data-slot=table-container]]:overflow-visible"
+            >
               <Table className="min-w-[680px]">
-                <TableCaption className="mt-0 caption-top border-b border-border px-4 py-3 text-left font-mono text-xs text-muted-foreground">
+                <TableCaption
+                  id="data-summary-caption"
+                  className="mt-0 caption-top border-b border-border px-4 py-3 text-left font-mono text-xs text-muted-foreground"
+                >
                   {dict.dataSummaryCaption}
                 </TableCaption>
                 <TableHeader className="bg-muted/40">
@@ -224,9 +232,17 @@ export function PrivacyInquestPage({ locale }: PrivacyInquestPageProps) {
             >
               {dict.permissionsHeading}
             </h2>
-            <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="permissions-caption"
+              className="mt-4 overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_[data-slot=table-container]]:overflow-visible"
+            >
               <Table className="min-w-[720px]">
-                <TableCaption className="mt-0 caption-top border-b border-border px-4 py-3 text-left font-mono text-xs text-muted-foreground">
+                <TableCaption
+                  id="permissions-caption"
+                  className="mt-0 caption-top border-b border-border px-4 py-3 text-left font-mono text-xs text-muted-foreground"
+                >
                   {dict.permissionsCaption}
                 </TableCaption>
                 <TableHeader className="bg-muted/40">
