@@ -5,7 +5,7 @@
 `judexlabs/website` is a **PUBLIC, dual-licensed** repository powering `https://judexlabs.com` (including localized `/zh-cn/*` routes and unified documentation under `/docs/*` and `/zh-cn/docs/*`). Every tracked file, comment, test fixture, and commit message is publicly visible.
 
 - **Documentation prose & site copy:** Creative Commons Attribution 4.0 International (`CC BY 4.0`, see `LICENSE`).
-- **Source code, React / `shadcn` components, build scripts, configuration examples, & `tools/sync-upstream`:** MIT License (`MIT`, see `LICENSE-MIT`).
+- **Source code, React / `shadcn` components, build scripts, & config examples:** MIT License (`MIT`, see `LICENSE-MIT`).
 - **Trademarks & brand assets:** **All Rights Reserved** (see `NOTICE`). "Judex", "Judex Labs", "Inquest", "Remand", "Docket", the `06B` Meridian Split mark, favicons (`public/favicon.svg`, `public/icon-512.png`, `public/apple-touch-icon.png`), and OpenGraph images (`public/og-image.png`) are excluded from `CC BY 4.0` and `MIT`.
 - **Self-hosted variable fonts:** `Inter` and `JetBrains Mono` via `@fontsource-variable/*` under `SIL OFL-1.1`.
 
@@ -14,7 +14,7 @@
 - **Framework & routing:** TanStack Start + TanStack Router + React 19 with full static prerendering (`ALL_PRERENDER_ROUTES`: 39 English canonical routes + 39 Simplified Chinese canonical routes + flat `/404.html`; slashless routing enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`).
 - **UI & styling:** Tailwind CSS v4 + `shadcn@4` (`--template start --base base --preset b0`: `base-nova` style, `@base-ui/react` primitives, pure neutral `b0` tokens in `src/styles/global.css`, `lucide-react` icons, and zero Paper/Vermilion overrides on UI chrome).
 - **Docs & search:** Build-time MDX (`@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm`, `remark-mdx-frontmatter`, `rehype-slug`, `rehype-autolink-headings`, `@shikijs/rehype`, and `shiki`) across 66 bilingual MDX pages in `src/content/docs/{en,zh-cn}/`, pruned bilingual Pagefind (`scripts/build-pagefind.mjs`), and build-time `llms.txt`, `llms-full.txt`, product `llms-full.txt`, and `sitemap.xml` (`scripts/build-static-endpoints.mjs`).
-- **Edge & hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`), `src/server.ts` (security headers + `resolveRedirect`), `public/_redirects` (12 ordered same-host `301` rules), and Cloudflare Edge Single Redirects documented in `docs/cloudflare-redirects.md`.
+- **Edge & hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `html_handling: "drop-trailing-slash"`, `not_found_handling: "404-page"`, and `run_worker_first: ["/api/*"]`), `src/server.ts` (security headers, `resolveRedirect`, and edge-cached `GET /api/versions` querying npm + crates.io with static fallbacks), `public/_redirects` (12 ordered same-host `301` rules), and Cloudflare Edge Single Redirects documented in `docs/cloudflare-redirects.md`.
 
 ## Strict Self-Containment & Public Hygiene
 
@@ -30,7 +30,7 @@
 - Operator is **Judex Labs** (independent developer project; do not invent corporate registrations).
 - Contact emails: `privacy@judexlabs.com`, `support@judexlabs.com`, `social@judexlabs.com`.
 - Support email retention: max 3 months after resolution (or deleted earlier on request). Global user-rights response: within 30 days.
-- Do not fabricate launch availability: synchronize store release status and `mcpPackageStatus` (`published`) from upstream snapshots (`src/data/upstream/`) via `tools/sync-upstream`.
+- Do not fabricate launch availability: update Chrome Web Store release status and static fallback snapshots (`src/data/upstream/*.json`) alongside bilingual docs during upstream releases (live npm and crates.io versions are fetched at runtime via `GET /api/versions`).
 
 ## Visual & Accessibility Discipline
 
@@ -54,7 +54,7 @@ pnpm build    # vp build && node scripts/build-static-endpoints.mjs && node scri
 pnpm check    # vp check --deny-warnings (formatting, remand-lint, and type-aware TypeScript checks)
 pnpm lint     # alias for vp check --deny-warnings
 pnpm format   # vp fmt
-pnpm test     # vp test (unit, contracts, tools; run pnpm build first so contracts validate ./dist/client)
+pnpm test     # vp test (unit, contracts; run pnpm build first so contracts validate ./dist/client)
 pnpm preview  # wrangler dev (local Workers Static Assets preview)
 ```
 

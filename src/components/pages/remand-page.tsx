@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from 'lucide-react';
 import { RemandInstaller } from '@/components/sections/remand-installer';
+import { useLiveVersions } from '@/components/shell/versions-provider';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,7 +62,8 @@ function renderExitCodeBadge(code: string, tone: ExitTone) {
 }
 
 export function RemandPage({ locale }: RemandPageProps) {
-  const dict = getRemandDictionary(locale);
+  const versions = useLiveVersions();
+  const dict = getRemandDictionary(locale, versions);
   const docsHref = toDocsPath('remand', locale);
 
   const docsLinks = [

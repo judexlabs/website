@@ -1,3 +1,4 @@
+import { useLiveVersions } from '@/components/shell/versions-provider';
 import { resolveProductVersion } from '@/lib/upstream-markdown';
 
 export interface ProductVersionProps {
@@ -6,7 +7,8 @@ export interface ProductVersionProps {
 }
 
 export function ProductVersion({ product, artifact }: ProductVersionProps) {
-  const version = resolveProductVersion(product, artifact);
+  const versions = useLiveVersions();
+  const version = resolveProductVersion(product, artifact, versions);
 
   return <span className="tabular-nums">{version}</span>;
 }

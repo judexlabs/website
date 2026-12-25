@@ -1,12 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  UPSTREAM_INQUEST_EXTENSION,
-  UPSTREAM_INQUEST_MCP,
-  UPSTREAM_REMAND,
-  UPSTREAM_SYNC_STATE,
-} from '@/data/upstream';
+import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 import { toDocsPath } from '@/i18n/urls';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -91,7 +86,6 @@ export const CONTRACTS = {
     inquestMcp: UPSTREAM_INQUEST_MCP,
     inquestExtension: UPSTREAM_INQUEST_EXTENSION,
     remand: UPSTREAM_REMAND,
-    syncState: UPSTREAM_SYNC_STATE,
   },
   locales: [
     { id: 'en', prefix: '', htmlLang: 'en', docsHubTitle: 'Judex Labs Docs' },

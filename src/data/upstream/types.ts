@@ -1,5 +1,3 @@
-export type SourceId = 'inquest-mcp' | 'inquest-extension' | 'remand';
-
 interface RuleStandardRef {
   readonly source: string;
   readonly code?: string;
@@ -134,17 +132,4 @@ export interface RemandManifest {
     readonly waivable: boolean;
   }[];
   readonly supportedStacks: readonly string[];
-}
-
-export type UpstreamManifest = InquestMcpManifest | InquestExtensionManifest | RemandManifest;
-
-export interface SyncState {
-  readonly schemaVersion: 1;
-  readonly sources: {
-    readonly [K in SourceId]: {
-      readonly syncedMajorMinor: string;
-      readonly lastReviewedVersion: string;
-      readonly lastReviewedAt: string;
-    };
-  };
 }

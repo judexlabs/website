@@ -6,6 +6,7 @@ import {
 import type { Locale } from '../i18n/locales.ts';
 import { getSidebarGroups } from '../i18n/sidebar.ts';
 import { toDocsPath } from '../i18n/urls.ts';
+import { STATIC_LIVE_VERSIONS, type LiveVersions } from './live-versions.ts';
 
 type ProductKey = 'inquest' | 'remand';
 
@@ -46,17 +47,21 @@ function formatInquestSeverity(severity: string) {
   return severity;
 }
 
-export function resolveProductVersion(product: ProductKey, artifact?: ProductArtifact) {
+export function resolveProductVersion(
+  product: ProductKey,
+  artifact?: ProductArtifact,
+  versions: LiveVersions = STATIC_LIVE_VERSIONS,
+) {
   if (product === 'inquest') {
     switch (artifact ?? 'mcp') {
       case 'mcp':
-        return UPSTREAM_INQUEST_MCP.artifacts.mcp.version;
+        return versions.inquest.mcp;
       case 'protocol':
-        return UPSTREAM_INQUEST_MCP.artifacts.protocol.version;
+        return versions.inquest.protocol;
       case 'extension':
-        return UPSTREAM_INQUEST_EXTENSION.version;
+        return versions.inquest.extension;
       case 'liveChrome': {
-        const liveVersion = UPSTREAM_INQUEST_EXTENSION.stores.chrome.liveVersion;
+        const liveVersion = versions.inquest.liveChrome;
 
         if (liveVersion === null) {
           throw new Error(
@@ -73,9 +78,9 @@ export function resolveProductVersion(product: ProductKey, artifact?: ProductArt
 
   switch (artifact ?? 'cli') {
     case 'cli':
-      return UPSTREAM_REMAND.artifacts.cli.version;
+      return versions.remand.cli;
     case 'lint':
-      return UPSTREAM_REMAND.artifacts.lint.version;
+      return versions.remand.lint;
     default:
       throw new Error(`Unsupported artifact "${artifact}" for product "remand".`);
   }

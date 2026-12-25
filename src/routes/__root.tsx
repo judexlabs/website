@@ -12,6 +12,7 @@ import { SearchDialog } from '@/components/shell/search-dialog';
 import { SiteFooter } from '@/components/shell/site-footer';
 import { SiteHeader } from '@/components/shell/site-header';
 import { ThemeProvider } from '@/components/shell/theme-provider';
+import { VersionsProvider } from '@/components/shell/versions-provider';
 import { getCommonDictionary } from '@/i18n/dictionaries/common';
 import { getHtmlLang, getLocaleFromPath } from '@/i18n/locales';
 import { THEME_INIT_SCRIPT } from '@/lib/theme-state';
@@ -93,25 +94,27 @@ function RootShell({ children }: { readonly children: ReactNode }) {
         {!isNotFound && !hasRouteTitle && <title>{dict.brandName}</title>}
       </head>
       <body className="flex min-h-svh flex-col bg-background text-foreground antialiased">
-        <ThemeProvider>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-background focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-ring"
-          >
-            {dict.skipToContent}
-          </a>
-          <SiteHeader locale={locale} pathname={pathname} onOpenSearch={handleOpenSearch} />
-          <main id="main" className="flex flex-1 flex-col">
-            {children}
-          </main>
-          <SiteFooter locale={locale} />
-          <SearchDialog
-            open={searchOpen}
-            onOpenChange={setSearchOpen}
-            locale={locale}
-            onNavigate={handleSearchNavigate}
-          />
-        </ThemeProvider>
+        <VersionsProvider>
+          <ThemeProvider>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-background focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+            >
+              {dict.skipToContent}
+            </a>
+            <SiteHeader locale={locale} pathname={pathname} onOpenSearch={handleOpenSearch} />
+            <main id="main" className="flex flex-1 flex-col">
+              {children}
+            </main>
+            <SiteFooter locale={locale} />
+            <SearchDialog
+              open={searchOpen}
+              onOpenChange={setSearchOpen}
+              locale={locale}
+              onNavigate={handleSearchNavigate}
+            />
+          </ThemeProvider>
+        </VersionsProvider>
         <Scripts />
       </body>
     </html>

@@ -2,6 +2,7 @@ import { DOCS_PRODUCTS, type DocsProductId } from '@/config/products';
 import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 import type { Locale } from '@/i18n/locales';
 import { toDocsPath } from '@/i18n/urls';
+import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
 
 interface HubProductCard {
   readonly id: DocsProductId;
@@ -46,12 +47,12 @@ export interface HubData {
   };
 }
 
-function buildProductCards(locale: Locale): HubProductCard[] {
+function buildProductCards(locale: Locale, versions: LiveVersions): HubProductCard[] {
   return DOCS_PRODUCTS.map((product) => ({
     id: product.id,
     title: product.name,
     stage: product.stage[locale],
-    version: product.version,
+    version: product.id === 'remand' ? versions.remand.cli : versions.inquest.mcp,
     summary: product.summary[locale],
     repoUrl: product.repoUrl,
     repoLabel: locale === 'zh-cn' ? 'GitHub 仓库' : 'GitHub',
@@ -66,7 +67,7 @@ function buildProductCards(locale: Locale): HubProductCard[] {
   }));
 }
 
-export function getHubData(locale: Locale): HubData {
+export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_VERSIONS): HubData {
   if (locale === 'zh-cn') {
     return {
       title: 'Judex Labs 文档',
@@ -82,7 +83,7 @@ export function getHubData(locale: Locale): HubData {
         href: '/llms.txt',
       },
       productsHeading: '产品文档',
-      productCards: buildProductCards(locale),
+      productCards: buildProductCards(locale, versions),
       agentBand: {
         heading: '面向编码 Agent',
         description:
@@ -128,7 +129,7 @@ export function getHubData(locale: Locale): HubData {
       href: '/llms.txt',
     },
     productsHeading: 'Products',
-    productCards: buildProductCards(locale),
+    productCards: buildProductCards(locale, versions),
     agentBand: {
       heading: 'For Coding Agents',
       description:

@@ -105,16 +105,6 @@ export default defineConfig({
           include: ['src/test/**/*.test.ts'],
         },
       },
-      {
-        resolve: {
-          alias: srcAlias,
-        },
-        test: {
-          name: 'tools',
-          environment: 'node',
-          include: ['tools/**/*.test.ts'],
-        },
-      },
     ],
   },
 });

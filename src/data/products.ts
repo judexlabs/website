@@ -2,6 +2,7 @@ import { SITE_CONFIG } from '@/config/site';
 import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 import type { Locale } from '@/i18n/locales';
 import { toDocsPath, toSitePath } from '@/i18n/urls';
+import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
 
 export type ProductId = 'docket' | 'remand' | 'inquest';
 
@@ -52,7 +53,10 @@ function getInquestStatusLabel(locale: Locale): string {
   return `${SITE_CONFIG.version} · Chrome Web Store`;
 }
 
-export function getPortalProducts(locale: Locale): readonly ProductEntry[] {
+export function getPortalProducts(
+  locale: Locale,
+  versions: LiveVersions = STATIC_LIVE_VERSIONS,
+): readonly ProductEntry[] {
   const isZh = locale === 'zh-cn';
 
   return [
@@ -84,7 +88,7 @@ export function getPortalProducts(locale: Locale): readonly ProductEntry[] {
       stageNumber: '02',
       stageLabel: isZh ? '交付门禁' : 'At the Gate',
       name: 'Remand',
-      statusLabel: `${SITE_CONFIG.remandVersion} · MIT`,
+      statusLabel: `${versions.remand.cli} · MIT`,
       tagline: isZh ? 'Agent 优先的验证门禁。' : 'Agent-first verification gate.',
       summary: isZh
         ? `包裹 Oxlint、Clippy、Ruff 与 golangci-lint，叠加基于 diff 的 Tree-sitter 完整性守卫、BLAKE3 测试凭证、单向熵棘轮、@judexlabs/remand-lint 与 ${remandMcpToolCount} 工具只读 stdio MCP 服务。`

@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from '@/config/site';
 import { UPSTREAM_REMAND } from '@/data/upstream';
 import type { Locale } from '@/i18n/locales';
+import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
 
 const ruleCount = UPSTREAM_REMAND.rules.length;
 const stackCount = UPSTREAM_REMAND.supportedStacks.length;
@@ -363,6 +364,25 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
   },
 };
 
-export function getRemandDictionary(locale: Locale): RemandDictionary {
-  return REMAND_DICTIONARY[locale];
+export function getRemandDictionary(
+  locale: Locale,
+  versions: LiveVersions = STATIC_LIVE_VERSIONS,
+): RemandDictionary {
+  const base = REMAND_DICTIONARY[locale];
+  if (versions.remand.cli === SITE_CONFIG.remandVersion) {
+    return base;
+  }
+
+  const metaLine =
+    locale === 'zh-cn'
+      ? `${versions.remand.cli} · MIT · ${ruleCount} 条规则 · ${stackCount} 种语言栈 · BLAKE3 凭证 · ${mcpToolCount} 个只读 MCP 工具`
+      : `${versions.remand.cli} · MIT · ${ruleCount} rules · ${stackCount} language stacks · BLAKE3 receipts · ${mcpToolCount} read-only MCP tools`;
+
+  return {
+    ...base,
+    hero: {
+      ...base.hero,
+      metaLine,
+    },
+  };
 }

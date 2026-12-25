@@ -67,4 +67,16 @@ describe('server.fetch redirect fallback', () => {
       'https://judexlabs.com/zh-cn/docs/remand/rules?section=1',
     );
   });
+
+  it('routes /api/versions through the Worker with security headers', async () => {
+    const response = await server.fetch(
+      new Request('https://judexlabs.com/api/versions', { method: 'POST' }),
+    );
+
+    expect(response.status).toBe(405);
+    expect(response.headers.get('allow')).toBe('GET, HEAD');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+  });
 });

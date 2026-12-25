@@ -1,4 +1,5 @@
 import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react';
+import { useLiveVersions } from '@/components/shell/versions-provider';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { getPhilosophyPillars, getPortalProducts } from '@/data/products';
@@ -13,9 +14,10 @@ export interface HomePageProps {
 }
 
 export function HomePage({ locale }: HomePageProps) {
+  const versions = useLiveVersions();
   const common = getCommonDictionary(locale);
-  const dict = getHomeDictionary(locale);
-  const products = getPortalProducts(locale);
+  const dict = getHomeDictionary(locale, versions);
+  const products = getPortalProducts(locale, versions);
   const pillars = getPhilosophyPillars(locale);
   const docsHref = toDocsPath('', locale);
   const privacyHref = toSitePath('/privacy', locale);

@@ -1,4 +1,5 @@
 import { ArrowRightIcon, ArrowUpRightIcon, ChevronRightIcon } from 'lucide-react';
+import { useLiveVersions } from '@/components/shell/versions-provider';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -12,7 +13,8 @@ export interface DocsHubPageProps {
 }
 
 export function DocsHubPage({ locale }: DocsHubPageProps) {
-  const hub = getHubData(locale);
+  const versions = useLiveVersions();
+  const hub = getHubData(locale, versions);
   const common = getCommonDictionary(locale);
 
   return (

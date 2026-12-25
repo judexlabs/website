@@ -1,5 +1,6 @@
 import handler from '@tanstack/react-start/server-entry';
 import { resolveRedirect } from '@/lib/redirects';
+import { handleVersionsRequest } from '@/lib/versions-api';
 
 export const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
   ['x-content-type-options', 'nosniff'],
@@ -24,8 +25,13 @@ export function applySecurityHeaders(response: Response): Response {
 }
 
 export default {
-  async fetch(request: Request): Promise<Response> {
-    const redirect = resolveRedirect(new URL(request.url));
+  async fetch(
+    request: Request,
+    _env?: unknown,
+    ctx?: Pick<ExecutionContext, 'waitUntil'>,
+  ): Promise<Response> {
+    const url = new URL(request.url);
+    const redirect = resolveRedirect(url);
 
     if (redirect !== null) {
       return applySecurityHeaders(
@@ -36,6 +42,10 @@ export default {
           },
         }),
       );
+    }
+
+    if (url.pathname === '/api/versions') {
+      return applySecurityHeaders(await handleVersionsRequest(request, ctx));
     }
 
     const response = await handler.fetch(request);

@@ -8,13 +8,7 @@ import {
 } from '@/data/privacy-extension';
 import { PRODUCTS } from '@/data/products';
 import { RULE_COPY, RULE_ITEMS } from '@/data/rules';
-import {
-  UPSTREAM_INQUEST_EXTENSION,
-  UPSTREAM_INQUEST_MCP,
-  UPSTREAM_REMAND,
-  UPSTREAM_SYNC_STATE,
-} from '@/data/upstream';
-import { verifyDataDir } from '../../tools/sync-upstream/src/sync.ts';
+import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 import {
   CONTRACTS,
   readDistFile,
@@ -24,24 +18,7 @@ import {
   walkFiles,
 } from './contracts.fixture';
 
-const UPSTREAM_DIR = path.resolve(import.meta.dirname, '../data/upstream');
-
-function parseMajorMinor(raw: string) {
-  const match = raw.match(/^(\d+)\.(\d+)(?:\.\d+)?/);
-
-  if (match === null) {
-    throw new Error(`Invalid version or major.minor string: "${raw}".`);
-  }
-
-  return { major: Number(match[1]), minor: Number(match[2]), label: `${match[1]}.${match[2]}` };
-}
-
-function compareMajorMinor(left: string, right: string) {
-  const a = parseMajorMinor(left);
-  const b = parseMajorMinor(right);
-
-  return a.major !== b.major ? a.major - b.major : a.minor - b.minor;
-}
+const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 function stripFencedCodeBlocks(markdown: string) {
   const out: string[] = [];
@@ -95,31 +72,22 @@ function listLocaleMdxFiles(locale: 'en' | 'zh-cn') {
 }
 
 describe('upstream snapshot, protocol export, and bilingual MDX parity', () => {
-  it('verifies canonical snapshots and aligns sync-state major.minor watermarks', () => {
-    const state = verifyDataDir(UPSTREAM_DIR);
+  it('validates canonical snapshots and SemVer fallback versions', () => {
+    expect(UPSTREAM_INQUEST_MCP.schemaVersion).toBe(1);
+    expect(UPSTREAM_INQUEST_MCP.sourceId).toBe('inquest-mcp');
+    expect(UPSTREAM_INQUEST_MCP.artifacts.mcp.version).toMatch(SEMVER_RE);
+    expect(UPSTREAM_INQUEST_MCP.artifacts.protocol.version).toMatch(SEMVER_RE);
 
-    expect(state.sources['inquest-mcp'].syncedMajorMinor).toBe(
-      parseMajorMinor(UPSTREAM_INQUEST_MCP.artifacts.mcp.version).label,
-    );
-    expect(
-      compareMajorMinor(
-        UPSTREAM_INQUEST_MCP.artifacts.protocol.version,
-        state.sources['inquest-mcp'].syncedMajorMinor,
-      ),
-    ).toBeLessThanOrEqual(0);
-    expect(state.sources['inquest-extension'].syncedMajorMinor).toBe(
-      parseMajorMinor(UPSTREAM_INQUEST_EXTENSION.version).label,
-    );
-    expect(state.sources.remand.syncedMajorMinor).toBe(
-      parseMajorMinor(UPSTREAM_REMAND.artifacts.cli.version).label,
-    );
-    expect(
-      compareMajorMinor(
-        UPSTREAM_REMAND.artifacts.lint.version,
-        state.sources.remand.syncedMajorMinor,
-      ),
-    ).toBeLessThanOrEqual(0);
-    expect(UPSTREAM_SYNC_STATE).toEqual(state);
+    expect(UPSTREAM_INQUEST_EXTENSION.schemaVersion).toBe(1);
+    expect(UPSTREAM_INQUEST_EXTENSION.sourceId).toBe('inquest-extension');
+    expect(UPSTREAM_INQUEST_EXTENSION.version).toMatch(SEMVER_RE);
+    const liveChromeVersion = UPSTREAM_INQUEST_EXTENSION.stores.chrome.liveVersion;
+    expect(liveChromeVersion === null || SEMVER_RE.test(liveChromeVersion)).toBe(true);
+
+    expect(UPSTREAM_REMAND.schemaVersion).toBe(1);
+    expect(UPSTREAM_REMAND.sourceId).toBe('remand');
+    expect(UPSTREAM_REMAND.artifacts.cli.version).toMatch(SEMVER_RE);
+    expect(UPSTREAM_REMAND.artifacts.lint.version).toMatch(SEMVER_RE);
   });
 
   it('matches RULE_COPY, SITE_CONFIG, PRODUCTS, privacy exports, and protocolExports', () => {

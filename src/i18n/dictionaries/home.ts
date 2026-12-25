@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from '@/config/site';
 import type { Locale } from '@/i18n/locales';
+import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
 
 export interface HomeDictionary {
   readonly metaTitle: string;
@@ -92,6 +93,25 @@ export const HOME_DICTIONARY: Readonly<Record<Locale, HomeDictionary>> = {
   },
 };
 
-export function getHomeDictionary(locale: Locale): HomeDictionary {
-  return HOME_DICTIONARY[locale];
+export function getHomeDictionary(
+  locale: Locale,
+  versions: LiveVersions = STATIC_LIVE_VERSIONS,
+): HomeDictionary {
+  const base = HOME_DICTIONARY[locale];
+  if (versions.remand.cli === SITE_CONFIG.remandVersion) {
+    return base;
+  }
+
+  const metaLine =
+    locale === 'zh-cn'
+      ? `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · 零 Judex Labs 追踪`
+      : `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · Zero Judex Labs tracking`;
+
+  return {
+    ...base,
+    hero: {
+      ...base.hero,
+      metaLine,
+    },
+  };
 }
