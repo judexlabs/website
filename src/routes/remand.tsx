@@ -1,0 +1,22 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { buildRemandSoftwareApplicationJsonLd, RemandPage } from '@/components/pages/remand-page';
+import { getRemandDictionary } from '@/i18n/dictionaries/remand';
+import { buildPageHead } from '@/lib/head';
+
+const dict = getRemandDictionary('en');
+
+export const Route = createFileRoute('/remand')({
+  head: () =>
+    buildPageHead({
+      title: dict.metaTitle,
+      description: dict.metaDescription,
+      enPath: '/remand',
+      locale: 'en',
+      jsonLd: [buildRemandSoftwareApplicationJsonLd('en')],
+    }),
+  component: EnglishRemandRoute,
+});
+
+function EnglishRemandRoute() {
+  return <RemandPage locale="en" />;
+}

@@ -20,7 +20,6 @@ const permanentIgnorePatterns = [
 const legacyAstroIgnorePatterns = [
   '**/*.astro',
   'src/components/sections/HarnessInstaller.tsx',
-  'src/components/sections/RemandInstaller.tsx',
   'src/components/sections/sections.test.tsx',
   'src/components/showcase/**',
   'src/test/**',

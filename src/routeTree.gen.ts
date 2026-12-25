@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
+import { Route as RemandRouteImport } from './routes/remand'
+import { Route as ZhCnIndexRouteImport } from './routes/zh-cn/index'
+import { Route as ZhCnRemandRouteImport } from './routes/zh-cn/remand'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +25,58 @@ const R404Route = R404RouteImport.update({
   path: '/404',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RemandRoute = RemandRouteImport.update({
+  id: '/remand',
+  path: '/remand',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhCnIndexRoute = ZhCnIndexRouteImport.update({
+  id: '/zh-cn/',
+  path: '/zh-cn/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhCnRemandRoute = ZhCnRemandRouteImport.update({
+  id: '/zh-cn/remand',
+  path: '/zh-cn/remand',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/remand': typeof RemandRoute
+  '/zh-cn/remand': typeof ZhCnRemandRoute
+  '/zh-cn/': typeof ZhCnIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/remand': typeof RemandRoute
+  '/zh-cn/remand': typeof ZhCnRemandRoute
+  '/zh-cn': typeof ZhCnIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/remand': typeof RemandRoute
+  '/zh-cn/remand': typeof ZhCnRemandRoute
+  '/zh-cn/': typeof ZhCnIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/404'
+  fullPaths: '/' | '/404' | '/remand' | '/zh-cn/remand' | '/zh-cn/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/404'
-  id: '__root__' | '/' | '/404'
+  to: '/' | '/404' | '/remand' | '/zh-cn/remand' | '/zh-cn'
+  id: '__root__' | '/' | '/404' | '/remand' | '/zh-cn/remand' | '/zh-cn/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
+  RemandRoute: typeof RemandRoute
+  ZhCnRemandRoute: typeof ZhCnRemandRoute
+  ZhCnIndexRoute: typeof ZhCnIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +95,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R404RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/remand': {
+      id: '/remand'
+      path: '/remand'
+      fullPath: '/remand'
+      preLoaderRoute: typeof RemandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh-cn/': {
+      id: '/zh-cn/'
+      path: '/zh-cn'
+      fullPath: '/zh-cn/'
+      preLoaderRoute: typeof ZhCnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh-cn/remand': {
+      id: '/zh-cn/remand'
+      path: '/zh-cn/remand'
+      fullPath: '/zh-cn/remand'
+      preLoaderRoute: typeof ZhCnRemandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
+  RemandRoute: RemandRoute,
+  ZhCnRemandRoute: ZhCnRemandRoute,
+  ZhCnIndexRoute: ZhCnIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
