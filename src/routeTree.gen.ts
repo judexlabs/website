@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
+import { Route as InquestRouteImport } from './routes/inquest'
 import { Route as RemandRouteImport } from './routes/remand'
 import { Route as ZhCnIndexRouteImport } from './routes/zh-cn/index'
+import { Route as ZhCnInquestRouteImport } from './routes/zh-cn/inquest'
 import { Route as ZhCnRemandRouteImport } from './routes/zh-cn/remand'
 
 const IndexRoute = IndexRouteImport.update({
@@ -25,6 +27,11 @@ const R404Route = R404RouteImport.update({
   path: '/404',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InquestRoute = InquestRouteImport.update({
+  id: '/inquest',
+  path: '/inquest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RemandRoute = RemandRouteImport.update({
   id: '/remand',
   path: '/remand',
@@ -33,6 +40,11 @@ const RemandRoute = RemandRouteImport.update({
 const ZhCnIndexRoute = ZhCnIndexRouteImport.update({
   id: '/zh-cn/',
   path: '/zh-cn/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhCnInquestRoute = ZhCnInquestRouteImport.update({
+  id: '/zh-cn/inquest',
+  path: '/zh-cn/inquest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZhCnRemandRoute = ZhCnRemandRouteImport.update({
@@ -44,14 +56,18 @@ const ZhCnRemandRoute = ZhCnRemandRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/inquest': typeof InquestRoute
   '/remand': typeof RemandRoute
+  '/zh-cn/inquest': typeof ZhCnInquestRoute
   '/zh-cn/remand': typeof ZhCnRemandRoute
   '/zh-cn/': typeof ZhCnIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/inquest': typeof InquestRoute
   '/remand': typeof RemandRoute
+  '/zh-cn/inquest': typeof ZhCnInquestRoute
   '/zh-cn/remand': typeof ZhCnRemandRoute
   '/zh-cn': typeof ZhCnIndexRoute
 }
@@ -59,22 +75,48 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/inquest': typeof InquestRoute
   '/remand': typeof RemandRoute
+  '/zh-cn/inquest': typeof ZhCnInquestRoute
   '/zh-cn/remand': typeof ZhCnRemandRoute
   '/zh-cn/': typeof ZhCnIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/404' | '/remand' | '/zh-cn/remand' | '/zh-cn/'
+  fullPaths:
+    | '/'
+    | '/404'
+    | '/inquest'
+    | '/remand'
+    | '/zh-cn/inquest'
+    | '/zh-cn/remand'
+    | '/zh-cn/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/404' | '/remand' | '/zh-cn/remand' | '/zh-cn'
-  id: '__root__' | '/' | '/404' | '/remand' | '/zh-cn/remand' | '/zh-cn/'
+  to:
+    | '/'
+    | '/404'
+    | '/inquest'
+    | '/remand'
+    | '/zh-cn/inquest'
+    | '/zh-cn/remand'
+    | '/zh-cn'
+  id:
+    | '__root__'
+    | '/'
+    | '/404'
+    | '/inquest'
+    | '/remand'
+    | '/zh-cn/inquest'
+    | '/zh-cn/remand'
+    | '/zh-cn/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
+  InquestRoute: typeof InquestRoute
   RemandRoute: typeof RemandRoute
+  ZhCnInquestRoute: typeof ZhCnInquestRoute
   ZhCnRemandRoute: typeof ZhCnRemandRoute
   ZhCnIndexRoute: typeof ZhCnIndexRoute
 }
@@ -95,6 +137,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R404RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/inquest': {
+      id: '/inquest'
+      path: '/inquest'
+      fullPath: '/inquest'
+      preLoaderRoute: typeof InquestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/remand': {
       id: '/remand'
       path: '/remand'
@@ -107,6 +156,13 @@ declare module '@tanstack/react-router' {
       path: '/zh-cn'
       fullPath: '/zh-cn/'
       preLoaderRoute: typeof ZhCnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh-cn/inquest': {
+      id: '/zh-cn/inquest'
+      path: '/zh-cn/inquest'
+      fullPath: '/zh-cn/inquest'
+      preLoaderRoute: typeof ZhCnInquestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zh-cn/remand': {
@@ -122,7 +178,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
+  InquestRoute: InquestRoute,
   RemandRoute: RemandRoute,
+  ZhCnInquestRoute: ZhCnInquestRoute,
   ZhCnRemandRoute: ZhCnRemandRoute,
   ZhCnIndexRoute: ZhCnIndexRoute,
 }

@@ -199,12 +199,12 @@ describe('ShowcaseInstrument', () => {
 
     expect(verdict.getAttribute('aria-live')).toBe('polite');
     expect(verdict.textContent).toBe('0 VETO · 0 WARN · VERIFIED');
-    expect(verdict.className).toContain('text-pass');
+    expect(verdict.className).toContain('text-emerald-700');
 
     const activeBadge = within(verifyButton).getByText('active');
 
-    expect(activeBadge.className).toContain('text-ink');
-    expect(activeBadge.className).not.toContain('text-pass');
+    expect(activeBadge.className).toContain('text-foreground');
+    expect(activeBadge.className).not.toContain('text-emerald-');
     expect(screen.getByText(/inquest_run\(\{ showOverlay: false \}\)/)).toBeTruthy();
     expect(within(viewport).queryAllByTestId(/^defect-overlay-/)).toHaveLength(0);
   });
@@ -245,8 +245,8 @@ describe('ShowcaseInstrument', () => {
 
     const activeBadge = within(verifyButton).getByText('active');
 
-    expect(activeBadge.className).toContain('text-ink-muted');
-    expect(activeBadge.className).not.toContain('text-pass');
+    expect(activeBadge.className).toContain('text-muted-foreground');
+    expect(activeBadge.className).not.toContain('text-emerald-');
     expect(screen.getByTestId('mcp-verdict').textContent).toBe('Scanning 22 rules…');
     expect(screen.queryByText(/0 VETO · 0 WARN · VERIFIED/)).toBeNull();
   });
@@ -289,5 +289,40 @@ describe('ShowcaseInstrument', () => {
     fireEvent.click(screen.getByRole('button', { name: /Editorial Paper/ }));
 
     expect(viewport.style.colorScheme).toBe('light');
+  });
+
+  it('uses mobile-wrapping Base UI TabsList and switches all 4 modes in ZH-CN', () => {
+    render(<ShowcaseInstrument locale="zh-cn" prefersReducedMotion={true} />);
+
+    const tabList = screen.getByRole('tablist', { name: 'Inquest 扩展模式' });
+
+    expect(tabList.className.split(/\s+/)).not.toContain('h-8');
+    expect(tabList.className).toContain('group-data-horizontal/tabs:h-auto');
+    expect(tabList.className).toContain('flex-wrap');
+
+    const inquestTab = screen.getByRole('tab', { name: '01 审计' });
+    const probeTab = screen.getByRole('tab', { name: '02 探针' });
+    const themeTab = screen.getByRole('tab', { name: '03 主题' });
+    const mcpTab = screen.getByRole('tab', { name: '04 MCP 闭环' });
+
+    for (const tab of [inquestTab, probeTab, themeTab, mcpTab]) {
+      expect(tab.className.split(/\s+/)).toContain('h-7');
+    }
+
+    expect(inquestTab.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByTestId('inquest-verdict').textContent).toContain('3 个阻断 · 1 个警告');
+
+    fireEvent.click(probeTab);
+    expect(probeTab.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByTestId('probe-side-panel').textContent).toContain('盒模型');
+
+    fireEvent.click(themeTab);
+    expect(themeTab.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('button', { name: '对比原始样式' })).toBeTruthy();
+
+    fireEvent.click(mcpTab);
+    expect(mcpTab.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: /03 验证/ }));
+    expect(screen.getByTestId('mcp-verdict').textContent).toBe('0 阻断 · 0 警告 · 已验证');
   });
 });

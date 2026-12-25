@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { RULE_ITEMS } from '@/data/rules';
+import { getRuleItems, RULE_ITEMS } from '@/data/rules';
+import { getRuleGroups } from '@/lib/rule-groups';
 
 const EXPECTED_RULE_IDS = [
   'layout/horizontal-overflow',
@@ -77,5 +78,78 @@ describe('RULE_ITEMS catalog contract', () => {
         expect(standard.title.trim().length).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('provides bilingual EN and ZH-CN rule items across all 22 canonical IDs', () => {
+    const enItems = getRuleItems('en');
+    const zhItems = getRuleItems('zh-cn');
+
+    expect(enItems).toHaveLength(22);
+    expect(zhItems).toHaveLength(22);
+    expect(enItems.map((rule) => rule.id)).toEqual(EXPECTED_RULE_IDS);
+    expect(zhItems.map((rule) => rule.id)).toEqual(EXPECTED_RULE_IDS);
+
+    for (let index = 0; index < enItems.length; index += 1) {
+      const enRule = enItems[index];
+      const zhRule = zhItems[index];
+
+      expect(zhRule?.group).toBe(enRule?.group);
+      expect(zhRule?.severity).toBe(enRule?.severity);
+      expect(zhRule?.scope).toBe(enRule?.scope);
+      expect(zhRule?.title.trim().length).toBeGreaterThan(0);
+      expect(zhRule?.summary.trim().length).toBeGreaterThan(0);
+      expect(zhRule?.title).not.toBe(enRule?.title);
+      expect(zhRule?.summary).not.toBe(enRule?.summary);
+      expect(zhRule?.summary).toMatch(/[\u4e00-\u9fff]/);
+    }
+  });
+});
+
+describe('getRuleGroups bilingual contract', () => {
+  it('groups all 22 rules in order with locale-prefixed internal docs links', () => {
+    const enGroups = getRuleGroups('en');
+    const zhGroups = getRuleGroups('zh-cn');
+
+    const expectedIds = [
+      'hard-defects',
+      'visual-order',
+      'interaction-craft',
+      'design-drift',
+      'slop',
+    ];
+
+    expect(enGroups.map((group) => group.id)).toEqual(expectedIds);
+    expect(zhGroups.map((group) => group.id)).toEqual(expectedIds);
+    expect(enGroups.map((group) => group.rules.length)).toEqual([4, 6, 4, 4, 4]);
+    expect(zhGroups.map((group) => group.rules.length)).toEqual([4, 6, 4, 4, 4]);
+    expect(enGroups.map((group) => group.severity)).toEqual([
+      'veto',
+      'warn',
+      'warn',
+      'warn',
+      'warn',
+    ]);
+    expect(zhGroups.map((group) => group.severity)).toEqual([
+      'veto',
+      'warn',
+      'warn',
+      'warn',
+      'warn',
+    ]);
+
+    for (const group of enGroups) {
+      expect(group.docsUrl).toBe(`/docs/inquest/rules/${group.id}`);
+    }
+
+    for (const group of zhGroups) {
+      expect(group.docsUrl).toBe(`/zh-cn/docs/inquest/rules/${group.id}`);
+      expect(group.title).toMatch(/[\u4e00-\u9fff]/);
+      expect(group.description).toMatch(/[\u4e00-\u9fff]/);
+    }
+
+    const zhGroupedIds = zhGroups.flatMap((group) => group.rules.map((rule) => rule.id));
+
+    expect(new Set(zhGroupedIds).size).toBe(22);
+    expect(new Set(zhGroupedIds)).toEqual(new Set(RULE_ITEMS.map((rule) => rule.id)));
   });
 });

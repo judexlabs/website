@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import type { Locale } from '@/i18n/locales';
 import { cn } from '@/lib/utils';
 import {
   SHOWCASE_DEFECTS,
@@ -6,25 +7,37 @@ import {
   type ShowcaseDefect,
   type ShowcaseModeId,
 } from './fixtures';
+import { getMockCheckoutCopy } from './showcase-copy';
 
 type ThemePreset = (typeof THEME_PRESETS)[number];
 
 export interface MockCheckoutPageProps {
-  mode: ShowcaseModeId;
-  defectsVisible: boolean;
-  focusedDefectId: string | null;
-  onFocusDefect?: (id: string) => void;
-  scanning: boolean;
-  pinnedProbeId: string | null;
-  hoveredProbeId: string | null;
-  onHoverProbe?: (id: string | null) => void;
-  onPinProbe?: (id: string) => void;
-  themePreset: ThemePreset;
-  comparingOriginal: boolean;
-  fixedLayout: boolean;
+  readonly locale?: Locale;
+  readonly mode: ShowcaseModeId;
+  readonly defectsVisible: boolean;
+  readonly focusedDefectId: string | null;
+  readonly onFocusDefect?: (id: string) => void;
+  readonly scanning: boolean;
+  readonly pinnedProbeId: string | null;
+  readonly hoveredProbeId: string | null;
+  readonly onHoverProbe?: (id: string | null) => void;
+  readonly onPinProbe?: (id: string) => void;
+  readonly themePreset: ThemePreset;
+  readonly comparingOriginal: boolean;
+  readonly fixedLayout: boolean;
 }
 
-const DEFAULT_PRESET = THEME_PRESETS[0];
+function getDefaultPreset() {
+  const preset = THEME_PRESETS[0];
+
+  if (!preset) {
+    throw new Error('THEME_PRESETS must include a default preset.');
+  }
+
+  return preset;
+}
+
+const DEFAULT_PRESET = getDefaultPreset();
 
 const SCAN_KEYFRAMES = `
 @media (prefers-reduced-motion: no-preference) {
@@ -53,6 +66,7 @@ interface DefectFrameProps {
   defect: ShowcaseDefect;
   active: boolean;
   focused: boolean;
+  inspectPrefix: string;
   onFocus?: (id: string) => void;
   badgeClassName?: string;
   children: ReactNode;
@@ -62,6 +76,7 @@ function DefectFrame({
   defect,
   active,
   focused,
+  inspectPrefix,
   onFocus,
   badgeClassName,
   children,
@@ -79,7 +94,7 @@ function DefectFrame({
           data-testid={`defect-overlay-${defect.targetKey}`}
           data-focused={focused ? 'true' : 'false'}
           className={cn(
-            'judex-motion-fade pointer-events-none absolute -inset-1 rounded-md border',
+            'pointer-events-none absolute -inset-1 rounded-md border transition-opacity',
             borderColor,
             focused ? cn('z-20 border-2', tintColor) : 'z-10 opacity-90',
           )}
@@ -87,7 +102,7 @@ function DefectFrame({
           <button
             type="button"
             onClick={() => onFocus?.(defect.id)}
-            aria-label={`Inspect finding #${defect.badgeNumber}: ${defect.id}`}
+            aria-label={`${inspectPrefix} #${defect.badgeNumber}: ${defect.id}`}
             className={cn(
               'pointer-events-auto absolute -top-3 right-1 inline-flex min-h-[24px] min-w-[24px] items-center justify-center rounded-md px-1.5 font-mono text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#f3f2ee]',
               badgeColor,
@@ -105,6 +120,7 @@ function DefectFrame({
 interface ProbeSurfaceProps {
   id: string;
   label: string;
+  pinPrefix: string;
   enabled: boolean;
   pinnedId: string | null;
   hoveredId: string | null;
@@ -117,6 +133,7 @@ interface ProbeSurfaceProps {
 function ProbeSurface({
   id,
   label,
+  pinPrefix,
   enabled,
   pinnedId,
   hoveredId,
@@ -141,14 +158,14 @@ function ProbeSurface({
         data-probe-target={id}
         data-pinned={isPinned ? 'true' : 'false'}
         aria-pressed={isPinned}
-        aria-label={`Pin probe target: ${label}`}
+        aria-label={`${pinPrefix}: ${label}`}
         onMouseEnter={() => onHover?.(id)}
         onMouseLeave={() => onHover?.(null)}
         onFocus={() => onHover?.(id)}
         onBlur={() => onHover?.(null)}
         onClick={() => onPin?.(id)}
         className={cn(
-          'judex-motion-fade absolute inset-0 z-10 cursor-crosshair rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ea5444]',
+          'absolute inset-0 z-10 cursor-crosshair rounded-md transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ea5444]',
           isPinned ? 'ring-2 ring-[#ea5444] ring-offset-1 ring-offset-transparent' : '',
           isHovered ? 'ring-1 ring-dashed ring-[#a0a3ad]' : '',
         )}
@@ -166,6 +183,7 @@ function ProbeSurface({
 }
 
 export function MockCheckoutPage({
+  locale = 'en',
   mode,
   defectsVisible,
   focusedDefectId,
@@ -179,6 +197,7 @@ export function MockCheckoutPage({
   comparingOriginal,
   fixedLayout,
 }: MockCheckoutPageProps) {
+  const copy = getMockCheckoutCopy(locale);
   const activePreset = comparingOriginal ? DEFAULT_PRESET : themePreset;
   const showOverlays = defectsVisible && !fixedLayout && (mode === 'inquest' || mode === 'mcp');
   const probeEnabled = mode === 'probe';
@@ -203,7 +222,7 @@ export function MockCheckoutPage({
       data-comparing-original={comparingOriginal ? 'true' : 'false'}
       data-fixed={fixedLayout ? 'true' : 'false'}
       style={scopedStyle}
-      className="relative min-w-0 overflow-hidden rounded-lg border border-hairline p-4 sm:p-5"
+      className="relative min-w-0 overflow-hidden rounded-lg border border-border p-4 sm:p-5"
     >
       <style>{SCAN_KEYFRAMES}</style>
 
@@ -232,7 +251,7 @@ export function MockCheckoutPage({
           </span>
         </div>
         <span className="font-mono text-xs whitespace-nowrap" style={{ color: 'var(--mc-muted)' }}>
-          Shipping · Payment · Review
+          {copy.stepsLine}
         </span>
       </div>
 
@@ -246,7 +265,8 @@ export function MockCheckoutPage({
         <div className="flex min-w-0 flex-col gap-3.5">
           <ProbeSurface
             id="probe-heading"
-            label="Checkout heading"
+            label={copy.probeLabels['probe-heading'] ?? 'Checkout heading'}
+            pinPrefix={copy.pinTargetPrefix}
             enabled={probeEnabled}
             pinnedId={pinnedProbeId}
             hoveredId={hoveredProbeId}
@@ -254,16 +274,17 @@ export function MockCheckoutPage({
             onPin={onPinProbe}
           >
             <h3 className="checkout-title text-xl font-semibold tracking-tight">
-              Complete your order
+              {copy.checkoutHeading}
             </h3>
             <p className="mt-1 text-xs" style={{ color: 'var(--mc-muted)' }}>
-              Workspace seat renewal for Studio Team
+              {copy.workspaceSubtitle}
             </p>
           </ProbeSurface>
 
           <ProbeSurface
             id="probe-email"
-            label="Billing email field"
+            label={copy.probeLabels['probe-email'] ?? 'Billing email field'}
+            pinPrefix={copy.pinTargetPrefix}
             enabled={probeEnabled}
             pinnedId={pinnedProbeId}
             hoveredId={hoveredProbeId}
@@ -272,7 +293,7 @@ export function MockCheckoutPage({
           >
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-medium" style={{ color: 'var(--mc-muted)' }}>
-                Billing email
+                {copy.billingEmail}
               </span>
               <div
                 className="flex min-h-[44px] items-center rounded-md border px-3 font-mono text-xs"
@@ -291,11 +312,12 @@ export function MockCheckoutPage({
             defect={clippingDefect}
             active={showOverlays}
             focused={focusedDefectId === clippingDefect.id}
+            inspectPrefix={copy.inspectFindingPrefix}
             onFocus={onFocusDefect}
           >
             <div className="flex flex-col gap-1">
               <span className="text-xs font-medium" style={{ color: 'var(--mc-muted)' }}>
-                Applied coupon
+                {copy.appliedCoupon}
               </span>
               <div
                 className={cn(
@@ -319,11 +341,13 @@ export function MockCheckoutPage({
             defect={contrastDefect}
             active={showOverlays}
             focused={focusedDefectId === contrastDefect.id}
+            inspectPrefix={copy.inspectFindingPrefix}
             onFocus={onFocusDefect}
           >
             <ProbeSurface
               id="probe-tax-note"
-              label="VAT billing notice"
+              label={copy.probeLabels['probe-tax-note'] ?? 'VAT billing notice'}
+              pinPrefix={copy.pinTargetPrefix}
               enabled={probeEnabled}
               pinnedId={pinnedProbeId}
               hoveredId={hoveredProbeId}
@@ -336,7 +360,7 @@ export function MockCheckoutPage({
                   color: showContrastDefect ? '#5C606B' : 'var(--mc-muted)',
                 }}
               >
-                Billed annually · VAT calculated from billing address
+                {copy.vatNotice}
               </p>
             </ProbeSurface>
           </DefectFrame>
@@ -345,13 +369,15 @@ export function MockCheckoutPage({
             defect={occlusionDefect}
             active={showOverlays}
             focused={focusedDefectId === occlusionDefect.id}
+            inspectPrefix={copy.inspectFindingPrefix}
             onFocus={onFocusDefect}
             badgeClassName="right-2"
           >
             <div className="relative pt-1">
               <ProbeSurface
                 id="probe-cta"
-                label="Complete Purchase CTA"
+                label={copy.probeLabels['probe-cta'] ?? 'Complete Purchase CTA'}
+                pinPrefix={copy.pinTargetPrefix}
                 enabled={probeEnabled}
                 pinnedId={pinnedProbeId}
                 hoveredId={hoveredProbeId}
@@ -365,7 +391,7 @@ export function MockCheckoutPage({
                     color: 'var(--mc-accent-ink)',
                   }}
                 >
-                  Complete Purchase · $240
+                  {copy.ctaText}
                 </span>
               </ProbeSurface>
 
@@ -387,7 +413,7 @@ export function MockCheckoutPage({
                   className="inline-block h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: 'var(--mc-muted)' }}
                 />
-                <span>Support online</span>
+                <span>{copy.supportOnline}</span>
               </div>
             </div>
           </DefectFrame>
@@ -397,11 +423,13 @@ export function MockCheckoutPage({
           defect={overflowDefect}
           active={showOverlays}
           focused={focusedDefectId === overflowDefect.id}
+          inspectPrefix={copy.inspectFindingPrefix}
           onFocus={onFocusDefect}
         >
           <ProbeSurface
             id="probe-summary"
-            label="Order summary card"
+            label={copy.probeLabels['probe-summary'] ?? 'Order summary card'}
+            pinPrefix={copy.pinTargetPrefix}
             enabled={probeEnabled}
             pinnedId={pinnedProbeId}
             hoveredId={hoveredProbeId}
@@ -418,9 +446,9 @@ export function MockCheckoutPage({
             >
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs font-medium">
-                  <span>Order summary</span>
+                  <span>{copy.orderSummary}</span>
                   <span className="font-mono tabular-nums" style={{ color: 'var(--mc-muted)' }}>
-                    2 seats
+                    {copy.seatCount}
                   </span>
                 </div>
 
@@ -440,11 +468,11 @@ export function MockCheckoutPage({
 
                 <div className="mt-1 flex flex-col gap-1.5 text-xs">
                   <div className="flex justify-between gap-2">
-                    <span style={{ color: 'var(--mc-muted)' }}>Seat × 2</span>
+                    <span style={{ color: 'var(--mc-muted)' }}>{copy.seatLine}</span>
                     <span className="font-mono tabular-nums">$240.00</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span style={{ color: 'var(--mc-muted)' }}>Estimated tax</span>
+                    <span style={{ color: 'var(--mc-muted)' }}>{copy.estimatedTax}</span>
                     <span className="font-mono tabular-nums">$0.00</span>
                   </div>
                 </div>
@@ -454,7 +482,7 @@ export function MockCheckoutPage({
                 className="flex items-baseline justify-between gap-2 border-t pt-3"
                 style={{ borderColor: 'var(--mc-border)' }}
               >
-                <span className="text-xs font-medium">Total</span>
+                <span className="text-xs font-medium">{copy.total}</span>
                 <span className="font-mono text-sm font-semibold tabular-nums">$240.00</span>
               </div>
             </div>

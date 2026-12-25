@@ -1,4 +1,5 @@
 import { UPSTREAM_INQUEST_MCP } from '@/data/upstream';
+import type { Locale } from '@/i18n/locales';
 
 export type RuleGroup =
   | 'hard-defects'
@@ -128,20 +129,125 @@ export const RULE_COPY: Readonly<
   },
 };
 
-export const RULE_ITEMS: readonly RuleItem[] = UPSTREAM_INQUEST_MCP.rules.map((rule) => {
-  const copy = RULE_COPY[rule.id];
-
-  if (!copy) {
-    throw new Error(`Missing RULE_COPY entry for upstream rule "${rule.id}"`);
-  }
-
-  return {
-    id: rule.id,
-    group: rule.group as RuleGroup,
-    severity: rule.defaultSeverity as RuleSeverity,
-    scope: rule.scope as RuleScope,
-    title: copy.title,
-    summary: copy.summary,
-    standards: rule.standards as readonly RuleStandardRef[],
+const RULE_COPY_ZH: Readonly<Record<string, { readonly title: string; readonly summary: string }>> =
+  {
+    'layout/horizontal-overflow': {
+      title: '横向溢出',
+      summary: '标记超出视口宽度并触发横向滚动条的页面内容。',
+    },
+    'layout/silent-text-clipping': {
+      title: '静默文本裁切',
+      summary: '捕获在裁切容器内被无省略号、无折叠提示直接截断的文本。',
+    },
+    'layout/hit-test-occlusion': {
+      title: '命中测试遮挡',
+      summary: '检测被其他图层覆盖、导致指针点击被拦截的交互控件。',
+    },
+    'layout/element-collision': {
+      title: '元素碰撞重叠',
+      summary: '报告兄弟布局盒与可读前景内容之间的非预期重叠。',
+    },
+    'style/low-contrast': {
+      title: '对比度不足',
+      summary: '依据 WCAG 对比度阈值测量前景文本与实际渲染背景的对比度。',
+    },
+    'layout/distorted-image': {
+      title: '图像比例失真',
+      summary: '发现渲染尺寸扭曲原始宽高比的图像元素。',
+    },
+    'style/palette-disorder': {
+      title: '色板失序',
+      summary: '暴露偏离统一 OKLCH 色板、碎片化且近似重复的颜色。',
+    },
+    'layout/spacing-rhythm': {
+      title: '间距节奏紊乱',
+      summary: '指出兄弟布局区块间不一致的间距与内边距增量。',
+    },
+    'layout/micro-misalignment': {
+      title: '微米级未对齐',
+      summary: '标记本应共享同一轴线元素之间的细微边缘或基线偏移。',
+    },
+    'style/weak-hierarchy': {
+      title: '视觉层级薄弱',
+      summary: '在标题级别与正文缺乏清晰视觉或语义区分时发出警告。',
+    },
+    'layout/small-touch-target': {
+      title: '触控目标过小',
+      summary: '识别小于 WCAG 最小指针目标尺寸的交互控件。',
+    },
+    'layout/stacking-z-index': {
+      title: '层叠与 z-index',
+      summary: '标记脆弱的层叠上下文以及引发遮挡隐患的随意 z-index 堆叠。',
+    },
+    'interaction/missing-state-feedback': {
+      title: '缺少状态反馈',
+      summary: '检查交互元素是否提供可见的焦点与悬停反馈提示。',
+    },
+    'interaction/form-usability': {
+      title: '表单可用性',
+      summary: '验证表单输入具备程序化标签关联与清晰的可访问名称。',
+    },
+    'design-drift/color-token-bypass': {
+      title: '颜色 Token 绕过',
+      summary: '检测偏离绑定 DesignSpec 或 :root OKLCH Token 的硬编码颜色。',
+    },
+    'design-drift/typography-drift': {
+      title: '字体排印漂移',
+      summary: '标记偏离设计 Token 声明字体栈的 font-family 配置。',
+    },
+    'design-drift/radius-scale-drift': {
+      title: '圆角阶梯漂移',
+      summary: '捕获超出约定圆角比例阶梯的 border-radius 取值。',
+    },
+    'design-drift/forbidden-pattern': {
+      title: '禁用视觉模式',
+      summary: '报告绑定 DesignSpec 契约明确禁止的视觉效果。',
+    },
+    'slop/placeholder-or-dead-affordance': {
+      title: '占位或无效交互',
+      summary: '标记空链接、桩点击目标与无实际功能的占位控件。',
+    },
+    'slop/fake-live-telemetry': {
+      title: '伪造实时遥测',
+      summary: '检测伪装成实时遥测状态的装饰性脉冲圆点与静态状态徽标。',
+    },
+    'slop/eyebrow-pill-spam': {
+      title: '眉标胶囊泛滥',
+      summary: '在标题上方堆叠不必要的大写胶囊标签时发出警告。',
+    },
+    'slop/heavy-ai-decoration': {
+      title: '过度 AI 装饰',
+      summary: '暴露滥用背景模糊、发光阴影与宽泛 transition-all 动画的元素。',
+    },
   };
-});
+
+function buildRuleItems(
+  copyMap: Readonly<Record<string, { readonly title: string; readonly summary: string }>>,
+  mapLabel: string,
+): readonly RuleItem[] {
+  return UPSTREAM_INQUEST_MCP.rules.map((rule) => {
+    const copy = copyMap[rule.id];
+
+    if (!copy) {
+      throw new Error(`Missing ${mapLabel} entry for upstream rule "${rule.id}"`);
+    }
+
+    return {
+      id: rule.id,
+      group: rule.group as RuleGroup,
+      severity: rule.defaultSeverity as RuleSeverity,
+      scope: rule.scope as RuleScope,
+      title: copy.title,
+      summary: copy.summary,
+      standards: rule.standards as readonly RuleStandardRef[],
+    };
+  });
+}
+
+export const RULE_ITEMS: readonly RuleItem[] = buildRuleItems(RULE_COPY, 'RULE_COPY');
+
+const RULE_ITEMS_ZH: readonly RuleItem[] = buildRuleItems(RULE_COPY_ZH, 'RULE_COPY_ZH');
+
+export function getRuleItems(locale: Locale = 'en'): readonly RuleItem[] {
+  return locale === 'zh-cn' ? RULE_ITEMS_ZH : RULE_ITEMS;
+}

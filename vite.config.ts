@@ -17,13 +17,7 @@ const permanentIgnorePatterns = [
   'src/content/docs/**/*.mdx',
 ];
 
-const legacyAstroIgnorePatterns = [
-  '**/*.astro',
-  'src/components/sections/HarnessInstaller.tsx',
-  'src/components/sections/sections.test.tsx',
-  'src/components/showcase/**',
-  'src/test/**',
-];
+const legacyAstroIgnorePatterns = ['**/*.astro', 'src/test/**'];
 
 const sharedIgnorePatterns = [...permanentIgnorePatterns, ...legacyAstroIgnorePatterns];
 
