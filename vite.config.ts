@@ -63,14 +63,6 @@ export default defineConfig({
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
     },
-    overrides: [
-      {
-        files: ['**/*.test.{ts,tsx}'],
-        rules: {
-          'remand-lint/no-double-type-assertion': 'off',
-        },
-      },
-    ],
     ignorePatterns: sharedIgnorePatterns,
   },
   staged: {
