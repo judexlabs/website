@@ -9,28 +9,11 @@ import { SITE_CONFIG } from '@/config/site';
 import { getCommonDictionary } from '@/i18n/dictionaries/common';
 import { getInquestDictionary } from '@/i18n/dictionaries/inquest';
 import type { Locale } from '@/i18n/locales';
-import { getCanonicalUrl, toDocsPath, toSitePath } from '@/i18n/urls';
+import { toDocsPath, toSitePath } from '@/i18n/urls';
 import { cn } from '@/lib/utils';
 
 export interface InquestPageProps {
   readonly locale: Locale;
-}
-
-export function buildInquestSoftwareApplicationJsonLd(locale: Locale): Record<string, unknown> {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Inquest',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Google Chrome',
-    softwareVersion: SITE_CONFIG.version,
-    url: getCanonicalUrl(toSitePath('/inquest', locale)),
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-  };
 }
 
 export function InquestPage({ locale }: InquestPageProps) {

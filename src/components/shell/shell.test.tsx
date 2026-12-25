@@ -110,10 +110,12 @@ describe('buildPageHead', () => {
     });
 
     const robots = head.meta.find((entry) => 'name' in entry && entry.name === 'robots');
+    const ogUrl = head.meta.find((entry) => 'property' in entry && entry.property === 'og:url');
     const alternates = head.links.filter((link) => link.rel === 'alternate');
     const canonical = head.links.find((link) => link.rel === 'canonical');
 
     expect(robots && 'content' in robots ? robots.content : undefined).toBe('noindex');
+    expect(ogUrl).toBeUndefined();
     expect(canonical).toBeUndefined();
     expect(alternates).toEqual([]);
   });
@@ -287,6 +289,7 @@ describe('SiteHeader', () => {
 
     expect(docsLink.getAttribute('href')).toBe('/docs/remand');
     expect(docsLink.getAttribute('target')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remand — Products' })).toBeTruthy();
 
     const searchButton = screen.getByRole('button', { name: 'Search documentation and site' });
 
@@ -299,10 +302,24 @@ describe('SiteHeader', () => {
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     expect(searchOpens).toBe(3);
 
+    fireEvent.keyDown(window, { key: 'k', metaKey: true, altKey: true });
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true, shiftKey: true });
+    expect(searchOpens).toBe(3);
+
     const localeLink = screen.getByRole('link', { name: /Switch language/i });
 
     expect(localeLink.getAttribute('href')).toBe('/zh-cn/remand');
     expect(localeLink.getAttribute('hreflang')).toBe('zh-Hans');
+  });
+
+  it('marks Docs link with aria-current="page" when viewing docs routes', () => {
+    render(
+      <ThemeProvider storage={createMemoryStorage()}>
+        <SiteHeader locale="en" pathname="/docs/remand" />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Docs' }).getAttribute('aria-current')).toBe('page');
   });
 });
 

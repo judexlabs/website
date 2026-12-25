@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { SearchDialog, type PagefindModule } from './search-dialog';
+import { normalizePagefindUrl } from './search-helpers';
 
 afterEach(() => {
   cleanup();
@@ -112,6 +113,8 @@ describe('SearchDialog', () => {
 
     const input = await screen.findByRole('combobox', { name: 'Search documentation' });
 
+    expect(input.getAttribute('aria-controls')).toBeNull();
+
     await waitFor(() => {
       expect(calls.init).toBe(1);
     });
@@ -120,6 +123,9 @@ describe('SearchDialog', () => {
 
     const firstOption = await screen.findByRole('option', { name: /Remand Overview/i });
     const secondOption = await screen.findByRole('option', { name: /Hard Defects/i });
+    const listbox = screen.getByRole('listbox', { name: 'Search documentation' });
+
+    expect(input.getAttribute('aria-controls')).toBe(listbox.id);
 
     expect(screen.queryByRole('option', { name: /Remand 概览/i })).toBeNull();
     expect(firstOption.getAttribute('aria-selected')).toBe('true');
@@ -136,18 +142,19 @@ describe('SearchDialog', () => {
     expect(openStates).toEqual([false]);
   });
 
-  it('shows localized unavailable message without crashing when loadPagefind rejects', async () => {
+  it('shows localized unavailable message without retrying after close/reopen when loadPagefind rejects', async () => {
     let attempts = 0;
+    const failingLoader = async () => {
+      attempts += 1;
+      throw new Error('404 /pagefind/pagefind.js');
+    };
 
-    render(
+    const { rerender } = render(
       <SearchDialog
         open={true}
         onOpenChange={() => {}}
         locale="zh-cn"
-        loadPagefind={async () => {
-          attempts += 1;
-          throw new Error('404 /pagefind/pagefind.js');
-        }}
+        loadPagefind={failingLoader}
       />,
     );
 
@@ -158,6 +165,31 @@ describe('SearchDialog', () => {
     fireEvent.change(input, { target: { value: 'remand' } });
     expect(await screen.findByRole('status')).toHaveTextContent('当前环境暂无可用搜索索引。');
     expect(attempts).toBe(1);
+
+    rerender(
+      <SearchDialog
+        open={false}
+        onOpenChange={() => {}}
+        locale="zh-cn"
+        loadPagefind={failingLoader}
+      />,
+    );
+    rerender(
+      <SearchDialog
+        open={true}
+        onOpenChange={() => {}}
+        locale="zh-cn"
+        loadPagefind={failingLoader}
+      />,
+    );
+
+    expect(await screen.findByRole('status')).toHaveTextContent('当前环境暂无可用搜索索引。');
+    expect(attempts).toBe(1);
+  });
+
+  it('collapses protocol-relative leading slashes in normalizePagefindUrl', () => {
+    expect(normalizePagefindUrl('//evil.example/foo')).toBe('/evil.example/foo');
+    expect(normalizePagefindUrl('///docs/remand/index.html#intro')).toBe('/docs/remand#intro');
   });
 
   it('shows localized empty-results status when no documents match the active locale', async () => {

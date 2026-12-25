@@ -70,7 +70,12 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (
+        !event.altKey &&
+        !event.shiftKey &&
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === 'k'
+      ) {
         event.preventDefault();
         onOpenSearch();
       }
@@ -109,7 +114,9 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
                     type="button"
                     variant="outline"
                     size="sm"
-                    aria-label={dict.nav.products}
+                    aria-label={
+                      activeProduct ? `${activeProduct.name} — ${dict.nav.products}` : undefined
+                    }
                     className="gap-1.5 rounded-full px-3 text-xs font-medium"
                   />
                 }
@@ -166,7 +173,7 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
 
             <a
               href={docsHref}
-              aria-current={isDocsActive ? 'true' : undefined}
+              aria-current={isDocsActive ? 'page' : undefined}
               className={cn(
                 buttonVariants({ variant: 'ghost', size: 'sm' }),
                 isDocsActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
@@ -297,7 +304,7 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
                     render={
                       <a
                         href={docsHref}
-                        aria-current={isDocsActive ? 'true' : undefined}
+                        aria-current={isDocsActive ? 'page' : undefined}
                         className="rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
                       />
                     }

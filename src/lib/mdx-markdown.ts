@@ -16,7 +16,7 @@ function unquoteYamlValue(raw: string) {
   const trimmed = raw.trim();
 
   if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
-    return trimmed.slice(1, -1).replaceAll('\\"', '"').replaceAll('\\\\', '\\');
+    return trimmed.slice(1, -1).replace(/\\(["\\])/g, '$1');
   }
 
   if (trimmed.startsWith("'") && trimmed.endsWith("'")) {

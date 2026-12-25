@@ -182,7 +182,11 @@ export async function syncFromEvent(options: {
       throw new Error('inquest-extension event requires sha256');
     }
 
-    if (typeof payload.manifest !== 'object' || payload.manifest === null) {
+    if (
+      typeof payload.manifest !== 'object' ||
+      payload.manifest === null ||
+      Array.isArray(payload.manifest)
+    ) {
       throw new Error('inquest-extension event requires manifest object');
     }
 

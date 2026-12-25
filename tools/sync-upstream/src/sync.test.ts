@@ -161,6 +161,17 @@ describe('syncSourceFromData, syncFromEvent, pollPublicReleases, and CLI', () =>
       }),
     ).rejects.toThrow(/unsupported/i);
 
+    await expect(
+      syncFromEvent({
+        dataDir: dir,
+        payload: {
+          sourceId: 'inquest-extension',
+          manifest: [ext],
+          sha256: digest,
+        },
+      }),
+    ).rejects.toThrow(/manifest object/i);
+
     const requestedUrls: string[] = [];
 
     const fakeFetcher = async (url: string) => {

@@ -25,9 +25,38 @@ export interface DocEntry {
   readonly toc: readonly TocEntry[];
 }
 
-const DEFAULT_DOC_MODULES = import.meta.glob<DocModule>('/src/content/docs/**/*.mdx', {
-  eager: true,
-});
+type DocLoader = () => Promise<DocModule>;
+type DocLoaderMap = Readonly<Record<string, DocLoader>>;
+
+interface DocCacheBucket {
+  readonly loaded: Map<string, DocEntry>;
+  readonly inflight: Map<string, Promise<DocEntry | null>>;
+}
+
+const DEFAULT_DOC_LOADERS = import.meta.glob<DocModule>('/src/content/docs/**/*.mdx');
+
+const DEFAULT_CACHE_BUCKET: DocCacheBucket = {
+  loaded: new Map<string, DocEntry>(),
+  inflight: new Map<string, Promise<DocEntry | null>>(),
+};
+
+const CUSTOM_CACHE_BUCKETS = new WeakMap<DocLoaderMap, DocCacheBucket>();
+
+function getCustomCacheBucket(loaders: DocLoaderMap): DocCacheBucket {
+  const existing = CUSTOM_CACHE_BUCKETS.get(loaders);
+
+  if (existing !== undefined) {
+    return existing;
+  }
+
+  const created: DocCacheBucket = {
+    loaded: new Map<string, DocEntry>(),
+    inflight: new Map<string, Promise<DocEntry | null>>(),
+  };
+
+  CUSTOM_CACHE_BUCKETS.set(loaders, created);
+  return created;
+}
 
 function hasUnsafeSlugSyntax(slug: string) {
   return (
@@ -42,26 +71,37 @@ function hasUnsafeSlugSyntax(slug: string) {
   );
 }
 
-function resolveDocModule(
-  modules: Readonly<Record<string, DocModule>>,
+function resolveDocCandidate<T>(
+  entries: Readonly<Record<string, T>>,
   locale: Locale,
   slug: string,
-) {
+): { filePath: string; value: T } | null {
   const leafPath = `/src/content/docs/${locale}/${slug}.mdx`;
-  const leafModule = modules[leafPath];
+  const leafEntry = entries[leafPath];
 
-  if (leafModule !== undefined) {
-    return { filePath: leafPath.slice(1), module: leafModule };
+  if (leafEntry !== undefined) {
+    return { filePath: leafPath.slice(1), value: leafEntry };
   }
 
   const indexPath = `/src/content/docs/${locale}/${slug}/index.mdx`;
-  const indexModule = modules[indexPath];
+  const indexEntry = entries[indexPath];
 
-  if (indexModule !== undefined) {
-    return { filePath: indexPath.slice(1), module: indexModule };
+  if (indexEntry !== undefined) {
+    return { filePath: indexPath.slice(1), value: indexEntry };
   }
 
   return null;
+}
+
+function toDocEntry(locale: Locale, slug: string, filePath: string, mod: DocModule): DocEntry {
+  return {
+    locale,
+    slug,
+    filePath,
+    Content: mod.default,
+    frontmatter: mod.frontmatter,
+    toc: mod.toc ?? [],
+  };
 }
 
 export function normalizeDocSplat(rawSplat: string | undefined): string | null {
@@ -81,24 +121,62 @@ export function normalizeDocSplat(rawSplat: string | undefined): string | null {
 export function getDocEntry(
   locale: Locale,
   slug: string,
-  modules: Readonly<Record<string, DocModule>> = DEFAULT_DOC_MODULES,
+  modules?: Readonly<Record<string, DocModule>>,
 ): DocEntry | null {
   if (hasUnsafeSlugSyntax(slug) || !isValidDocSlug(slug)) {
     return null;
   }
 
-  const resolved = resolveDocModule(modules, locale, slug);
+  if (modules !== undefined) {
+    const resolved = resolveDocCandidate(modules, locale, slug);
+
+    return resolved === null ? null : toDocEntry(locale, slug, resolved.filePath, resolved.value);
+  }
+
+  return DEFAULT_CACHE_BUCKET.loaded.get(`${locale}:${slug}`) ?? null;
+}
+
+export async function loadDocEntry(
+  locale: Locale,
+  slug: string,
+  loaders?: DocLoaderMap,
+): Promise<DocEntry | null> {
+  if (hasUnsafeSlugSyntax(slug) || !isValidDocSlug(slug)) {
+    return null;
+  }
+
+  const cacheKey = `${locale}:${slug}`;
+  const bucket = loaders === undefined ? DEFAULT_CACHE_BUCKET : getCustomCacheBucket(loaders);
+  const cached = bucket.loaded.get(cacheKey);
+
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const inflight = bucket.inflight.get(cacheKey);
+
+  if (inflight !== undefined) {
+    return inflight;
+  }
+
+  const resolved = resolveDocCandidate(loaders ?? DEFAULT_DOC_LOADERS, locale, slug);
 
   if (resolved === null) {
     return null;
   }
 
-  return {
-    locale,
-    slug,
-    filePath: resolved.filePath,
-    Content: resolved.module.default,
-    frontmatter: resolved.module.frontmatter,
-    toc: resolved.module.toc ?? [],
-  };
+  const loadPromise = resolved
+    .value()
+    .then((mod) => {
+      const entry = toDocEntry(locale, slug, resolved.filePath, mod);
+
+      bucket.loaded.set(cacheKey, entry);
+      return entry;
+    })
+    .finally(() => {
+      bucket.inflight.delete(cacheKey);
+    });
+
+  bucket.inflight.set(cacheKey, loadPromise);
+  return loadPromise;
 }

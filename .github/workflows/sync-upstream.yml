@@ -256,12 +256,16 @@ jobs:
                 fi
                 ;;
               comment-conflict)
+                local SAFE_CHANGELOG_URL="" SAFE_RELEASE_URL=""
+                local SAFE_HTTPS_URL_RE='^https://[^[:space:]()"'\''<>]+$'
+                [[ "${CHANGELOG_URL}" =~ ${SAFE_HTTPS_URL_RE} ]] && SAFE_CHANGELOG_URL="${CHANGELOG_URL}" || true
+                [[ "${RELEASE_URL}" =~ ${SAFE_HTTPS_URL_RE} ]] && SAFE_RELEASE_URL="${RELEASE_URL}" || true
                 {
                   echo "### Upstream update available: \`${SOURCE_ID}\` (\`${FROM_VERSION}\` → \`${TO_VERSION}\`)"
                   echo ""
                   echo "This branch contains contributor commits and the new snapshot could not be merged cleanly without conflicts, so the branch was left untouched."
-                  [ -z "${CHANGELOG_URL}" ] || echo "- Changelog: ${CHANGELOG_URL}"
-                  [ -z "${RELEASE_URL}" ] || echo "- Release: ${RELEASE_URL}"
+                  [ -z "${SAFE_CHANGELOG_URL}" ] || echo "- Changelog: ${SAFE_CHANGELOG_URL}"
+                  [ -z "${SAFE_RELEASE_URL}" ] || echo "- Release: ${SAFE_RELEASE_URL}"
                   echo "- Verification on \`release\`: $([ "${TESTS_PASSED}" = "true" ] && echo "passed" || echo "failed (\`docs-drift\`)")"
                   echo ""
                   echo "To update, rebase or merge \`release\` manually, apply \`${SOURCE_ID}\` \`${TO_VERSION}\`, or close this PR and delete \`${BRANCH}\` so the next sync run can recreate it cleanly."

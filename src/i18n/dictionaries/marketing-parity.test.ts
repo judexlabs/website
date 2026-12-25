@@ -4,12 +4,13 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { HomePage } from '@/components/pages/home-page';
-import { buildRemandSoftwareApplicationJsonLd, RemandPage } from '@/components/pages/remand-page';
+import { RemandPage } from '@/components/pages/remand-page';
 import { SITE_CONFIG } from '@/config/site';
 import { getPhilosophyPillars, getPortalProducts } from '@/data/products';
 import { REMAND_EXIT_CODES, REMAND_STACKS, REMAND_VERDICT_SAMPLE } from '@/data/remand-install';
 import { HOME_DICTIONARY } from '@/i18n/dictionaries/home';
 import { REMAND_DICTIONARY } from '@/i18n/dictionaries/remand';
+import { buildRemandSoftwareApplicationJsonLd } from '@/lib/product-jsonld';
 import { routeTree } from '@/routeTree.gen';
 
 afterEach(() => {
@@ -153,6 +154,17 @@ describe('RemandPage', () => {
     expect(container.querySelector('[data-pagefind-body]')).toBeTruthy();
     expect(container.querySelector('main')).toBeNull();
     expect(container.textContent).toContain(REMAND_VERDICT_SAMPLE);
+    expect(container.textContent).toContain('运行错误');
+    expect(container.textContent).not.toContain('Operational Error');
+    expect(container.textContent).toContain('35 条规则 · 5 个 MCP 工具');
+    expect(container.textContent).not.toContain('35 rules · 5 MCP tools');
+
+    const stacksRegion = screen.getByRole('region', {
+      name: REMAND_DICTIONARY['zh-cn'].capabilities.stacksHeading,
+    });
+
+    expect(stacksRegion.getAttribute('tabindex')).toBe('0');
+    expect(stacksRegion.className).toContain('overflow-x-auto');
     assertZhInternalLinksPrefixed(container);
   });
 });

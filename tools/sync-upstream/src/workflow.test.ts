@@ -192,6 +192,9 @@ describe('unified CI and sync-upstream workflow contracts', () => {
     expect(syncStep).toContain('buildSyncPrBody');
     expect(syncStep).toContain('repos/${REPO}/compare/release...${BRANCH}');
     expect(syncStep).toContain('--force-with-lease="refs/heads/${BRANCH}:${EXPECTED_REMOTE_SHA}"');
+    expect(syncStep).toContain('SAFE_HTTPS_URL_RE');
+    expect(syncStep).toContain('SAFE_CHANGELOG_URL');
+    expect(syncStep).toContain('SAFE_RELEASE_URL');
     expect(syncStep).not.toMatch(/git(?:_auth)?\s+push[^\n]*(?:--force(?![\w-])|\s-f(?![\w-]))/);
   });
 

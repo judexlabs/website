@@ -129,7 +129,6 @@ export function SearchDialog({
   useEffect(() => {
     if (!open) {
       requestIdRef.current += 1;
-      sessionFailedRef.current = false;
       setQuery('');
       setResults([]);
       setActiveIndex(0);
@@ -291,6 +290,16 @@ export function SearchDialog({
 
   const activeResult = status === 'results' ? results[activeIndex] : undefined;
 
+  useEffect(() => {
+    if (activeResult === undefined) {
+      return;
+    }
+
+    document
+      .getElementById(`${listboxId}-${activeResult.id}`)
+      ?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeResult, listboxId]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -317,7 +326,7 @@ export function SearchDialog({
             value={query}
             aria-expanded={status === 'results'}
             aria-autocomplete="list"
-            aria-controls={listboxId}
+            aria-controls={status === 'results' ? listboxId : undefined}
             aria-activedescendant={activeResult ? `${listboxId}-${activeResult.id}` : undefined}
             aria-label={dict.title}
             autoComplete="off"

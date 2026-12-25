@@ -11,7 +11,7 @@
 
 ## Stack
 
-- **App & Prerendering:** TanStack Start + TanStack Router + React 19 (`trailingSlash: 'never'`, prerendering 39 English routes, 39 Simplified Chinese routes, and flat `404.html`).
+- **App & Prerendering:** TanStack Start + TanStack Router + React 19 (prerendering 39 English routes, 39 Simplified Chinese routes, and flat `404.html`; slashless routing enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`).
 - **UI & Styling:** Tailwind CSS v4 + `shadcn@4` (`--template start --base base --preset b0`: `base-nova` style, `@base-ui/react` primitives, pure neutral `b0` tokens, Lucide icons, zero Paper/Vermilion overrides on UI chrome).
 - **Docs & Search:** Build-time MDX (`@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm`, `remark-mdx-frontmatter`, `rehype-slug`, `rehype-autolink-headings`, `@shikijs/rehype`, and `shiki`) for 66 bilingual MDX pages, pruned bilingual Pagefind search (`scripts/build-pagefind.mjs`), and build-time `llms.txt`, `llms-full.txt`, product `llms-full.txt`, and `sitemap.xml` (`scripts/build-static-endpoints.mjs`).
 - **Hosting & Redirects:** Cloudflare Workers Static Assets (`wrangler.jsonc`, `src/server.ts`, `public/_redirects`, `public/_headers`) with Cloudflare Edge Single Redirects documented in [`docs/cloudflare-redirects.md`](./docs/cloudflare-redirects.md).

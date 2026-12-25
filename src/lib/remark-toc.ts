@@ -20,7 +20,7 @@ interface HastText {
 interface HastElement {
   readonly type: 'element';
   readonly tagName: string;
-  readonly properties?: Record<string, unknown>;
+  properties?: Record<string, unknown>;
   readonly children?: readonly HastNode[];
 }
 
@@ -220,6 +220,8 @@ function createCodeMetaTransformer() {
       if (typeof this.options.lang === 'string' && this.options.lang.length > 0) {
         properties['data-lang'] = this.options.lang;
       }
+
+      node.properties = properties;
     },
   };
 }

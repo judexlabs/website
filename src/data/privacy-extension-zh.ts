@@ -240,6 +240,17 @@ export function verifyChineseLegalParity(en: EnglishLegalBundle, zh: ChineseLega
     (row) => row.permission,
   );
 
+  for (let index = 0; index < en.permissions.length; index += 1) {
+    const enRow = en.permissions[index];
+    const zhRow = zh.permissions[index];
+
+    if (enRow !== undefined && zhRow !== undefined && zhRow.type !== enRow.type) {
+      throw new Error(
+        `Chinese legal parity failure in permissions[${String(index)}] ("${enRow.permission}"): type mismatch (expected "${enRow.type}", got "${zhRow.type}").`,
+      );
+    }
+  }
+
   if (en.chromeDataUseCertifications.length !== zh.chromeDataUseCertifications.length) {
     throw new Error(
       `Chinese legal parity failure in chromeDataUseCertifications: expected ${String(en.chromeDataUseCertifications.length)} entries, got ${String(zh.chromeDataUseCertifications.length)}.`,

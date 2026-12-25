@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { EDGE_REDIRECT_RULES, resolveRedirect, SAME_HOST_REDIRECTS } from './redirects';
 
+const EXPECTED_RULE_ORDER = [
+  'www-to-apex',
+  'docs-en-browser-extension-audit',
+  'docs-zh-browser-extension-audit',
+  'docs-en-browser-extension',
+  'docs-zh-browser-extension',
+  'docs-root-llms',
+  'docs-product-llms-full',
+  'docs-zh-root',
+  'docs-zh-catchall',
+  'docs-en-catchall',
+] as const;
+
 describe('EDGE_REDIRECT_RULES (Layer 1 Free-plan rules)', () => {
   it('defines exactly 10 ordered Free-plan rules without regex_replace', () => {
     expect(EDGE_REDIRECT_RULES).toHaveLength(10);
+    expect(EDGE_REDIRECT_RULES.map((rule) => rule.id)).toEqual(EXPECTED_RULE_ORDER);
 
     for (const rule of EDGE_REDIRECT_RULES) {
       expect(rule.statusCode).toBe(301);
@@ -12,6 +26,18 @@ describe('EDGE_REDIRECT_RULES (Layer 1 Free-plan rules)', () => {
       expect(rule.targetExpression).not.toContain('regex_replace');
       expect(rule.expression).not.toContain('matches');
     }
+
+    const byId = new Map(EDGE_REDIRECT_RULES.map((rule) => [rule.id, rule]));
+
+    expect(byId.get('docs-en-browser-extension')?.targetExpression).toContain(
+      'substring(http.request.uri.path, 18)',
+    );
+    expect(byId.get('docs-zh-browser-extension')?.targetExpression).toContain(
+      'substring(http.request.uri.path, 24)',
+    );
+    expect(byId.get('docs-zh-catchall')?.targetExpression).toContain(
+      'substring(http.request.uri.path, 6)',
+    );
   });
 
   it('defines all 12 same-host Layer 2 redirects', () => {

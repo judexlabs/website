@@ -11,7 +11,7 @@
 
 ## Stack & Architecture
 
-- **Framework & routing:** TanStack Start + TanStack Router + React 19 with full static prerendering (`ALL_PRERENDER_ROUTES`: 39 English canonical routes + 39 Simplified Chinese canonical routes + flat `/404.html`, `trailingSlash: 'never'`).
+- **Framework & routing:** TanStack Start + TanStack Router + React 19 with full static prerendering (`ALL_PRERENDER_ROUTES`: 39 English canonical routes + 39 Simplified Chinese canonical routes + flat `/404.html`; slashless routing enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`).
 - **UI & styling:** Tailwind CSS v4 + `shadcn@4` (`--template start --base base --preset b0`: `base-nova` style, `@base-ui/react` primitives, pure neutral `b0` tokens in `src/styles/global.css`, `lucide-react` icons, and zero Paper/Vermilion overrides on UI chrome).
 - **Docs & search:** Build-time MDX (`@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm`, `remark-mdx-frontmatter`, `rehype-slug`, `rehype-autolink-headings`, `@shikijs/rehype`, and `shiki`) across 66 bilingual MDX pages in `src/content/docs/{en,zh-cn}/`, pruned bilingual Pagefind (`scripts/build-pagefind.mjs`), and build-time `llms.txt`, `llms-full.txt`, product `llms-full.txt`, and `sitemap.xml` (`scripts/build-static-endpoints.mjs`).
 - **Edge & hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`), `src/server.ts` (security headers + `resolveRedirect`), `public/_redirects` (12 ordered same-host `301` rules), and Cloudflare Edge Single Redirects documented in `docs/cloudflare-redirects.md`.

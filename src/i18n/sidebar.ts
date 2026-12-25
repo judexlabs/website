@@ -1,6 +1,14 @@
 import { DOCS_PRODUCTS, getDocsProductForSlug, type DocsProductId } from '../config/products.ts';
+import { UPSTREAM_REMAND } from '../data/upstream/index.ts';
 import type { Locale } from './locales.ts';
 import { toDocsPath } from './urls.ts';
+
+const remandBuiltInCount = UPSTREAM_REMAND.rules.filter(
+  (rule) => rule.engine !== 'remand-lint',
+).length;
+const remandLintCount = UPSTREAM_REMAND.rules.filter(
+  (rule) => rule.engine === 'remand-lint',
+).length;
 
 interface SidebarItem {
   readonly slug: string;
@@ -47,11 +55,17 @@ export const PRODUCT_SIDEBARS = {
         { slug: 'remand/rules', label: { en: 'Overview', 'zh-cn': '概览' } },
         {
           slug: 'remand/rules/built-in',
-          label: { en: 'Built-in Guards (20)', 'zh-cn': '内置守卫（20 条）' },
+          label: {
+            en: `Built-in Guards (${remandBuiltInCount})`,
+            'zh-cn': `内置守卫（${remandBuiltInCount} 条）`,
+          },
         },
         {
           slug: 'remand/rules/remand-lint',
-          label: { en: '@judexlabs/remand-lint (15)', 'zh-cn': '@judexlabs/remand-lint（15 条）' },
+          label: {
+            en: `@judexlabs/remand-lint (${remandLintCount})`,
+            'zh-cn': `@judexlabs/remand-lint（${remandLintCount} 条）`,
+          },
         },
       ],
     },

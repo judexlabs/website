@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { DocsArticlePage } from '@/components/pages/docs-article-page';
 import { DocsHubPage } from '@/components/pages/docs-hub-page';
 import SampleRules, { frontmatter, toc } from '@/lib/__fixtures__/sample-rules.mdx';
-import { getDocEntry, normalizeDocSplat, type DocModule } from '@/lib/docs-registry';
+import { getDocEntry, loadDocEntry, normalizeDocSplat, type DocModule } from '@/lib/docs-registry';
+import { getRouter } from '@/router';
 import { routeTree } from '@/routeTree.gen';
 
 afterEach(() => {
@@ -57,6 +58,40 @@ describe('docs-registry traversal guard', () => {
     expect(indexEntry?.frontmatter.title).toBe('Sample Rule Reference');
     expect(leafEntry?.filePath).toBe('src/content/docs/en/remand/rules/built-in.mdx');
     expect(leafEntry?.toc).toHaveLength(2);
+  });
+
+  it('rejects traversal in loadDocEntry, caches resolved entries, and deduplicates inflight loads', async () => {
+    let loaderCalls = 0;
+    let resolveLoad: ((mod: DocModule) => void) | undefined;
+
+    const fakeLoaders: Readonly<Record<string, () => Promise<DocModule>>> = {
+      '/src/content/docs/en/remand/rules/built-in.mdx': () => {
+        loaderCalls += 1;
+        return new Promise<DocModule>((resolve) => {
+          resolveLoad = resolve;
+        });
+      },
+    };
+
+    expect(await loadDocEntry('en', '../privacy', fakeLoaders)).toBeNull();
+    expect(await loadDocEntry('en', '..%2Fprivacy', fakeLoaders)).toBeNull();
+    expect(await loadDocEntry('en', 'unknown/page', fakeLoaders)).toBeNull();
+    expect(loaderCalls).toBe(0);
+
+    const firstPromise = loadDocEntry('en', 'remand/rules/built-in', fakeLoaders);
+    const secondPromise = loadDocEntry('en', 'remand/rules/built-in', fakeLoaders);
+
+    expect(loaderCalls).toBe(1);
+
+    resolveLoad?.({ default: SampleRules, frontmatter, toc });
+
+    const [firstEntry, secondEntry] = await Promise.all([firstPromise, secondPromise]);
+    const cachedEntry = await loadDocEntry('en', 'remand/rules/built-in', fakeLoaders);
+
+    expect(loaderCalls).toBe(1);
+    expect(firstEntry?.filePath).toBe('src/content/docs/en/remand/rules/built-in.mdx');
+    expect(secondEntry).toBe(firstEntry);
+    expect(cachedEntry).toBe(firstEntry);
   });
 });
 
@@ -143,6 +178,23 @@ describe('docs dynamic routes', () => {
       expect(head).toContain('<meta name="robots" content="noindex"/>');
       expect(head).not.toContain('rel="canonical"');
       expect(head).not.toContain('rel="alternate"');
+    }
+  });
+
+  it('populates default doc cache via router.options.hydrate for /docs/* routes', async () => {
+    const router = getRouter();
+    const originalPath = window.location.pathname;
+
+    try {
+      window.history.replaceState(null, '', '/docs/inquest');
+      await router.options.hydrate?.({});
+      expect(getDocEntry('en', 'inquest')?.slug).toBe('inquest');
+
+      window.history.replaceState(null, '', '/zh-cn/docs/remand/rules/built-in');
+      await router.options.hydrate?.({});
+      expect(getDocEntry('zh-cn', 'remand/rules/built-in')?.slug).toBe('remand/rules/built-in');
+    } finally {
+      window.history.replaceState(null, '', originalPath);
     }
   });
 });

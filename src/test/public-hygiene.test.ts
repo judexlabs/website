@@ -13,6 +13,7 @@ const PATTERN_ALLOWLIST: Readonly<Record<string, ReadonlySet<string>>> = {
     'src/lib/redirects.test.ts',
     'src/server.test.ts',
     'src/lib/llms.test.ts',
+    'docs/cloudflare-redirects.md',
   ]),
   'github.com/judexlabs/docs': new Set(['src/lib/llms.test.ts']),
   'litingyes/judex': new Set(['src/test/site-contracts.test.ts']),
@@ -90,11 +91,32 @@ describe('dual licensing and governance files', () => {
     expect(runbook).toContain('100::');
     expect(runbook).toContain('judexlabs-docs');
     expect(runbook).toContain('curl -I');
+    expect(runbook).not.toContain('20 Bulk Redirects');
 
-    for (const rule of EDGE_REDIRECT_RULES) {
-      expect(runbook).toContain(rule.id);
-      expect(runbook).toContain(rule.expression);
-      expect(runbook).toContain(rule.targetExpression);
+    let previousIndex = -1;
+
+    for (let i = 0; i < EDGE_REDIRECT_RULES.length; i += 1) {
+      const rule = EDGE_REDIRECT_RULES[i];
+
+      if (rule === undefined) {
+        continue;
+      }
+
+      const heading = `### Rule ${String(i + 1)} — \`${rule.id}\``;
+      const start = runbook.indexOf(heading);
+
+      expect(start, `missing ${heading}`).toBeGreaterThan(previousIndex);
+      previousIndex = start;
+
+      const nextHeading = runbook.indexOf('\n### ', start + heading.length);
+      const section = nextHeading === -1 ? runbook.slice(start) : runbook.slice(start, nextHeading);
+
+      expect(section).toContain(rule.expression);
+      expect(section).toContain(rule.targetExpression);
+      expect(section).toContain(`**Status code:** \`${String(rule.statusCode)}\``);
+      expect(section).toContain(
+        `**Preserve query string:** \`${String(rule.preserveQueryString)}\``,
+      );
     }
   });
 
@@ -108,6 +130,7 @@ describe('public-repo hygiene across source, configs, public assets, and dist/cl
     const filesToScan = [
       ...['src', 'scripts', 'public'].flatMap((dir) => walkFiles(path.join(repoRoot, dir))),
       ...ROOT_GOVERNANCE_AND_CONFIG_FILES.map((name) => path.join(repoRoot, name)),
+      path.join(repoRoot, 'docs/cloudflare-redirects.md'),
       ...walkFiles(distDir),
     ].filter((file) => CONTRACTS.textExtensions.has(path.extname(file)));
 

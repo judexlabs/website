@@ -1,11 +1,43 @@
 import { createRouter } from '@tanstack/react-router';
+import { getLocaleFromPath, stripLocalePrefix } from '@/i18n/locales';
+import { loadDocEntry, normalizeDocSplat } from '@/lib/docs-registry';
 import { routeTree } from './routeTree.gen.ts';
+
+async function hydrateDocChunk() {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  const { pathname } = window.location;
+  const locale = getLocaleFromPath(pathname);
+  const stripped = stripLocalePrefix(pathname);
+
+  if (!stripped.startsWith('/docs/')) {
+    return;
+  }
+
+  const slug = normalizeDocSplat(stripped.slice('/docs/'.length));
+
+  if (slug === null) {
+    return;
+  }
+
+  try {
+    await loadDocEntry(locale, slug);
+  } catch (error) {
+    // WHY: Keep hydration alive so DocsArticlePage renders <NotFoundView /> on chunk failure.
+    console.error(`[docs] Failed to hydrate "${locale}:${slug}":`, error);
+  }
+}
 
 export function getRouter() {
   return createRouter({
     routeTree,
     scrollRestoration: true,
     defaultPreload: 'intent',
+    hydrate: async () => {
+      await hydrateDocChunk();
+    },
   });
 }
 

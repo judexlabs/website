@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { buildRemandSoftwareApplicationJsonLd, RemandPage } from '@/components/pages/remand-page';
+import { RemandPage } from '@/components/pages/remand-page';
 import { getRemandDictionary } from '@/i18n/dictionaries/remand';
 import { buildPageHead } from '@/lib/head';
+import { buildRemandSoftwareApplicationJsonLd } from '@/lib/product-jsonld';
 
 const dict = getRemandDictionary('zh-cn');
 

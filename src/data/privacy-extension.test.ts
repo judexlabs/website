@@ -190,4 +190,17 @@ describe('Inquest extension legal source and Chinese translation parity', () => 
     extraCertification.chromeDataUseCertifications.push('Extra claim');
     expect(() => verifyChineseLegalParity(extraCertification, ZH_LEGAL_BUNDLE)).toThrow();
   });
+
+  it('throws when a Chinese permission entry changes its type field', () => {
+    const mismatchedZh = {
+      ...ZH_LEGAL_BUNDLE,
+      permissions: ZH_LEGAL_BUNDLE.permissions.map((row, index) =>
+        index === 0 ? { ...row, type: 'host_permissions' as const } : row,
+      ),
+    };
+
+    expect(() => verifyChineseLegalParity(UPSTREAM_INQUEST_EXTENSION, mismatchedZh)).toThrow(
+      /type mismatch/i,
+    );
+  });
 });

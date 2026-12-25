@@ -14,6 +14,7 @@ import {
   loadEnglishLlmsRecords,
   normalizeMdxToMarkdown,
 } from './llms';
+import { parseFrontmatter } from './mdx-markdown';
 import { buildSitemapXml } from './sitemap';
 
 function stripFencedCodeBlocks(markdown: string) {
@@ -321,5 +322,17 @@ describe('unified LLM corpora and sitemap', () => {
     expect(xml).toContain('hreflang="zh-Hans" href="https://judexlabs.com/zh-cn/docs/inquest"');
     expect(xml).toContain('hreflang="x-default" href="https://judexlabs.com/docs/inquest"');
     expect(xml).not.toContain('/404');
+  });
+});
+
+describe('parseFrontmatter', () => {
+  it('unescapes double-quoted YAML backslashes and quotes in a single pass', () => {
+    const parsed = parseFrontmatter(
+      '---\ntitle: "Path C:\\\\dir\\\\\\"name\\""\ndescription: "Literal \\\\\\"quoted\\\\\\""\n---\nBody',
+      'test.mdx',
+    );
+
+    expect(parsed.title).toBe('Path C:\\dir\\"name"');
+    expect(parsed.description).toBe('Literal \\"quoted\\"');
   });
 });

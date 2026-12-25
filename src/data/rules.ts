@@ -164,7 +164,7 @@ const RULE_COPY_ZH: Readonly<Record<string, { readonly title: string; readonly s
       summary: '指出兄弟布局区块间不一致的间距与内边距增量。',
     },
     'layout/micro-misalignment': {
-      title: '微米级未对齐',
+      title: '细微未对齐',
       summary: '标记本应共享同一轴线元素之间的细微边缘或基线偏移。',
     },
     'style/weak-hierarchy': {

@@ -141,7 +141,7 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       llmsTxt: 'llms.txt',
       productSubtitles: {
         docket: '编码之前 · 证据案卷',
-        remand: '交付门禁 · 验证门禁',
+        remand: '交付门禁 · 确定性验证',
         inquest: '浏览器实景 · 实时 DOM 审查',
       },
     },

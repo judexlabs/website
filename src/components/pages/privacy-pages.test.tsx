@@ -163,12 +163,15 @@ describe('PrivacyInquestPage', () => {
 
     const regions = container.querySelectorAll('[role="region"]');
 
-    expect(regions).toHaveLength(2);
-    expect(regions[0]?.getAttribute('tabindex')).toBe('0');
-    expect(regions[0]?.getAttribute('aria-labelledby')).toBe('data-summary-caption');
-    expect(container.querySelector('#data-summary-caption')?.tagName).toBe('CAPTION');
+    expect(regions).toHaveLength(3);
+    expect(regions[0]?.getAttribute('aria-label')).toBe(
+      PRIVACY_DICTIONARY.en.inquest.guaranteeTitle,
+    );
     expect(regions[1]?.getAttribute('tabindex')).toBe('0');
-    expect(regions[1]?.getAttribute('aria-labelledby')).toBe('permissions-caption');
+    expect(regions[1]?.getAttribute('aria-labelledby')).toBe('data-summary-caption');
+    expect(container.querySelector('#data-summary-caption')?.tagName).toBe('CAPTION');
+    expect(regions[2]?.getAttribute('tabindex')).toBe('0');
+    expect(regions[2]?.getAttribute('aria-labelledby')).toBe('permissions-caption');
     expect(container.querySelector('#permissions-caption')?.tagName).toBe('CAPTION');
 
     const privacyLinks = screen.getAllByRole('link', { name: /Judex Labs Privacy Policy/ });
@@ -190,6 +193,8 @@ describe('PrivacyInquestPage', () => {
     const alerts = container.querySelectorAll('[data-slot="alert"]');
 
     expect(alerts.length).toBeGreaterThanOrEqual(2);
+    expect(alerts[0]?.getAttribute('role')).toBe('note');
+    expect(alerts[1]?.getAttribute('role')).toBe('region');
 
     const controllingLink = screen.getByRole('link', { name: '/privacy/inquest' });
 

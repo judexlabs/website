@@ -8,7 +8,7 @@ export function normalizePagefindUrl(rawUrl: string): string {
   const hashIndex = rawUrl.indexOf('#');
   const hash = hashIndex >= 0 ? rawUrl.slice(hashIndex) : '';
   const pathPart = hashIndex >= 0 ? rawUrl.slice(0, hashIndex) : rawUrl;
-  const withLeadingSlash = pathPart.startsWith('/') ? pathPart : `/${pathPart}`;
+  const withLeadingSlash = `/${pathPart.replace(/^\/+/, '')}`;
   const withoutHtml = withLeadingSlash.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
   const trimmed = withoutHtml.replace(/\/+$/, '');
   const normalizedPath = trimmed === '' ? '/' : trimmed;

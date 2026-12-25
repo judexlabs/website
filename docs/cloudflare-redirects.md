@@ -10,9 +10,11 @@ The canonical source of truth for all rules in this document is [`src/lib/redire
 
 1. **Remove the retired `judexlabs-docs` custom domain first:**
    - In the Cloudflare dashboard under **Workers & Pages -> `judexlabs-docs` -> Settings -> Domains & Routes**, remove the `docs.judexlabs.com` custom domain binding before creating placeholder DNS records on the `judexlabs.com` zone.
-2. **Verify `judexlabs.com` apex binding:**
+2. **Confirm `www.judexlabs.com` has no active origin content:**
+   - Before enabling Rule 1 (`www-to-apex`), verify that no DNS record, Workers route, or Pages custom domain serves active content on `www.judexlabs.com`.
+3. **Verify `judexlabs.com` apex binding:**
    - Confirm `judexlabs-website` (`wrangler.jsonc`) owns the `judexlabs.com` custom domain.
-3. **Create Proxied placeholder DNS records on the `judexlabs.com` zone:**
+4. **Create Proxied placeholder DNS records on the `judexlabs.com` zone:**
    - Add two **Proxied (orange-cloud)** `AAAA` records pointing to the discard-prefix placeholder `100::` so traffic hits Cloudflare Edge and triggers the Zone Single Redirect Rules:
 
 | Type   | Name   | Content | Proxy Status | TTL  |
@@ -172,7 +174,7 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
 
 Because Rule 10 (`docs-en-catchall`) concatenates `http.request.uri.path`, `https://docs.judexlabs.com/` initially resolves to `https://judexlabs.com/docs/`, and `judexlabs.com` strips the trailing slash in a second `301` hop to `https://judexlabs.com/docs`.
 
-If you want `https://docs.judexlabs.com/` to redirect in a **single** `301` hop without consuming one of the 10 Single Redirect Rule slots, add an account-level **Bulk Redirect** (Free plan includes 20 Bulk Redirects):
+If you want `https://docs.judexlabs.com/` to redirect in a **single** `301` hop without consuming one of the 10 Single Redirect Rule slots, add an account-level **Bulk Redirect** (keeping Bulk Redirects reserved for future bulk expansion):
 
 - **Source URL:** `https://docs.judexlabs.com/`
 - **Target URL:** `https://judexlabs.com/docs`
@@ -260,3 +262,5 @@ curl -I "https://judexlabs.com/inquest/"
 curl -I "https://judexlabs.com/"
 # Expect: HTTP/2 200, x-content-type-options: nosniff, referrer-policy: strict-origin-when-cross-origin, x-frame-options: DENY
 ```
+
+After removing the `docs.judexlabs.com` custom domain binding and verifying the `301` checks above, delete the legacy `judexlabs-docs` Worker so no retired deployment remains active.

@@ -56,7 +56,7 @@ export function buildPageHead({
     { property: 'og:locale', content: locale === 'zh-cn' ? 'zh_CN' : 'en_US' },
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
-    { property: 'og:url', content: canonicalUrl },
+    ...(noindex ? [] : [{ property: 'og:url', content: canonicalUrl }]),
     { property: 'og:image', content: ogImageUrl },
     { property: 'og:image:width', content: '1200' },
     { property: 'og:image:height', content: '630' },

@@ -1,20 +1,20 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { DocsArticlePage } from '@/components/pages/docs-article-page';
 import { getCommonDictionary } from '@/i18n/dictionaries/common';
-import { getDocEntry, normalizeDocSplat } from '@/lib/docs-registry';
+import { loadDocEntry, normalizeDocSplat } from '@/lib/docs-registry';
 import { buildPageHead } from '@/lib/head';
 
 const commonDict = getCommonDictionary('en');
 
 export const Route = createFileRoute('/docs/$')({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const slug = normalizeDocSplat(params._splat);
 
     if (slug === null) {
       throw notFound();
     }
 
-    const doc = getDocEntry('en', slug);
+    const doc = await loadDocEntry('en', slug);
 
     if (doc === null) {
       throw notFound();

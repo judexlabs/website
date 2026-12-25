@@ -3,14 +3,12 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
-import {
-  buildInquestSoftwareApplicationJsonLd,
-  InquestPage,
-} from '@/components/pages/inquest-page';
+import { InquestPage } from '@/components/pages/inquest-page';
 import { SITE_CONFIG } from '@/config/site';
 import { HARNESS_INSTALL_TABS, UNIVERSAL_INSTALL_PROMPT } from '@/data/harness-install';
 import { getRuleItems } from '@/data/rules';
 import { INQUEST_DICTIONARY } from '@/i18n/dictionaries/inquest';
+import { buildInquestSoftwareApplicationJsonLd } from '@/lib/product-jsonld';
 import { getRuleGroups } from '@/lib/rule-groups';
 import { routeTree } from '@/routeTree.gen';
 import { HarnessInstaller } from './harness-installer';

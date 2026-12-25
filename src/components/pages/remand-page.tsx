@@ -11,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { SITE_CONFIG } from '@/config/site';
 import {
   REMAND_EXIT_CODES,
   REMAND_PILLARS,
@@ -20,7 +19,7 @@ import {
 } from '@/data/remand-install';
 import { getRemandDictionary } from '@/i18n/dictionaries/remand';
 import type { Locale } from '@/i18n/locales';
-import { getCanonicalUrl, toDocsPath, toSitePath } from '@/i18n/urls';
+import { toDocsPath } from '@/i18n/urls';
 import { cn } from '@/lib/utils';
 
 export interface RemandPageProps {
@@ -59,23 +58,6 @@ function renderExitCodeBadge(code: string, tone: ExitTone) {
       {code}
     </Badge>
   );
-}
-
-export function buildRemandSoftwareApplicationJsonLd(locale: Locale): Record<string, unknown> {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Remand',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'macOS, Linux, Windows',
-    softwareVersion: SITE_CONFIG.remandVersion,
-    url: getCanonicalUrl(toSitePath('/remand', locale)),
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-  };
 }
 
 export function RemandPage({ locale }: RemandPageProps) {
@@ -167,7 +149,9 @@ export function RemandPage({ locale }: RemandPageProps) {
                 <div key={entry.code} className="flex flex-col gap-1 px-4 py-3.5">
                   <dt className="flex items-center gap-2 font-mono text-xs font-medium">
                     {renderExitCodeBadge(entry.code, entry.tone)}
-                    <span className="text-foreground">{entry.label}</span>
+                    <span className="text-foreground">
+                      {dict.protocol.exitCodes[entry.code].label}
+                    </span>
                   </dt>
                   <dd className="text-xs leading-relaxed text-muted-foreground">
                     {dict.protocol.exitCodes[entry.code].meaning}
@@ -202,7 +186,7 @@ export function RemandPage({ locale }: RemandPageProps) {
                 <Card key={pillar.code} size="sm">
                   <CardHeader>
                     <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
-                      {pillar.code}
+                      {pillarCopy.badge}
                     </span>
                     <CardTitle>{pillarCopy.title}</CardTitle>
                   </CardHeader>
@@ -220,7 +204,12 @@ export function RemandPage({ locale }: RemandPageProps) {
             <h3 className="text-lg font-semibold tracking-[-0.01em] text-foreground">
               {dict.capabilities.stacksHeading}
             </h3>
-            <div className="mt-4 overflow-hidden rounded-xl border border-border">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={dict.capabilities.stacksHeading}
+              className="mt-4 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_[data-slot=table-container]]:overflow-visible"
+            >
               <Table className="min-w-[40rem]">
                 <TableHeader className="bg-muted/40 font-mono text-xs">
                   <TableRow>

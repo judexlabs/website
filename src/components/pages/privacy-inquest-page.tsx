@@ -128,7 +128,7 @@ export function PrivacyInquestPage({ locale }: PrivacyInquestPageProps) {
         </header>
 
         {locale === 'zh-cn' && (
-          <Alert className="mt-8 border-border bg-muted/40 px-4 py-3.5">
+          <Alert role="note" className="mt-8 border-border bg-muted/40 px-4 py-3.5">
             <InfoIcon aria-hidden="true" />
             <AlertTitle className="font-mono text-xs font-semibold tracking-[0.04em]">
               {dict.controllingAlert.title}
@@ -149,6 +149,7 @@ export function PrivacyInquestPage({ locale }: PrivacyInquestPageProps) {
         )}
 
         <Alert
+          role="region"
           aria-label={dict.guaranteeTitle}
           className="mt-6 border-border border-l-2 border-l-foreground bg-card px-5 py-4"
         >
