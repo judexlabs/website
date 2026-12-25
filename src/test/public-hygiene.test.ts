@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
+import { EDGE_REDIRECT_RULES } from '@/lib/redirects';
 import { CONTRACTS, readRepoFile, walkFiles } from './contracts.fixture';
 
 const { distDir, repoRoot } = CONTRACTS;
@@ -18,7 +19,9 @@ const PATTERN_ALLOWLIST: Readonly<Record<string, ReadonlySet<string>>> = {
   'inquest-mcp/blob/main/': new Set(['src/test/site-contracts.test.ts']),
 };
 
-const ROOT_CONFIG_FILES = [
+const ROOT_GOVERNANCE_AND_CONFIG_FILES = [
+  'README.md',
+  'AGENTS.md',
   'package.json',
   'vite.config.ts',
   'wrangler.jsonc',
@@ -51,6 +54,50 @@ describe('dual licensing and governance files', () => {
     expect(notice).toContain('OFL-1.1');
   });
 
+  it('documents public dual licensing, trademark reservation, and TanStack/shadcn stack in README.md and AGENTS.md', () => {
+    const readme = readRepoFile('README.md');
+    const agents = readRepoFile('AGENTS.md');
+
+    for (const doc of [readme, agents]) {
+      expect(doc).toContain('PUBLIC, dual-licensed');
+      expect(doc).toContain('CC BY 4.0');
+      expect(doc).toContain('MIT');
+      expect(doc).toContain('LICENSE');
+      expect(doc).toContain('LICENSE-MIT');
+      expect(doc).toContain('NOTICE');
+      expect(doc).toContain('All Rights Reserved');
+      expect(doc).toContain('TanStack Start');
+      expect(doc).toContain('shadcn@4');
+      expect(doc).toContain('base-nova');
+      expect(doc).toContain('Pagefind');
+      expect(doc).toContain('docs/cloudflare-redirects.md');
+      expect(doc).not.toMatch(/Astro\s+7/i);
+      expect(doc).not.toContain('astro check');
+      expect(doc).not.toContain('zero React islands');
+    }
+
+    expect(agents).toContain('remand.toml');
+    expect(agents).toContain('vite.config.ts');
+    expect(agents).toContain('src/components/ui/**');
+    expect(agents).toContain('components.json');
+    expect(agents).toContain('sourceSha256');
+    expect(agents).not.toMatch(/\*\*PRIVATE\*\*/);
+  });
+
+  it('keeps docs/cloudflare-redirects.md synchronized with all 10 EDGE_REDIRECT_RULES', () => {
+    const runbook = readRepoFile('docs/cloudflare-redirects.md');
+
+    expect(runbook).toContain('100::');
+    expect(runbook).toContain('judexlabs-docs');
+    expect(runbook).toContain('curl -I');
+
+    for (const rule of EDGE_REDIRECT_RULES) {
+      expect(runbook).toContain(rule.id);
+      expect(runbook).toContain(rule.expression);
+      expect(runbook).toContain(rule.targetExpression);
+    }
+  });
+
   it('removes stale static public/llms.txt so build-static-endpoints owns /llms.txt', () => {
     expect(fs.existsSync(path.join(repoRoot, 'public/llms.txt'))).toBe(false);
   });
@@ -60,7 +107,7 @@ describe('public-repo hygiene across source, configs, public assets, and dist/cl
   it('contains zero forbidden patterns or private references', () => {
     const filesToScan = [
       ...['src', 'scripts', 'public'].flatMap((dir) => walkFiles(path.join(repoRoot, dir))),
-      ...ROOT_CONFIG_FILES.map((name) => path.join(repoRoot, name)),
+      ...ROOT_GOVERNANCE_AND_CONFIG_FILES.map((name) => path.join(repoRoot, name)),
       ...walkFiles(distDir),
     ].filter((file) => CONTRACTS.textExtensions.has(path.extname(file)));
 
