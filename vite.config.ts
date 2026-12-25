@@ -17,7 +17,7 @@ const permanentIgnorePatterns = [
   'src/content/docs/**/*.mdx',
 ];
 
-const legacyAstroIgnorePatterns = ['**/*.astro', 'src/test/**'];
+const legacyAstroIgnorePatterns = ['src/test/**'];
 
 const sharedIgnorePatterns = [...permanentIgnorePatterns, ...legacyAstroIgnorePatterns];
 
