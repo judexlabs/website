@@ -12,6 +12,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { DOCS_PRODUCTS, getDocsProductForSlug } from '@/config/products';
+import { SITE_CONFIG } from '@/config/site';
 import { getCommonDictionary } from '@/i18n/dictionaries/common';
 import { getDocsDictionary } from '@/i18n/dictionaries/docs';
 import type { Locale } from '@/i18n/locales';
@@ -48,11 +49,11 @@ export function DocsLayout({
   const common = getCommonDictionary(locale);
   const dict = getDocsDictionary(locale);
   const activeProduct = getDocsProductForSlug(slug);
-  const repoHref = activeProduct?.repoUrl ?? dict.docsRepoUrl;
+  const repoHref = activeProduct?.repoUrl ?? SITE_CONFIG.websiteRepoUrl;
   const resolvedFilePath = filePath
     ? filePath.replace(/^\.?\//, '')
     : `src/content/docs/${locale}/${slug}.mdx`;
-  const editHref = `${dict.docsRepoUrl}/edit/release/${resolvedFilePath}`;
+  const editHref = `${SITE_CONFIG.websiteRepoUrl}/edit/release/${resolvedFilePath}`;
 
   return (
     <div className="mx-auto w-full max-w-[88rem] flex-1 px-4 sm:px-6 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[240px_minmax(0,1fr)_220px] xl:gap-12">

@@ -116,6 +116,13 @@ describe('DocsArticlePage', () => {
     for (const nav of tocNavs) {
       expect(nav.closest('[data-pagefind-ignore]')).not.toBeNull();
     }
+
+    const editLink = screen.getByRole('link', { name: /Edit this page on GitHub/i });
+
+    expect(editLink.getAttribute('href')).toBe(
+      'https://github.com/judexlabs/website/edit/release/src/content/docs/en/remand/rules/built-in.mdx',
+    );
+    expect(editLink.getAttribute('href')).not.toContain('judexlabs/docs');
   });
 });
 
@@ -132,6 +139,7 @@ describe('docs dynamic routes', () => {
       const html = renderToString(<RouterProvider router={router} />);
       const head = html.match(/<head>[\s\S]*?<\/head>/)?.[0] ?? '';
 
+      expect(head.match(/<title[^>]*>/g)).toHaveLength(1);
       expect(head).toContain('<meta name="robots" content="noindex"/>');
       expect(head).not.toContain('rel="canonical"');
       expect(head).not.toContain('rel="alternate"');

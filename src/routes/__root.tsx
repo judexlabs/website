@@ -45,8 +45,6 @@ function RootShell({ children }: { readonly children: ReactNode }) {
       const routeHasTitle = matches.some(
         (match) =>
           match.routeId !== '__root__' &&
-          match.status === 'success' &&
-          !match._notFound &&
           (match.meta?.some((entry) => Boolean(entry && 'title' in entry && entry.title)) ?? false),
       );
       const routeHasRobots = matches.some(

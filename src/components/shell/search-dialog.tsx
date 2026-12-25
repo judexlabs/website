@@ -7,7 +7,6 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode,
 } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -15,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { getDocsDictionary } from '@/i18n/dictionaries/docs';
 import { getLocaleFromPath, type Locale } from '@/i18n/locales';
 import { cn } from '@/lib/utils';
+import { normalizePagefindUrl, renderPagefindExcerpt } from './search-helpers';
 
 export interface PagefindResultItem {
   readonly url: string;
@@ -56,10 +56,7 @@ interface NormalizedResult {
 type SearchStatus = 'idle' | 'loading' | 'results' | 'empty' | 'unavailable';
 
 const MAX_RESULTS = 10;
-const MAX_SCAN_RESULTS = 40;
-const MARK_SEGMENT_PATTERN = /(<mark>[\s\S]*?<\/mark>)/gi;
-const MARK_WRAPPER_PATTERN = /^<mark>([\s\S]*?)<\/mark>$/i;
-const HTML_TAG_PATTERN = /<[^>]*>/g;
+const SCAN_BATCH_SIZE = 12;
 
 async function loadBrowserPagefind(): Promise<PagefindModule> {
   const pagefindUrl = '/pagefind/pagefind.js';
@@ -70,67 +67,6 @@ async function loadBrowserPagefind(): Promise<PagefindModule> {
   }
 
   return loaded as PagefindModule;
-}
-
-function normalizeResultUrl(rawUrl: string): string {
-  const hashIndex = rawUrl.indexOf('#');
-  const hash = hashIndex >= 0 ? rawUrl.slice(hashIndex) : '';
-  const pathPart = hashIndex >= 0 ? rawUrl.slice(0, hashIndex) : rawUrl;
-  const withLeadingSlash = pathPart.startsWith('/') ? pathPart : `/${pathPart}`;
-  const withoutHtml = withLeadingSlash.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
-  const trimmed = withoutHtml.replace(/\/+$/, '');
-  const normalizedPath = trimmed === '' ? '/' : trimmed;
-
-  return `${normalizedPath}${hash}`;
-}
-
-function decodeBasicEntities(value: string): string {
-  return value
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&amp;', '&');
-}
-
-function stripTags(value: string): string {
-  return decodeBasicEntities(value.replace(HTML_TAG_PATTERN, ''));
-}
-
-function renderExcerpt(excerpt: string): ReactNode[] {
-  const segments = excerpt.split(MARK_SEGMENT_PATTERN);
-  const nodes: ReactNode[] = [];
-  let cursor = 0;
-
-  for (const segment of segments) {
-    if (segment.length === 0) {
-      continue;
-    }
-
-    const markMatch = segment.match(MARK_WRAPPER_PATTERN);
-
-    if (markMatch !== null) {
-      const text = stripTags(markMatch[1] ?? '');
-
-      if (text.length > 0) {
-        nodes.push(
-          <mark key={`m-${cursor}`} className="rounded bg-muted px-0.5 font-medium text-foreground">
-            {text}
-          </mark>,
-        );
-      }
-    } else {
-      const text = stripTags(segment);
-
-      if (text.length > 0) {
-        nodes.push(<span key={`t-${cursor}`}>{text}</span>);
-      }
-    }
-
-    cursor += 1;
-  }
-
-  return nodes;
 }
 
 export function SearchDialog({
@@ -245,31 +181,43 @@ export function SearchDialog({
         }
 
         const matched: NormalizedResult[] = [];
-        const slice = searchResponse.results.slice(0, MAX_SCAN_RESULTS);
+        const allResults = searchResponse.results;
 
-        for (const entry of slice) {
-          const item = await entry.data();
+        for (
+          let offset = 0;
+          offset < allResults.length && matched.length < MAX_RESULTS;
+          offset += SCAN_BATCH_SIZE
+        ) {
+          const batch = allResults.slice(offset, offset + SCAN_BATCH_SIZE);
+          const resolvedBatch = await Promise.all(
+            batch.map(async (entry) => ({
+              entry,
+              item: await entry.data(),
+            })),
+          );
 
           if (requestIdRef.current !== requestId) {
             return;
           }
 
-          const url = normalizeResultUrl(item.url);
+          for (const { entry, item } of resolvedBatch) {
+            const url = normalizePagefindUrl(item.url);
 
-          if (getLocaleFromPath(url) !== locale) {
-            continue;
-          }
+            if (getLocaleFromPath(url) !== locale) {
+              continue;
+            }
 
-          matched.push({
-            id: entry.id,
-            url,
-            title: item.meta?.title ?? url,
-            product: item.meta?.product,
-            excerpt: item.excerpt,
-          });
+            matched.push({
+              id: entry.id,
+              url,
+              title: item.meta?.title ?? url,
+              product: item.meta?.product,
+              excerpt: item.excerpt,
+            });
 
-          if (matched.length >= MAX_RESULTS) {
-            break;
+            if (matched.length >= MAX_RESULTS) {
+              break;
+            }
           }
         }
 
@@ -440,7 +388,7 @@ export function SearchDialog({
                       </span>
                       {result.excerpt && (
                         <span className="line-clamp-2 text-[0.8125rem] leading-relaxed text-muted-foreground">
-                          {renderExcerpt(result.excerpt)}
+                          {renderPagefindExcerpt(result.excerpt)}
                         </span>
                       )}
                     </a>

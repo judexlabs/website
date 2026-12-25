@@ -184,4 +184,45 @@ describe('SearchDialog', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('未找到匹配的文档页面。');
   });
+
+  it('scans past more than 40 other-locale results to surface matching active-locale pages', async () => {
+    const enItems = Array.from({ length: 45 }, (_, index) => ({
+      id: `en-${index}`,
+      url: `/docs/remand/page-${index}`,
+      title: `English Result ${index}`,
+    }));
+    const zhItems = [
+      {
+        id: 'zh-1',
+        url: '/zh-cn/docs/remand/quick-start',
+        title: 'Remand 快速开始',
+        product: 'Remand',
+        excerpt: '运行 <mark>remand</mark> 检查',
+      },
+      {
+        id: 'zh-2',
+        url: '/zh-cn/docs/inquest/quick-start',
+        title: 'Inquest 快速开始',
+        product: 'Inquest',
+        excerpt: '启动 <mark>remand</mark> 与审查',
+      },
+    ];
+
+    render(
+      <SearchDialog
+        open={true}
+        onOpenChange={() => {}}
+        locale="zh-cn"
+        loadPagefind={async () => createFakePagefind([...enItems, ...zhItems])}
+      />,
+    );
+
+    const input = await screen.findByRole('combobox', { name: '搜索文档' });
+
+    fireEvent.change(input, { target: { value: 'remand' } });
+
+    expect(await screen.findByRole('option', { name: /Remand 快速开始/i })).toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: /Inquest 快速开始/i })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /English Result/i })).toBeNull();
+  });
 });
