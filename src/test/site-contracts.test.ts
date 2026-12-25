@@ -51,19 +51,19 @@ describe('SITE_CONFIG contract', () => {
     expect(SITE_CONFIG.docketRepoUrl).toBe('https://github.com/judexlabs/docket');
     expect(SITE_CONFIG.remandUrl).toBe('https://judexlabs.com/remand');
     expect(SITE_CONFIG.remandRepoUrl).toBe('https://github.com/judexlabs/remand');
-    expect(SITE_CONFIG.remandDocsUrl).toBe('https://docs.judexlabs.com/remand');
+    expect(SITE_CONFIG.remandDocsUrl).toBe('https://judexlabs.com/docs/remand');
     expect(SITE_CONFIG.inquestUrl).toBe('https://judexlabs.com/inquest');
-    expect(SITE_CONFIG.inquestDocsUrl).toBe('https://docs.judexlabs.com/inquest');
-    expect(SITE_CONFIG.docsUrl).toBe('https://docs.judexlabs.com');
+    expect(SITE_CONFIG.inquestDocsUrl).toBe('https://judexlabs.com/docs/inquest');
+    expect(SITE_CONFIG.docsUrl).toBe('https://judexlabs.com/docs');
     expect(SITE_CONFIG.docsIsFallback).toBe(false);
-    expect(SITE_CONFIG.docsRulesUrl).toBe('https://docs.judexlabs.com/inquest/rules');
+    expect(SITE_CONFIG.docsRulesUrl).toBe('https://judexlabs.com/docs/inquest/rules');
 
     expect(SITE_CONFIG.docsRuleGroupUrls).toEqual({
-      'hard-defects': 'https://docs.judexlabs.com/inquest/rules/hard-defects',
-      'visual-order': 'https://docs.judexlabs.com/inquest/rules/visual-order',
-      'interaction-craft': 'https://docs.judexlabs.com/inquest/rules/interaction-craft',
-      'design-drift': 'https://docs.judexlabs.com/inquest/rules/design-drift',
-      slop: 'https://docs.judexlabs.com/inquest/rules/slop',
+      'hard-defects': 'https://judexlabs.com/docs/inquest/rules/hard-defects',
+      'visual-order': 'https://judexlabs.com/docs/inquest/rules/visual-order',
+      'interaction-craft': 'https://judexlabs.com/docs/inquest/rules/interaction-craft',
+      'design-drift': 'https://judexlabs.com/docs/inquest/rules/design-drift',
+      slop: 'https://judexlabs.com/docs/inquest/rules/slop',
     });
 
     expect(SITE_CONFIG.mcpInstallUrl).toBe(

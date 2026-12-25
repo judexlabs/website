@@ -1,7 +1,7 @@
 import { GlobeIcon } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { getCommonDictionary } from '@/i18n/dictionaries/common';
-import type { Locale } from '@/i18n/locales';
+import { stripLocalePrefix, type Locale } from '@/i18n/locales';
 import { toSitePath } from '@/i18n/urls';
 import { cn } from '@/lib/utils';
 
@@ -14,7 +14,8 @@ export interface LocaleSwitcherProps {
 export function LocaleSwitcher({ locale, pathname, className }: LocaleSwitcherProps) {
   const dict = getCommonDictionary(locale);
   const targetLocale: Locale = locale === 'en' ? 'zh-cn' : 'en';
-  const targetHref = toSitePath(pathname, targetLocale);
+  const cleanPath = stripLocalePrefix(pathname);
+  const targetHref = toSitePath(cleanPath === '/404' ? '/' : cleanPath, targetLocale);
   const targetHrefLang = targetLocale === 'en' ? 'en' : 'zh-Hans';
 
   return (

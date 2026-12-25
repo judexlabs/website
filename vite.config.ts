@@ -14,15 +14,14 @@ const permanentIgnorePatterns = [
   '.tanstack/**',
   '.wrangler/**',
   '.superpowers/**',
+  '.worktrees/**',
   'src/routeTree.gen.ts',
   'src/components/ui/**',
   'components.json',
   'src/content/docs/**/*.mdx',
 ];
 
-const legacyAstroIgnorePatterns = ['src/test/**'];
-
-const sharedIgnorePatterns = [...permanentIgnorePatterns, ...legacyAstroIgnorePatterns];
+const sharedIgnorePatterns = permanentIgnorePatterns;
 
 const srcAlias = {
   '@': path.resolve(import.meta.dirname, 'src'),
