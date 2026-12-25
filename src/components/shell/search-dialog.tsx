@@ -87,22 +87,30 @@ export function SearchDialog({
       throw new Error('Pagefind unavailable in current session');
     }
 
-    if (loadPromiseRef.current === null) {
-      loadPromiseRef.current = (async () => {
-        const mod = await loaderRef.current();
+    const activeLoader = loaderRef.current;
+    let pendingPromise = loadPromiseRef.current;
+
+    if (pendingPromise === null) {
+      pendingPromise = (async () => {
+        const mod = await activeLoader();
 
         await mod.init?.();
-        pagefindRef.current = mod;
+        if (loaderRef.current === activeLoader) {
+          pagefindRef.current = mod;
+        }
         return mod;
       })();
+      loadPromiseRef.current = pendingPromise;
     }
 
     try {
-      return await loadPromiseRef.current;
+      return await pendingPromise;
     } catch (error) {
-      loadPromiseRef.current = null;
-      sessionFailedRef.current = true;
-      setUnavailable(true);
+      if (loaderRef.current === activeLoader && loadPromiseRef.current === pendingPromise) {
+        loadPromiseRef.current = null;
+        sessionFailedRef.current = true;
+        setUnavailable(true);
+      }
       throw error;
     }
   }, []);
@@ -113,9 +121,10 @@ export function SearchDialog({
     }
 
     let cancelled = false;
+    const activeLoader = loaderRef.current;
 
     void ensurePagefind().catch(() => {
-      if (!cancelled) {
+      if (!cancelled && loaderRef.current === activeLoader) {
         setUnavailable(true);
       }
     });

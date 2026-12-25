@@ -136,6 +136,9 @@ describe('DocsArticlePage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Sample Rule Reference' }),
     ).toBeInTheDocument();
+    const mobileNavButton = screen.getByRole('button', { name: 'Open navigation: Remand' });
+    expect(mobileNavButton.getAttribute('aria-label')).toContain('Open navigation');
+    expect(mobileNavButton.getAttribute('aria-label')).toContain('Remand');
 
     const sidebarNav = screen.getByRole('navigation', { name: 'Documentation navigation' });
     const breadcrumbsNav = screen.getByRole('navigation', { name: 'Breadcrumb' });

@@ -53,7 +53,9 @@ export function DocsCard({
           </div>
         ) : null}
         <CardTitle className="flex items-center justify-between gap-2">
-          <span>{title}</span>
+          <h3 className="m-0 border-0 p-0 text-[inherit] leading-[inherit] font-[inherit]">
+            {title}
+          </h3>
           {isLinked ? (
             <ArrowRight
               aria-hidden="true"

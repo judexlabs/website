@@ -76,9 +76,9 @@ describe('MDX components', () => {
       </DocsCardGrid>,
     );
 
-    expect(screen.getByText('Quick Start')).toBeInTheDocument();
-    expect(screen.getByText('No Icon')).toBeInTheDocument();
-    expect(screen.getByText('Invalid Icon')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Quick Start' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'No Icon' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Invalid Icon' })).toBeInTheDocument();
     expect(container.querySelectorAll('[data-card-icon]').length).toBe(1);
     expect(container.querySelector('[data-card-icon="rocket"]')).not.toBeNull();
   });

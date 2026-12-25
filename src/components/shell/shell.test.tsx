@@ -157,6 +157,8 @@ describe('CopyButton', () => {
     const button = screen.getByRole('button', { name: 'Copy command' });
     const status = screen.getByRole('status');
 
+    expect(button.textContent).toContain('Copy command');
+    expect(status.className).not.toContain('sr-only');
     expect(button.contains(status)).toBe(false);
 
     fireEvent.click(button);
