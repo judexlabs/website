@@ -13,11 +13,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as InquestRouteImport } from './routes/inquest'
 import { Route as RemandRouteImport } from './routes/remand'
+import { Route as DocsIndexRouteImport } from './routes/docs/index'
+import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as PrivacyIndexRouteImport } from './routes/privacy/index'
 import { Route as PrivacyInquestRouteImport } from './routes/privacy/inquest'
 import { Route as ZhCnIndexRouteImport } from './routes/zh-cn/index'
 import { Route as ZhCnInquestRouteImport } from './routes/zh-cn/inquest'
 import { Route as ZhCnRemandRouteImport } from './routes/zh-cn/remand'
+import { Route as ZhCnDocsIndexRouteImport } from './routes/zh-cn/docs/index'
+import { Route as ZhCnDocsSplatRouteImport } from './routes/zh-cn/docs/$'
 import { Route as ZhCnPrivacyIndexRouteImport } from './routes/zh-cn/privacy/index'
 import { Route as ZhCnPrivacyInquestRouteImport } from './routes/zh-cn/privacy/inquest'
 
@@ -39,6 +43,16 @@ const InquestRoute = InquestRouteImport.update({
 const RemandRoute = RemandRouteImport.update({
   id: '/remand',
   path: '/remand',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/docs/',
+  path: '/docs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsSplatRoute = DocsSplatRouteImport.update({
+  id: '/docs/$',
+  path: '/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyIndexRoute = PrivacyIndexRouteImport.update({
@@ -66,6 +80,16 @@ const ZhCnRemandRoute = ZhCnRemandRouteImport.update({
   path: '/zh-cn/remand',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZhCnDocsIndexRoute = ZhCnDocsIndexRouteImport.update({
+  id: '/zh-cn/docs/',
+  path: '/zh-cn/docs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhCnDocsSplatRoute = ZhCnDocsSplatRouteImport.update({
+  id: '/zh-cn/docs/$',
+  path: '/zh-cn/docs/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ZhCnPrivacyIndexRoute = ZhCnPrivacyIndexRouteImport.update({
   id: '/zh-cn/privacy/',
   path: '/zh-cn/privacy/',
@@ -82,12 +106,16 @@ export interface FileRoutesByFullPath {
   '/404': typeof R404Route
   '/inquest': typeof InquestRoute
   '/remand': typeof RemandRoute
+  '/docs/$': typeof DocsSplatRoute
   '/privacy/inquest': typeof PrivacyInquestRoute
   '/zh-cn/inquest': typeof ZhCnInquestRoute
   '/zh-cn/remand': typeof ZhCnRemandRoute
+  '/docs/': typeof DocsIndexRoute
   '/privacy/': typeof PrivacyIndexRoute
   '/zh-cn/': typeof ZhCnIndexRoute
+  '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/zh-cn/privacy/inquest': typeof ZhCnPrivacyInquestRoute
+  '/zh-cn/docs/': typeof ZhCnDocsIndexRoute
   '/zh-cn/privacy/': typeof ZhCnPrivacyIndexRoute
 }
 export interface FileRoutesByTo {
@@ -95,12 +123,16 @@ export interface FileRoutesByTo {
   '/404': typeof R404Route
   '/inquest': typeof InquestRoute
   '/remand': typeof RemandRoute
+  '/docs/$': typeof DocsSplatRoute
   '/privacy/inquest': typeof PrivacyInquestRoute
   '/zh-cn/inquest': typeof ZhCnInquestRoute
   '/zh-cn/remand': typeof ZhCnRemandRoute
+  '/docs': typeof DocsIndexRoute
   '/privacy': typeof PrivacyIndexRoute
   '/zh-cn': typeof ZhCnIndexRoute
+  '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/zh-cn/privacy/inquest': typeof ZhCnPrivacyInquestRoute
+  '/zh-cn/docs': typeof ZhCnDocsIndexRoute
   '/zh-cn/privacy': typeof ZhCnPrivacyIndexRoute
 }
 export interface FileRoutesById {
@@ -109,12 +141,16 @@ export interface FileRoutesById {
   '/404': typeof R404Route
   '/inquest': typeof InquestRoute
   '/remand': typeof RemandRoute
+  '/docs/$': typeof DocsSplatRoute
   '/privacy/inquest': typeof PrivacyInquestRoute
   '/zh-cn/inquest': typeof ZhCnInquestRoute
   '/zh-cn/remand': typeof ZhCnRemandRoute
+  '/docs/': typeof DocsIndexRoute
   '/privacy/': typeof PrivacyIndexRoute
   '/zh-cn/': typeof ZhCnIndexRoute
+  '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/zh-cn/privacy/inquest': typeof ZhCnPrivacyInquestRoute
+  '/zh-cn/docs/': typeof ZhCnDocsIndexRoute
   '/zh-cn/privacy/': typeof ZhCnPrivacyIndexRoute
 }
 export interface FileRouteTypes {
@@ -124,12 +160,16 @@ export interface FileRouteTypes {
     | '/404'
     | '/inquest'
     | '/remand'
+    | '/docs/$'
     | '/privacy/inquest'
     | '/zh-cn/inquest'
     | '/zh-cn/remand'
+    | '/docs/'
     | '/privacy/'
     | '/zh-cn/'
+    | '/zh-cn/docs/$'
     | '/zh-cn/privacy/inquest'
+    | '/zh-cn/docs/'
     | '/zh-cn/privacy/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -137,12 +177,16 @@ export interface FileRouteTypes {
     | '/404'
     | '/inquest'
     | '/remand'
+    | '/docs/$'
     | '/privacy/inquest'
     | '/zh-cn/inquest'
     | '/zh-cn/remand'
+    | '/docs'
     | '/privacy'
     | '/zh-cn'
+    | '/zh-cn/docs/$'
     | '/zh-cn/privacy/inquest'
+    | '/zh-cn/docs'
     | '/zh-cn/privacy'
   id:
     | '__root__'
@@ -150,12 +194,16 @@ export interface FileRouteTypes {
     | '/404'
     | '/inquest'
     | '/remand'
+    | '/docs/$'
     | '/privacy/inquest'
     | '/zh-cn/inquest'
     | '/zh-cn/remand'
+    | '/docs/'
     | '/privacy/'
     | '/zh-cn/'
+    | '/zh-cn/docs/$'
     | '/zh-cn/privacy/inquest'
+    | '/zh-cn/docs/'
     | '/zh-cn/privacy/'
   fileRoutesById: FileRoutesById
 }
@@ -164,12 +212,16 @@ export interface RootRouteChildren {
   R404Route: typeof R404Route
   InquestRoute: typeof InquestRoute
   RemandRoute: typeof RemandRoute
+  DocsSplatRoute: typeof DocsSplatRoute
   PrivacyInquestRoute: typeof PrivacyInquestRoute
   ZhCnInquestRoute: typeof ZhCnInquestRoute
   ZhCnRemandRoute: typeof ZhCnRemandRoute
+  DocsIndexRoute: typeof DocsIndexRoute
   PrivacyIndexRoute: typeof PrivacyIndexRoute
   ZhCnIndexRoute: typeof ZhCnIndexRoute
+  ZhCnDocsSplatRoute: typeof ZhCnDocsSplatRoute
   ZhCnPrivacyInquestRoute: typeof ZhCnPrivacyInquestRoute
+  ZhCnDocsIndexRoute: typeof ZhCnDocsIndexRoute
   ZhCnPrivacyIndexRoute: typeof ZhCnPrivacyIndexRoute
 }
 
@@ -201,6 +253,20 @@ declare module '@tanstack/react-router' {
       path: '/remand'
       fullPath: '/remand'
       preLoaderRoute: typeof RemandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/': {
+      id: '/docs/'
+      path: '/docs'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/$': {
+      id: '/docs/$'
+      path: '/docs/$'
+      fullPath: '/docs/$'
+      preLoaderRoute: typeof DocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy/': {
@@ -238,6 +304,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZhCnRemandRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zh-cn/docs/': {
+      id: '/zh-cn/docs/'
+      path: '/zh-cn/docs'
+      fullPath: '/zh-cn/docs/'
+      preLoaderRoute: typeof ZhCnDocsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh-cn/docs/$': {
+      id: '/zh-cn/docs/$'
+      path: '/zh-cn/docs/$'
+      fullPath: '/zh-cn/docs/$'
+      preLoaderRoute: typeof ZhCnDocsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/zh-cn/privacy/': {
       id: '/zh-cn/privacy/'
       path: '/zh-cn/privacy'
@@ -260,12 +340,16 @@ const rootRouteChildren: RootRouteChildren = {
   R404Route: R404Route,
   InquestRoute: InquestRoute,
   RemandRoute: RemandRoute,
+  DocsSplatRoute: DocsSplatRoute,
   PrivacyInquestRoute: PrivacyInquestRoute,
   ZhCnInquestRoute: ZhCnInquestRoute,
   ZhCnRemandRoute: ZhCnRemandRoute,
+  DocsIndexRoute: DocsIndexRoute,
   PrivacyIndexRoute: PrivacyIndexRoute,
   ZhCnIndexRoute: ZhCnIndexRoute,
+  ZhCnDocsSplatRoute: ZhCnDocsSplatRoute,
   ZhCnPrivacyInquestRoute: ZhCnPrivacyInquestRoute,
+  ZhCnDocsIndexRoute: ZhCnDocsIndexRoute,
   ZhCnPrivacyIndexRoute: ZhCnPrivacyIndexRoute,
 }
 export const routeTree = rootRouteImport

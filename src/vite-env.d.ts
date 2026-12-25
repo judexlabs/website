@@ -3,3 +3,10 @@ declare module '*.css?url' {
 
   export default src;
 }
+
+interface ImportMeta {
+  readonly glob: {
+    <T>(pattern: string, options: { readonly eager: true }): Record<string, T>;
+    <T>(pattern: string, options?: { readonly eager?: false }): Record<string, () => Promise<T>>;
+  };
+}
