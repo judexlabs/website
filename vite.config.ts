@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { defineConfig, type PluginOption, type UserConfig } from 'vite-plus';
+import { ALL_PRERENDER_ROUTES } from './src/config/routes.ts';
 import { createMdxOptions } from './src/lib/remark-toc.ts';
 
 const permanentIgnorePatterns = [
@@ -39,7 +40,19 @@ export default defineConfig({
     ? [mdxPlugin, viteReact()]
     : [
         cloudflare({ viteEnvironment: { name: 'ssr' } }),
-        tanstackStart(),
+        tanstackStart({
+          prerender: {
+            enabled: true,
+            crawlLinks: false,
+            failOnError: true,
+            autoStaticPathsDiscovery: false,
+          },
+          pages: ALL_PRERENDER_ROUTES.map((routePath) =>
+            routePath === '/404'
+              ? { path: routePath, prerender: { outputPath: '/404.html' } }
+              : { path: routePath },
+          ),
+        }),
         mdxPlugin,
         viteReact(),
         tailwindcss(),

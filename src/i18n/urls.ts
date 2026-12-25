@@ -1,5 +1,5 @@
-import { SITE_CONFIG } from '@/config/site';
-import { stripLocalePrefix, type Locale } from './locales';
+import { SITE_CONFIG } from '../config/site.ts';
+import { stripLocalePrefix, type Locale } from './locales.ts';
 
 function splitPathSuffix(rawPath: string) {
   const match = rawPath.match(/^([^?#]*)(.*)$/);

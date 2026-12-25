@@ -1,6 +1,6 @@
-import { SITE_CONFIG } from '@/config/site';
-import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
-import type { Locale } from '@/i18n/locales';
+import { SITE_CONFIG } from './site.ts';
+import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '../data/upstream/index.ts';
+import type { Locale } from '../i18n/locales.ts';
 
 export type DocsProductId = 'remand' | 'inquest';
 

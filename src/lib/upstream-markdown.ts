@@ -1,7 +1,11 @@
-import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
-import type { Locale } from '@/i18n/locales';
-import { getSidebarGroups } from '@/i18n/sidebar';
-import { toDocsPath } from '@/i18n/urls';
+import {
+  UPSTREAM_INQUEST_EXTENSION,
+  UPSTREAM_INQUEST_MCP,
+  UPSTREAM_REMAND,
+} from '../data/upstream/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import { getSidebarGroups } from '../i18n/sidebar.ts';
+import { toDocsPath } from '../i18n/urls.ts';
 
 type ProductKey = 'inquest' | 'remand';
 

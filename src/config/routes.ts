@@ -1,5 +1,5 @@
-import { ALL_DOC_SLUGS } from '@/i18n/sidebar';
-import { toDocsPath, toSitePath } from '@/i18n/urls';
+import { ALL_DOC_SLUGS } from '../i18n/sidebar.ts';
+import { toDocsPath, toSitePath } from '../i18n/urls.ts';
 
 export const STATIC_PAGE_PATHS: readonly string[] = [
   '/',

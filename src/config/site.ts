@@ -1,4 +1,8 @@
-import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
+import {
+  UPSTREAM_INQUEST_EXTENSION,
+  UPSTREAM_INQUEST_MCP,
+  UPSTREAM_REMAND,
+} from '../data/upstream/index.ts';
 
 export type StoreStatus = 'review-pending' | 'live' | 'unlisted';
 

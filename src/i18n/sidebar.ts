@@ -1,6 +1,6 @@
-import { DOCS_PRODUCTS, getDocsProductForSlug, type DocsProductId } from '@/config/products';
-import type { Locale } from './locales';
-import { toDocsPath } from './urls';
+import { DOCS_PRODUCTS, getDocsProductForSlug, type DocsProductId } from '../config/products.ts';
+import type { Locale } from './locales.ts';
+import { toDocsPath } from './urls.ts';
 
 interface SidebarItem {
   readonly slug: string;
