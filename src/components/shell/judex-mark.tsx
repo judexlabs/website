@@ -5,9 +5,9 @@ import {
 } from '@/lib/brand-mark';
 
 export interface JudexMarkProps {
-  size?: number;
-  className?: string;
-  label?: string;
+  readonly size?: number;
+  readonly className?: string;
+  readonly label?: string;
 }
 
 export function JudexMark({ size = 24, className, label }: JudexMarkProps) {
@@ -23,8 +23,8 @@ export function JudexMark({ size = 24, className, label }: JudexMarkProps) {
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <path d={JUDEX_MARK_PRIMARY_PATH} fill="var(--color-ink)" />
-      <path d={JUDEX_MARK_ACCENT_PATH} fill="var(--color-accent)" />
+      <path d={JUDEX_MARK_PRIMARY_PATH} className="fill-foreground" />
+      <path d={JUDEX_MARK_ACCENT_PATH} className="fill-[#D93829] dark:fill-[#EA5444]" />
     </svg>
   );
 }

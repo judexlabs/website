@@ -1,13 +1,17 @@
+import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export interface CopyButtonProps {
-  text: string;
-  label?: string;
-  copiedLabel?: string;
-  errorLabel?: string;
-  className?: string;
-  writeText?: (text: string) => Promise<void>;
+  readonly text: string;
+  readonly label?: string;
+  readonly copiedLabel?: string;
+  readonly errorLabel?: string;
+  readonly className?: string;
+  readonly size?: 'default' | 'xs' | 'sm' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg';
+  readonly variant?: 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive' | 'link';
+  readonly writeText?: (text: string) => Promise<void>;
 }
 
 type FeedbackState = 'idle' | 'copied' | 'error';
@@ -28,6 +32,8 @@ export function CopyButton({
   copiedLabel = 'Copied',
   errorLabel = 'Copy failed',
   className,
+  size = 'sm',
+  variant = 'outline',
   writeText = defaultWriteText,
 }: CopyButtonProps) {
   const [feedback, setFeedback] = useState<FeedbackState>('idle');
@@ -44,7 +50,6 @@ export function CopyButton({
 
       if (resetTimerRef.current !== undefined) {
         window.clearTimeout(resetTimerRef.current);
-
         resetTimerRef.current = undefined;
       }
     };
@@ -62,9 +67,7 @@ export function CopyButton({
     const nextMessage = lastMessageRef.current === baseLabel ? `${baseLabel}\u00A0` : baseLabel;
 
     lastMessageRef.current = nextMessage;
-
     setFeedback(nextState);
-
     setStatusMessage(nextMessage);
 
     resetTimerRef.current = window.setTimeout(() => {
@@ -73,9 +76,7 @@ export function CopyButton({
       }
 
       setFeedback('idle');
-
       setStatusMessage('');
-
       resetTimerRef.current = undefined;
     }, FEEDBACK_RESET_MS);
   }
@@ -83,7 +84,6 @@ export function CopyButton({
   async function handleCopy() {
     try {
       await writeText(text);
-
       announce('copied', copiedLabel);
     } catch {
       announce('error', errorLabel);
@@ -92,25 +92,29 @@ export function CopyButton({
 
   return (
     <span className="relative inline-flex shrink-0 items-center">
-      <button
+      <Button
         type="button"
+        variant={variant}
+        size={size}
         onClick={() => {
           void handleCopy();
         }}
-        className={cn(
-          'judex-motion-color inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-hairline-strong bg-surface/80 px-3 font-mono text-xs font-medium whitespace-nowrap text-ink hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-          className,
-        )}
+        className={cn('font-mono text-xs', className)}
       >
-        {label}
-      </button>
+        {feedback === 'copied' ? (
+          <CheckIcon className="size-3.5" aria-hidden="true" />
+        ) : (
+          <CopyIcon className="size-3.5" aria-hidden="true" />
+        )}
+        <span>{label}</span>
+      </Button>
       <span
         role="status"
         aria-live="polite"
         className={cn(
-          'judex-motion-fade pointer-events-none absolute top-full right-0 z-20 mt-1.5 rounded-md border border-hairline-strong bg-surface-elevated px-2 py-0.5 font-mono text-xs whitespace-nowrap select-none',
+          'pointer-events-none absolute top-full right-0 z-20 mt-1.5 rounded-md border border-border bg-popover px-2 py-0.5 font-mono text-xs whitespace-nowrap shadow-sm transition-opacity select-none',
           feedback === 'idle' ? 'opacity-0' : 'opacity-100',
-          feedback === 'error' ? 'text-accent-ink' : 'text-ink',
+          feedback === 'error' ? 'text-destructive' : 'text-popover-foreground',
         )}
       >
         {statusMessage}
