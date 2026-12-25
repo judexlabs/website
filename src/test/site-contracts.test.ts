@@ -115,7 +115,7 @@ describe('SITE_CONFIG contract', () => {
 
     const store = SITE_CONFIG.stores.chrome;
 
-    expect(SITE_CONFIG.version).toBe('0.3.0');
+    expect(SITE_CONFIG.version).toBe('0.4.0');
     expect(store.status).toBe('live');
     expect(store.liveVersion).toBe('0.1.0');
 

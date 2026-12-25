@@ -91,7 +91,7 @@
     }
   ],
   "productId": "inquest",
-  "releasedAt": "2026-12-23",
+  "releasedAt": "2026-12-25",
   "schemaVersion": 1,
   "sourceId": "inquest-extension",
   "stores": {
@@ -109,5 +109,5 @@
     "precision-slate",
     "warm-editorial"
   ],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }
