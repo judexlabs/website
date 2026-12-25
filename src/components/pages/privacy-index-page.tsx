@@ -63,7 +63,7 @@ export function PrivacyIndexPage({ locale }: PrivacyIndexPageProps) {
             href={inquestPrivacyHref}
             className="mt-4 block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <Card size="sm" className="transition-colors hover:bg-muted/40">
+            <Card className="transition-colors hover:bg-muted/40">
               <CardContent className="flex flex-col gap-2 py-1 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-base font-semibold text-foreground">{dict.inquestCardTitle}</p>

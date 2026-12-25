@@ -8,14 +8,14 @@ import {
 } from '@/components/ui/table';
 import type { Locale } from '@/i18n/locales';
 import { getRuleIndexHeaders, renderRuleIndexRows } from '@/lib/upstream-markdown';
-import { Badge, type BadgeVariant } from './badge';
+import { DocsBadge, type DocsBadgeVariant } from '@/components/rubric/docs/docs-badge';
 
 export interface RuleIndexTableProps {
   readonly source: 'inquest-mcp' | 'remand';
   readonly locale?: Locale;
 }
 
-function getBadgeVariant(label: string): BadgeVariant {
+function getBadgeVariant(label: string): DocsBadgeVariant {
   if (label === 'Veto' || label === 'ESCALATE_TO_HUMAN') {
     return 'danger';
   }
@@ -81,7 +81,7 @@ export function RuleIndexTable({ source, locale = 'en' }: RuleIndexTableProps) {
                 <code>{row.meta}</code>
               </TableCell>
               <TableCell className="px-3.5 py-2.5">
-                <Badge text={row.badgeOrAction} variant={getBadgeVariant(row.badgeOrAction)} />
+                <DocsBadge text={row.badgeOrAction} variant={getBadgeVariant(row.badgeOrAction)} />
               </TableCell>
               <TableCell className="px-3.5 py-2.5">
                 <code>{row.scopeOrLanguages}</code>

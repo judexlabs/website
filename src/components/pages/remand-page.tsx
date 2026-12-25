@@ -185,7 +185,7 @@ export function RemandPage({ locale }: RemandPageProps) {
               const pillarCopy = dict.capabilities.pillars[pillar.code];
 
               return (
-                <Card key={pillar.code} size="sm">
+                <Card key={pillar.code}>
                   <CardHeader>
                     <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
                       {pillarCopy.badge}

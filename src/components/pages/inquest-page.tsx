@@ -102,7 +102,7 @@ export function InquestPage({ locale }: InquestPageProps) {
 
           <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
             {dict.philosophy.pillars.map((pillar) => (
-              <Card key={pillar.index} size="sm">
+              <Card key={pillar.index}>
                 <CardHeader>
                   <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
                     {pillar.index}
@@ -301,7 +301,6 @@ export function InquestPage({ locale }: InquestPageProps) {
                 return (
                   <Card
                     key={tier.title}
-                    size="sm"
                     className={cn(
                       'flex flex-col justify-between',
                       isHighlight && 'ring-foreground/20',

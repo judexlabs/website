@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { SearchDialog, type PagefindModule } from './search-dialog';
-import { normalizePagefindUrl } from './search-helpers';
+import { normalizeSafeDocsUrl } from '@/components/rubric/docs/search-helpers';
 
 afterEach(() => {
   cleanup();
@@ -187,9 +187,9 @@ describe('SearchDialog', () => {
     expect(attempts).toBe(1);
   });
 
-  it('collapses protocol-relative leading slashes in normalizePagefindUrl', () => {
-    expect(normalizePagefindUrl('//evil.example/foo')).toBe('/evil.example/foo');
-    expect(normalizePagefindUrl('///docs/remand/index.html#intro')).toBe('/docs/remand#intro');
+  it('collapses protocol-relative leading slashes in normalizeSafeDocsUrl', () => {
+    expect(normalizeSafeDocsUrl('//evil.example/foo')).toBe('/evil.example/foo');
+    expect(normalizeSafeDocsUrl('///docs/remand/index.html#intro')).toBe('/docs/remand#intro');
   });
 
   it('shows localized empty-results status when no documents match the active locale', async () => {
