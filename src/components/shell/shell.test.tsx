@@ -1,8 +1,11 @@
+import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { SITE_CONFIG } from '@/config/site';
 import { buildPageHead } from '@/lib/head';
 import { THEME_STORAGE_KEY } from '@/lib/theme-state';
+import { routeTree } from '@/routeTree.gen';
 import { CopyButton } from './copy-button';
 import { JudexMark } from './judex-mark';
 import { LocaleSwitcher } from './locale-switcher';
@@ -97,7 +100,7 @@ describe('buildPageHead', () => {
     expect(ogLocale && 'content' in ogLocale ? ogLocale.content : undefined).toBe('zh_CN');
   });
 
-  it('adds robots noindex and omits hreflang alternates on 404', () => {
+  it('adds robots noindex and omits canonical and hreflang alternates on 404', () => {
     const head = buildPageHead({
       title: '404 — Page Not Found | Judex Labs',
       description: 'Page not found.',
@@ -111,7 +114,7 @@ describe('buildPageHead', () => {
     const canonical = head.links.find((link) => link.rel === 'canonical');
 
     expect(robots && 'content' in robots ? robots.content : undefined).toBe('noindex');
-    expect(canonical?.href).toBe('https://judexlabs.com/404');
+    expect(canonical).toBeUndefined();
     expect(alternates).toEqual([]);
   });
 });
@@ -334,5 +337,28 @@ describe('NotFoundView', () => {
     expect(screen.getByRole('heading', { name: '页面未找到' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '返回首页' }).getAttribute('href')).toBe('/zh-cn');
     expect(screen.getByRole('link', { name: '文档' }).getAttribute('href')).toBe('/zh-cn/docs');
+  });
+
+  it('emits noindex and localized 404 title without canonical or hreflang for unmatched routes', async () => {
+    for (const [path, expectedTitle] of [
+      ['/missing', '404 — Page Not Found | Judex Labs'],
+      ['/zh-cn/missing', '404 — 页面未找到 | Judex Labs'],
+    ] as const) {
+      const router = createRouter({
+        routeTree,
+        history: createMemoryHistory({ initialEntries: [path] }),
+      });
+
+      await router.load();
+
+      const html = renderToString(<RouterProvider router={router} />);
+      const head = html.match(/<head>[\s\S]*?<\/head>/)?.[0] ?? '';
+
+      expect(head).toContain(`<title>${expectedTitle}</title>`);
+      expect(head.match(/<title[^>]*>/g)).toHaveLength(1);
+      expect(head).toContain('<meta name="robots" content="noindex"/>');
+      expect(head).not.toContain('rel="canonical"');
+      expect(head).not.toContain('rel="alternate"');
+    }
   });
 });

@@ -21,7 +21,6 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'color-scheme', content: 'light dark' },
-      { title: 'Judex Labs' },
     ],
     links: [
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -35,7 +34,34 @@ export const Route = createRootRoute({
 });
 
 function RootShell({ children }: { readonly children: ReactNode }) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { pathname, isNotFound, hasRouteTitle, hasRobotsMeta } = useRouterState({
+    select: (state) => {
+      const matches = state.matches;
+      const notFound = matches.some(
+        (match) => match.status === 'notFound' || match._notFound === true,
+      );
+      const routeHasTitle = matches.some(
+        (match) =>
+          match.routeId !== '__root__' &&
+          match.status === 'success' &&
+          !match._notFound &&
+          (match.meta?.some((entry) => Boolean(entry && 'title' in entry && entry.title)) ?? false),
+      );
+      const routeHasRobots = matches.some(
+        (match) =>
+          match.meta?.some((entry) =>
+            Boolean(entry && 'name' in entry && entry.name === 'robots'),
+          ) ?? false,
+      );
+
+      return {
+        pathname: state.location.pathname,
+        isNotFound: notFound,
+        hasRouteTitle: routeHasTitle,
+        hasRobotsMeta: routeHasRobots,
+      };
+    },
+  });
   const locale = getLocaleFromPath(pathname);
   const htmlLang = getHtmlLang(locale);
   const dict = getCommonDictionary(locale);
@@ -50,6 +76,9 @@ function RootShell({ children }: { readonly children: ReactNode }) {
       <head>
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
+        {isNotFound && !hasRobotsMeta && <meta name="robots" content="noindex" />}
+        {isNotFound && !hasRouteTitle && <title>{dict.notFound.metaTitle}</title>}
+        {!isNotFound && !hasRouteTitle && <title>{dict.brandName}</title>}
       </head>
       <body className="flex min-h-svh flex-col bg-background text-foreground antialiased">
         <ThemeProvider>

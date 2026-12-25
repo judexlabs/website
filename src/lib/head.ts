@@ -67,16 +67,14 @@ export function buildPageHead({
     { name: 'twitter:image', content: ogImageUrl },
   ];
 
-  const links = [
-    { rel: 'canonical', href: canonicalUrl },
-    ...(noindex
-      ? []
-      : [
-          { rel: 'alternate', hrefLang: 'en', href: alternates.en },
-          { rel: 'alternate', hrefLang: 'zh-Hans', href: alternates.zhHans },
-          { rel: 'alternate', hrefLang: 'x-default', href: alternates.xDefault },
-        ]),
-  ];
+  const links = noindex
+    ? []
+    : [
+        { rel: 'canonical', href: canonicalUrl },
+        { rel: 'alternate', hrefLang: 'en', href: alternates.en },
+        { rel: 'alternate', hrefLang: 'zh-Hans', href: alternates.zhHans },
+        { rel: 'alternate', hrefLang: 'x-default', href: alternates.xDefault },
+      ];
 
   const scripts = [buildOrganizationJsonLd(), ...jsonLd].map((entry) => ({
     type: 'application/ld+json',
