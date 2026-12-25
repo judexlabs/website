@@ -257,7 +257,8 @@ describe('HTML metadata, portal entry routes, and 404 hygiene', () => {
     const chromeStoreUrl = SITE_CONFIG.stores.chrome.url ?? '';
     const home = readRouteHtml('/');
 
-    expect(home).toContain('The ruthless judge for the AI Agent era.');
+    expect(home).toContain('Quality and taste infrastructure for the AI era.');
+    expect(home).toContain(`href="${SITE_CONFIG.charterUrl}"`);
     expect(home).toContain('href="https://docket.judexlabs.com"');
     expect(home).toContain('href="/remand"');
     expect(home).toContain('href="/inquest"');

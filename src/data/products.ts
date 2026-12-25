@@ -145,18 +145,18 @@ export function getPhilosophyPillars(locale: Locale): readonly PhilosophyPillar[
     return [
       {
         index: '01',
-        title: '确定性先于概率性',
-        body: '在向 LLM 征询意见前，先以毫秒级速度运行零 Token、基于规范的检查。',
+        title: '确定性硬证据筑底',
+        body: '凡是能通过规范、真实 DOM、git diff、AST 与密码学哈希在毫秒级零 Token 判明的事实与硬伤，绝不交给大模型猜测。',
       },
       {
         index: '02',
-        title: '锚定真实运行环境',
-        body: '基于真实的 localhost 标签页、git diff、工作区树哈希与可溯源外部证据进行校验，而非凭空猜测。',
+        title: '锚定证据的对抗式评审',
+        body: '高阶商业判断、审美品味与语义质量必须站在硬证据之上，拒绝“好好先生”式夸夸，输出诚实、可执行的纠偏方案。',
       },
       {
         index: '03',
-        title: '开放协议，零追踪隐私',
-        body: '采用 MIT 与 Apache-2.0 协议、本地回环 MCP 桥接与本地优先工作流，绝不采集 Judex Labs 追踪遥测。',
+        title: '人类品味主权与诚实伦理',
+        body: '基础设施守底线、露盲区，绝不搞算法审美独裁；坚持开放标准、诚实定价（零边际成本本地能力绝不收伪月租）与零行为追踪。',
       },
     ];
   }
@@ -164,18 +164,18 @@ export function getPhilosophyPillars(locale: Locale): readonly PhilosophyPillar[
   return [
     {
       index: '01',
-      title: 'Deterministic before Probabilistic',
-      body: 'Run zero-token, spec-backed checks in milliseconds before asking an LLM for opinion.',
+      title: 'Deterministic Hard Evidence First',
+      body: 'Anything provable in milliseconds at zero tokens — via specs, live DOMs, git diffs, ASTs, or cryptographic hashes — is never delegated to an LLM guess.',
     },
     {
       index: '02',
-      title: 'Grounded in Real Environments',
-      body: 'Verify against real localhost tabs, git diffs, workspace tree hashes, and attributed external exhibits instead of synthetic guesses.',
+      title: 'Evidence-Anchored Adversarial Critique',
+      body: 'Higher-order product, aesthetic, and semantic judgment stands on hard evidence — rejecting empty flattery in favor of honest, actionable corrections.',
     },
     {
       index: '03',
-      title: 'Open Protocols, Zero-Tracking Privacy',
-      body: 'MIT and Apache-2.0 protocols, loopback MCP bridges, and local-first workflows with zero Judex Labs tracking telemetry.',
+      title: 'Human Taste Sovereignty & Honest Ethics',
+      body: 'Infrastructure guards the floor without algorithmic dictatorship. Open standards, cost-honest pricing with zero local pseudo-rent, and zero behavioral tracking.',
     },
   ];
 }

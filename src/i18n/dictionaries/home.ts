@@ -19,6 +19,7 @@ export interface HomeDictionary {
   };
   readonly philosophy: {
     readonly heading: string;
+    readonly readCharter: string;
   };
   readonly docs: {
     readonly heading: string;
@@ -33,23 +34,24 @@ export interface HomeDictionary {
 
 export const HOME_DICTIONARY: Readonly<Record<Locale, HomeDictionary>> = {
   en: {
-    metaTitle: 'Judex Labs — Deterministic verification for the AI Agent era',
+    metaTitle: 'Judex Labs — Quality and taste infrastructure for the AI era',
     metaDescription:
-      'Deterministic falsification, verification gating, and live-DOM inspection across Docket, Remand, and Inquest — built for engineers and AI coding agents.',
+      'Codifying master-craft standards and engineering rigor across Docket, Remand, and Inquest — quality and taste infrastructure for serious builders and AI coding agents.',
     hero: {
-      heading: 'The ruthless judge for the AI Agent era.',
-      lead: 'AI coding agents collapsed the cost of generating ideas, code, and interfaces — making unverified output the real bottleneck. Judex Labs builds deterministic verification gates across the full loop: before code, at the gate, and in the browser.',
+      heading: 'Quality and taste infrastructure for the AI era.',
+      lead: 'AI collapsed the cost of generating ideas, code, and interfaces — while pulling outputs toward mean-reversion slop. Judex Labs codifies master-craft standards into executable infrastructure across idea falsification, verification gates, and live-DOM inspection so serious builders ship extraordinary work on the first pass.',
       exploreProducts: 'Explore Products',
       readDocs: 'Read Documentation',
-      metaLine: `Docket · Remand ${SITE_CONFIG.remandVersion} · Inquest ${SITE_CONFIG.version} · Zero Judex Labs tracking`,
+      metaLine: `Docket · Remand ${SITE_CONFIG.remandVersion} · Inquest ${SITE_CONFIG.version} · Open standards · Zero tracking`,
     },
     products: {
-      heading: 'Three gates across the engineering loop.',
-      lead: 'Every stage pairs deterministic, spec-backed verification with open machine-readable contracts for developers and coding agents.',
+      heading: 'Three standards across the builder loop.',
+      lead: 'Software and digital products are our first proving ground — pairing deterministic hard evidence with open, machine-readable contracts for serious builders and coding agents.',
       docsLabel: 'Docs',
     },
     philosophy: {
-      heading: 'Evidence first. Opinion second.',
+      heading: 'Strict on the work. Built for the builder.',
+      readCharter: 'Read the Charter',
     },
     docs: {
       heading: 'Complete documentation & agent indexes live at judexlabs.com/docs.',
@@ -63,23 +65,24 @@ export const HOME_DICTIONARY: Readonly<Record<Locale, HomeDictionary>> = {
     },
   },
   'zh-cn': {
-    metaTitle: 'Judex Labs — 面向 AI Agent 时代的确定性验证基础设施',
+    metaTitle: 'Judex Labs — AI 时代的质量与品味基础设施',
     metaDescription:
-      '横跨 Docket、Remand 与 Inquest 的确定性证伪、验证门禁与实时 DOM 审计体系——为人类工程师与 AI 编码 Agent 打造。',
+      '横跨 Docket、Remand 与 Inquest 将大师级标准与工程纪律编码为可执行系统——面向严肃建造者与 AI 编码 Agent 的质量与品味基础设施。',
     hero: {
-      heading: '面向 AI Agent 时代的冷酷裁判。',
-      lead: 'AI 编码 Agent 极大降低了生成创意、代码与界面的成本，使未经验证的产出成为真正的瓶颈。Judex Labs 在完整工程闭环中构建确定性验证门禁：编码之前、交付门禁与浏览器实景。',
+      heading: 'AI 时代的质量与品味基础设施。',
+      lead: 'AI 把生成创意、代码与界面的成本压到了地板，却天然把产出拉向均值平庸。Judex Labs 将大师级的标准、品味与工程纪律编码为可执行基础设施，贯通想法证伪、交付门禁与浏览器实景，帮助严肃的建造者与精干团队借助 AI 一次性交付经得起世界检验的作品。',
       exploreProducts: '探索产品',
       readDocs: '阅读文档',
-      metaLine: `Docket · Remand ${SITE_CONFIG.remandVersion} · Inquest ${SITE_CONFIG.version} · 零 Judex Labs 追踪`,
+      metaLine: `Docket · Remand ${SITE_CONFIG.remandVersion} · Inquest ${SITE_CONFIG.version} · 开放标准 · 零追踪`,
     },
     products: {
-      heading: '贯穿工程闭环的三道门禁。',
-      lead: '每个阶段都将基于规范的确定性验证与开放、机器可读的契约结合，同时服务开发者与编码 Agent。',
+      heading: '贯穿造物闭环的三道精密标尺。',
+      lead: '软件与数字产品是我们的第一战场——每一环都将确定性硬证据与开放、机器可读的契约结合，同时服务严肃建造者与编码 Agent。',
       docsLabel: '文档',
     },
     philosophy: {
-      heading: '证据优先，观点其次。',
+      heading: '对产出极度严苛，立场始终托举创作者。',
+      readCharter: '阅读组织宪章',
     },
     docs: {
       heading: '完整文档与 Agent 索引统一托管于 judexlabs.com/docs。',
@@ -104,8 +107,8 @@ export function getHomeDictionary(
 
   const metaLine =
     locale === 'zh-cn'
-      ? `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · 零 Judex Labs 追踪`
-      : `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · Zero Judex Labs tracking`;
+      ? `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · 开放标准 · 零追踪`
+      : `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · Open standards · Zero tracking`;
 
   return {
     ...base,

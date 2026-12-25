@@ -2,6 +2,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react';
 import { useLiveVersions } from '@/components/shell/versions-provider';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import { SITE_CONFIG } from '@/config/site';
 import { getPhilosophyPillars, getPortalProducts } from '@/data/products';
 import { getCommonDictionary } from '@/i18n/dictionaries/common';
 import { getHomeDictionary } from '@/i18n/dictionaries/home';
@@ -21,6 +22,7 @@ export function HomePage({ locale }: HomePageProps) {
   const pillars = getPhilosophyPillars(locale);
   const docsHref = toDocsPath('', locale);
   const privacyHref = toSitePath('/privacy', locale);
+  const charterHref = locale === 'zh-cn' ? SITE_CONFIG.charterZhUrl : SITE_CONFIG.charterUrl;
 
   return (
     <div data-pagefind-body className="flex flex-col">
@@ -167,13 +169,23 @@ export function HomePage({ locale }: HomePageProps) {
         className="scroll-mt-20 bg-background"
       >
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <div className="max-w-2xl">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2
               id="philosophy-heading"
               className="text-2xl font-semibold tracking-[-0.02em] text-foreground text-balance sm:text-3xl"
             >
               {dict.philosophy.heading}
             </h2>
+            <a
+              href={charterHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <span>{dict.philosophy.readCharter}</span>
+              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+              <span className="sr-only"> {common.nav.externalHint}</span>
+            </a>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-8 border-t border-border pt-8 md:grid-cols-3">

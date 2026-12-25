@@ -69,6 +69,8 @@ export const SITE_CONFIG = {
   docsIsFallback: false,
   privacyUrl: `${SITE_URL}/privacy`,
   privacyExtensionUrl: `${SITE_URL}/privacy/inquest`,
+  charterUrl: 'https://github.com/judexlabs/.github/blob/release/CHARTER.md',
+  charterZhUrl: 'https://github.com/judexlabs/.github/blob/release/CHARTER.zh-CN.md',
   githubOrgUrl: 'https://github.com/judexlabs',
   mcpRepoUrl: MCP_REPO_URL,
   mcpInstallUrl: MCP_INSTALL_URL,
