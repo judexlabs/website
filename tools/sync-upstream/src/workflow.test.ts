@@ -5,7 +5,9 @@ import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 const WORKFLOW_PATH = path.join(REPO_ROOT, '.github', 'workflows', 'sync-upstream.yml');
+const CI_WORKFLOW_PATH = path.join(REPO_ROOT, '.github', 'workflows', 'ci.yml');
 const WORKFLOW_TEXT = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+const CI_WORKFLOW_TEXT = fs.readFileSync(CI_WORKFLOW_PATH, 'utf8');
 
 function extractTopLevelBlock(yamlText: string, key: string) {
   const lines = yamlText.replace(/\r\n/g, '\n').split('\n');
@@ -102,31 +104,30 @@ function extractAllRunScripts(yamlText: string) {
   return scripts;
 }
 
-describe('website sync-upstream workflow contract', () => {
-  it('configures exact triggers without pull_request and per-source non-canceling concurrency', () => {
+describe('unified CI and sync-upstream workflow contracts', () => {
+  it('runs frozen install, build, check, and test in ci.yml', () => {
+    expect(CI_WORKFLOW_TEXT).toContain('pnpm install --frozen-lockfile');
+    expect(CI_WORKFLOW_TEXT).toContain('pnpm build');
+    expect(CI_WORKFLOW_TEXT).toContain('pnpm check');
+    expect(CI_WORKFLOW_TEXT).toContain('pnpm test');
+  });
+
+  it('configures exact triggers without pull_request or docket, and per-source non-canceling concurrency', () => {
     const onBlock = extractTopLevelBlock(WORKFLOW_TEXT, 'on');
     const concurrencyBlock = extractTopLevelBlock(WORKFLOW_TEXT, 'concurrency');
 
     expect(onBlock).toContain('repository_dispatch:');
-
     expect(onBlock).toContain('- upstream-manifest-updated');
-
     expect(onBlock).toContain('schedule:');
-
     expect(onBlock).toContain("- cron: '0 2 * * 1'");
-
     expect(onBlock).toContain('workflow_dispatch:');
-
     expect(onBlock).toContain('source:');
-
     expect(onBlock).toContain('allow_downgrade:');
-
+    expect(onBlock).not.toContain('- docket');
     expect(onBlock).not.toMatch(/^\s*pull_request:/m);
 
     expect(concurrencyBlock).toContain('github.event.client_payload.sourceId');
-
     expect(concurrencyBlock).toContain('inputs.source');
-
     expect(concurrencyBlock).toContain('cancel-in-progress: false');
   });
 
@@ -139,23 +140,15 @@ describe('website sync-upstream workflow contract', () => {
     );
 
     expect(tokenStep).toContain('app-id: ${{ vars.DOCS_SYNC_APP_ID }}');
-
     expect(tokenStep).toContain('private-key: ${{ secrets.DOCS_SYNC_APP_PRIVATE_KEY }}');
-
     expect(tokenStep).toContain('owner: judexlabs');
-
     expect(tokenStep).toContain('repositories: ${{ github.event.repository.name }}');
-
     expect(tokenStep).toContain('permission-contents: write');
-
     expect(tokenStep).toContain('permission-pull-requests: write');
-
     expect(tokenStep).toContain('permission-issues: write');
 
     expect(checkoutStep).toContain('uses: actions/checkout@v7');
-
     expect(checkoutStep).toContain('ref: release');
-
     expect(checkoutStep).toContain('persist-credentials: false');
   });
 
@@ -164,21 +157,16 @@ describe('website sync-upstream workflow contract', () => {
     const staleStep = extractStepBlock(WORKFLOW_TEXT, 'Check stale upstream-sync PRs');
 
     expect(labelsStep).toContain('upstream-sync');
-
     expect(labelsStep).toContain('docs-drift');
-
     expect(labelsStep).toContain('stale-drift');
 
     expect(staleStep).toContain("if: always() && github.event_name == 'schedule'");
-
     expect(staleStep).toContain('findStaleSyncPrNumbers');
-
     expect(staleStep).toContain('stale-drift');
-
     expect(staleStep).toContain('GITHUB_STEP_SUMMARY');
   });
 
-  it('invokes website CLI flags verbatim, protects sync-state and full branch history, stays <= 500 lines, and opens PRs on failing tests', () => {
+  it('uses unified CLI flags, runs build/check/test, protects sync-state and full branch history, and omits docket polling', () => {
     const syncStep = extractStepBlock(WORKFLOW_TEXT, 'Sync upstream snapshots and update PRs');
 
     expect(WORKFLOW_TEXT.replace(/\r\n/g, '\n').trimEnd().split('\n').length).toBeLessThanOrEqual(
@@ -186,55 +174,24 @@ describe('website sync-upstream workflow contract', () => {
     );
 
     expect(syncStep).toContain('GITHUB_TOKEN: ${{ github.token }}');
-
-    expect(syncStep).toContain('--source inquest-extension --from-file');
-
-    expect(syncStep).toContain('--sha256');
-
-    expect(syncStep).toContain('--source "${SOURCE_ID}" --repo');
-
-    expect(syncStep).toContain('json_get "${EVENT_FILE}" repo "judexlabs/${SOURCE_ID}"');
-
-    expect(syncStep).toContain('--tag');
-
-    expect(syncStep).toContain('--asset');
-
+    expect(syncStep).toContain('node tools/sync-upstream/src/cli.ts --ingest --from-event');
+    expect(syncStep).toContain('node tools/sync-upstream/src/cli.ts --poll-public --source');
     expect(syncStep).toContain('--allow-downgrade');
-
-    expect(syncStep).not.toContain('--from-event');
-
-    expect(syncStep).not.toContain('--poll-public');
-
+    expect(syncStep).not.toContain('docket');
     expect(syncStep).not.toContain('sync-state.json');
-
     expect(syncStep).toContain('git add -- "${SNAPSHOT_FILE}"');
 
     expect(syncStep).toContain('set +e');
-
     expect(syncStep).toContain('pnpm build');
-
+    expect(syncStep).toContain('pnpm check');
     expect(syncStep).toContain('pnpm test');
-
     expect(syncStep).toContain('docs-drift');
 
+    expect(syncStep).toContain('classifyBranchHistory');
     expect(syncStep).toContain('decideBranchAction');
-
     expect(syncStep).toContain('buildSyncPrBody');
-
     expect(syncStep).toContain('repos/${REPO}/compare/release...${BRANCH}');
-
-    expect(syncStep).toContain('isBot(tip?.author)');
-
-    expect(syncStep).toContain('isBot(tip?.committer)');
-
-    expect(syncStep).toContain('commits.length >= aheadBy');
-
-    expect(syncStep).toContain('commits.every((c) => isBot(c?.author) && isBot(c?.committer))');
-
-    expect(syncStep).toContain('"non-bot-history"');
-
     expect(syncStep).toContain('--force-with-lease="refs/heads/${BRANCH}:${EXPECTED_REMOTE_SHA}"');
-
     expect(syncStep).not.toMatch(/git(?:_auth)?\s+push[^\n]*(?:--force(?![\w-])|\s-f(?![\w-]))/);
   });
 
@@ -263,6 +220,46 @@ describe('website sync-upstream workflow contract', () => {
 
     for (const { step, status, stderr } of syntaxChecks) {
       expect(status, `bash -n failed for step "${step}": ${stderr}`).toBe(0);
+    }
+  });
+
+  it('contains zero private-repo or local-path literals in public sync artifacts', () => {
+    const privateRepoRe = new RegExp(
+      `${['judexlabs', 'inquest'].join('/')}(?!(?:-mcp|-protocol)(?=$|[^a-zA-Z0-9_-]))`,
+      'i',
+    );
+
+    const forbidden = [
+      ['', 'Users', ''].join('/'),
+      ['', 'home', ''].join('/'),
+      ['file:..', ''].join(''),
+      ['@judexlabs', 'inquest-extension'].join('/'),
+      ['@judexlabs', 'inquest-core'].join('/'),
+      ['litingyes', 'judex'].join('/'),
+    ];
+
+    const files = [
+      ['sync-upstream.yml', WORKFLOW_TEXT],
+      ['ci.yml', CI_WORKFLOW_TEXT],
+      ...[
+        'canonical.ts',
+        'cli.ts',
+        'pr-sync.ts',
+        'schema-types.ts',
+        'schema.ts',
+        'semver.ts',
+        'sync.ts',
+      ].map(
+        (name) => [name, fs.readFileSync(path.join(import.meta.dirname, name), 'utf8')] as const,
+      ),
+    ] as const;
+
+    for (const [label, text] of files) {
+      expect(privateRepoRe.test(text), `${label} must not reference private repo`).toBe(false);
+
+      for (const token of forbidden) {
+        expect(text.toLowerCase().includes(token.toLowerCase()), `${label}: ${token}`).toBe(false);
+      }
     }
   });
 });

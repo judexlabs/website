@@ -1,5 +1,76 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { buildSyncPrBody, decideBranchAction, findStaleSyncPrNumbers } from './pr-sync.ts';
+import {
+  buildSyncPrBody,
+  classifyBranchHistory,
+  decideBranchAction,
+  findStaleSyncPrNumbers,
+} from './pr-sync.ts';
+
+describe('classifyBranchHistory', () => {
+  const botLogin = 'judexlabs-docs-sync[bot]';
+
+  it('returns botLogin only when tip and full compare history are bot-authored', () => {
+    expect(
+      classifyBranchHistory(
+        {
+          commit: {
+            author: { login: botLogin },
+            committer: { login: 'JudexLabs-Docs-Sync[bot]' },
+          },
+        },
+        {
+          ahead_by: 2,
+          commits: [
+            { author: { login: botLogin }, committer: { login: botLogin } },
+            { author: { login: botLogin }, committer: { login: botLogin } },
+          ],
+        },
+        botLogin,
+      ),
+    ).toBe(botLogin);
+  });
+
+  it('returns non-bot-history on human commits, truncated compare lists, or missing logins', () => {
+    const botTip = {
+      commit: { author: { login: botLogin }, committer: { login: botLogin } },
+    };
+
+    expect(
+      classifyBranchHistory(
+        botTip,
+        {
+          ahead_by: 2,
+          commits: [
+            { author: { login: 'alice' }, committer: { login: 'alice' } },
+            { author: { login: botLogin }, committer: { login: botLogin } },
+          ],
+        },
+        botLogin,
+      ),
+    ).toBe('non-bot-history');
+
+    expect(
+      classifyBranchHistory(
+        botTip,
+        {
+          ahead_by: 2,
+          commits: [{ author: { login: botLogin }, committer: { login: botLogin } }],
+        },
+        botLogin,
+      ),
+    ).toBe('non-bot-history');
+
+    expect(
+      classifyBranchHistory(
+        { commit: { author: { login: botLogin }, committer: { login: 'web-flow' } } },
+        { ahead_by: 1, commits: [{ author: { login: botLogin }, committer: { login: botLogin } }] },
+        botLogin,
+      ),
+    ).toBe('non-bot-history');
+
+    expect(classifyBranchHistory(botTip, { ahead_by: 0, commits: [] }, '')).toBe('non-bot-history');
+  });
+});
 
 describe('decideBranchAction', () => {
   it('returns create when the branch does not exist', () => {
@@ -77,7 +148,7 @@ describe('decideBranchAction', () => {
 });
 
 describe('buildSyncPrBody', () => {
-  it('includes version transition and optional changelog and release URLs when tests pass', () => {
+  it('includes version transition, unified verification command, and optional HTTPS URLs when tests pass', () => {
     const body = buildSyncPrBody({
       sourceId: 'inquest-mcp',
       fromVersion: '0.3.0',
@@ -90,9 +161,7 @@ describe('buildSyncPrBody', () => {
     });
 
     expect(body).toContain('inquest-mcp');
-
     expect(body).toContain('0.3.0');
-
     expect(body).toContain('0.4.0');
 
     expect(body).toContain(
@@ -103,31 +172,27 @@ describe('buildSyncPrBody', () => {
       'https://github.com/judexlabs/inquest-mcp/releases/tag/@judexlabs/inquest-mcp@0.4.0',
     );
 
+    expect(body).toContain('pnpm build && pnpm check && pnpm test');
     expect(body).toContain('passed');
-
     expect(body).not.toContain('docs-drift');
   });
 
-  it('omits changelog and release URL lines when not supplied', () => {
+  it('omits non-HTTPS or missing changelog and release URL lines', () => {
     const body = buildSyncPrBody({
       sourceId: 'inquest-extension',
       fromVersion: '0.3.0',
       toVersion: '0.3.1',
+      changelogUrl: 'http://insecure.example/changelog',
+      releaseUrl: 'https://example.com/has(parens)',
       testsPassed: true,
     });
 
     expect(body).toContain('inquest-extension');
-
-    expect(body).toContain('0.3.0');
-
-    expect(body).toContain('0.3.1');
-
     expect(body).not.toContain('Changelog:');
-
     expect(body).not.toContain('Release:');
   });
 
-  it('includes docs-drift notice and failure excerpt when tests fail', () => {
+  it('includes docs-drift notice, unified command, and failure excerpt when tests fail', () => {
     const body = buildSyncPrBody({
       sourceId: 'remand',
       fromVersion: '0.1.0',
@@ -137,11 +202,9 @@ describe('buildSyncPrBody', () => {
     });
 
     expect(body).toContain('failed');
-
+    expect(body).toContain('pnpm build && pnpm check && pnpm test');
     expect(body).toContain('docs-drift');
-
     expect(body).toContain('FAIL src/test/upstream-parity.test.ts');
-
     expect(body).toContain('AssertionError: expected 15 to be 16');
   });
 });
@@ -179,7 +242,6 @@ describe('findStaleSyncPrNumbers', () => {
     ];
 
     expect(findStaleSyncPrNumbers(prs, nowMs)).toEqual([7, 12]);
-
     expect(findStaleSyncPrNumbers(prs, nowMs, 3)).toEqual([7, 12, 15]);
   });
 });

@@ -2,6 +2,16 @@ export type BranchAction = 'create' | 'reset-bot-branch' | 'append-commit' | 'co
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MAX_FAILURE_EXCERPT_CHARS = 3500;
+const VERIFY_COMMAND_LABEL = 'pnpm build && pnpm check && pnpm test';
+
+interface CommitActorShape {
+  readonly login?: unknown;
+}
+
+interface BranchCommitShape {
+  readonly author?: CommitActorShape | null;
+  readonly committer?: CommitActorShape | null;
+}
 
 function normalizeHttpsUrl(value: string | undefined) {
   if (!value) {
@@ -21,6 +31,35 @@ function normalizeHttpsUrl(value: string | undefined) {
   } catch {
     return undefined;
   }
+}
+
+export function classifyBranchHistory(
+  branchData: { readonly commit?: BranchCommitShape | null },
+  compareData: { readonly ahead_by?: unknown; readonly commits?: unknown },
+  botLogin: string,
+) {
+  const normalizedBot = botLogin.trim().toLowerCase();
+  const isBot = (actor: CommitActorShape | null | undefined) =>
+    typeof actor?.login === 'string' && actor.login.trim().toLowerCase() === normalizedBot;
+
+  const tip = branchData.commit;
+  const commits = Array.isArray(compareData.commits)
+    ? (compareData.commits as readonly BranchCommitShape[])
+    : null;
+
+  const aheadBy = typeof compareData.ahead_by === 'number' ? compareData.ahead_by : NaN;
+
+  const allBot =
+    normalizedBot.length > 0 &&
+    isBot(tip?.author) &&
+    isBot(tip?.committer) &&
+    commits !== null &&
+    Number.isInteger(aheadBy) &&
+    aheadBy >= 0 &&
+    commits.length >= aheadBy &&
+    commits.every((commit) => isBot(commit.author) && isBot(commit.committer));
+
+  return allBot ? botLogin : 'non-bot-history';
 }
 
 export function decideBranchAction(input: {
@@ -73,7 +112,7 @@ export function buildSyncPrBody(input: {
   lines.push('');
 
   if (input.testsPassed) {
-    lines.push('Contract tests and build: **passed** (`pnpm build && pnpm test`).');
+    lines.push(`Contract tests, lint, and build: **passed** (\`${VERIFY_COMMAND_LABEL}\`).`);
   } else {
     const rawExcerpt = (input.failureExcerpt ?? '').trim();
 
@@ -85,7 +124,7 @@ export function buildSyncPrBody(input: {
           : 'See workflow logs for failure details.';
 
     lines.push(
-      'Contract tests and build: **failed** (`pnpm build && pnpm test`). Applied label `docs-drift`.',
+      `Contract tests, lint, and build: **failed** (\`${VERIFY_COMMAND_LABEL}\`). Applied label \`docs-drift\`.`,
       '',
       '### Failure excerpt',
       '',

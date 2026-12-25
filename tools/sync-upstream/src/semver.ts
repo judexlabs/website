@@ -12,6 +12,10 @@ const SEMVER_RE =
 const NUMERIC_RE = /^\d+$/;
 
 export function parseSemver(input: string) {
+  if (typeof input !== 'string') {
+    throw new TypeError('SemVer value must be a string');
+  }
+
   const match = SEMVER_RE.exec(input);
 
   if (!match) {
