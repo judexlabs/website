@@ -2,4 +2,4 @@ allowBuilds:
   esbuild: true
   workerd: true
 minimumReleaseAgeExclude:
-  - '@judexlabs/remand-lint@0.1.1'
+  - '@judexlabs/remand-lint@0.1.1 || 0.1.2'

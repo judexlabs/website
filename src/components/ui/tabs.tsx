@@ -1,54 +1,81 @@
-import { Tabs as HamurTabs } from '@hamur/ui-react/tabs';
-import type { ComponentPropsWithoutRef } from 'react';
-import { mergeBaseClassName } from '@/lib/utils';
+"use client"
 
-export function Tabs({ className, ...props }: ComponentPropsWithoutRef<typeof HamurTabs.Root>) {
-  return <HamurTabs.Root className={mergeBaseClassName('w-full min-w-0', className)} {...props} />;
-}
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
 
-export function TabsList({
+function Tabs({
   className,
-  activateOnFocus = true,
+  orientation = "horizontal",
   ...props
-}: ComponentPropsWithoutRef<typeof HamurTabs.List>) {
+}: TabsPrimitive.Root.Props) {
   return (
-    <HamurTabs.List
-      activateOnFocus={activateOnFocus}
-      className={mergeBaseClassName(
-        'flex w-full flex-nowrap items-stretch gap-1 overflow-x-auto border-b border-hairline',
-        className,
+    <TabsPrimitive.Root
+      data-slot="tabs"
+      data-orientation={orientation}
+      className={cn(
+        "group/tabs flex gap-2 data-horizontal:flex-col",
+        className
       )}
       {...props}
     />
-  );
+  )
 }
 
-export function TabsTrigger({
+const tabsListVariants = cva(
+  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  {
+    variants: {
+      variant: {
+        default: "bg-muted",
+        line: "gap-1 bg-transparent",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+function TabsList({
   className,
+  variant = "default",
   ...props
-}: ComponentPropsWithoutRef<typeof HamurTabs.Tab>) {
+}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   return (
-    <HamurTabs.Tab
-      className={mergeBaseClassName(
-        "judex-motion-color relative inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center px-3.5 text-sm font-medium whitespace-nowrap text-ink-muted after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b-2 after:border-transparent after:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[active]:text-ink data-[active]:after:border-accent disabled:cursor-not-allowed disabled:opacity-50",
-        className,
+    <TabsPrimitive.List
+      data-slot="tabs-list"
+      data-variant={variant}
+      className={cn(tabsListVariants({ variant }), className)}
+      {...props}
+    />
+  )
+}
+
+function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+  return (
+    <TabsPrimitive.Tab
+      data-slot="tabs-trigger"
+      className={cn(
+        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+        "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
+        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        className
       )}
       {...props}
     />
-  );
+  )
 }
 
-export function TabsContent({
-  className,
-  ...props
-}: ComponentPropsWithoutRef<typeof HamurTabs.Panel>) {
+function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
-    <HamurTabs.Panel
-      className={mergeBaseClassName(
-        'min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-        className,
-      )}
+    <TabsPrimitive.Panel
+      data-slot="tabs-content"
+      className={cn("flex-1 text-sm outline-none", className)}
       {...props}
     />
-  );
+  )
 }
+
+export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

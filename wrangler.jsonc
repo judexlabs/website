@@ -1,9 +1,11 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "judexlabs-website",
+  "main": "./src/server.ts",
   "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
-    "directory": "./dist",
+    "directory": "./dist/client",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
   },
@@ -15,5 +17,8 @@
   ],
   "observability": {
     "enabled": true,
+    "traces": {
+      "enabled": true,
+    },
   },
 }

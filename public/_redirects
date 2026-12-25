@@ -1,1 +1,12 @@
 /privacy/browser-extension /privacy/inquest 301
+/zh-cn/privacy/browser-extension /zh-cn/privacy/inquest 301
+/docs/zh-cn /zh-cn/docs 301
+/docs/zh-cn/* /zh-cn/docs/:splat 301
+/inquest/llms-full.txt /docs/inquest/llms-full.txt 301
+/remand/llms-full.txt /docs/remand/llms-full.txt 301
+/browser-extension/workflows/inquest /docs/inquest/workflows/audit 301
+/browser-extension /docs/inquest 301
+/browser-extension/* /docs/inquest/:splat 301
+/zh-cn/browser-extension/workflows/inquest /zh-cn/docs/inquest/workflows/audit 301
+/zh-cn/browser-extension /zh-cn/docs/inquest 301
+/zh-cn/browser-extension/* /zh-cn/docs/inquest/:splat 301
