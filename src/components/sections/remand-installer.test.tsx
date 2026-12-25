@@ -13,8 +13,16 @@ describe('RemandInstaller', () => {
 
     expect(REMAND_INSTALL_TABS.map((tab) => tab.id)).toEqual(['binary', 'cargo', 'lint', 'mcp']);
 
+    const tabList = screen.getByRole('tablist', { name: 'Remand installation methods' });
+
+    expect(tabList.className.split(/\s+/)).not.toContain('h-8');
+    expect(tabList.className).toContain('group-data-horizontal/tabs:h-auto');
+    expect(tabList.className).toContain('flex-wrap');
+
     for (const tab of REMAND_INSTALL_TABS) {
       const trigger = screen.getByRole('tab', { name: tab.label });
+
+      expect(trigger.className.split(/\s+/)).toContain('h-7');
 
       fireEvent.click(trigger);
 

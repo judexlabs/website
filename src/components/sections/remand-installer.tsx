@@ -20,12 +20,15 @@ export function RemandInstaller({ locale }: RemandInstallerProps) {
     <div className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
       <Tabs defaultValue={DEFAULT_TAB_ID} className="gap-0">
         <div className="border-b border-border bg-muted/40 px-2 py-1.5 sm:px-3">
-          <TabsList aria-label={dict.installer.tabsAria} className="h-8 flex-wrap">
+          <TabsList
+            aria-label={dict.installer.tabsAria}
+            className="min-h-8 max-w-full flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto"
+          >
             {REMAND_INSTALL_TABS.map((tab) => {
               const tabCopy = dict.installer.tabs[tab.id];
 
               return (
-                <TabsTrigger key={tab.id} value={tab.id} className="font-mono text-xs">
+                <TabsTrigger key={tab.id} value={tab.id} className="h-7 px-2 font-mono text-xs">
                   {tabCopy.label}
                 </TabsTrigger>
               );
