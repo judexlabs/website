@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { SECURITY_HEADERS, applySecurityHeaders } from '@/server';
+import server, { SECURITY_HEADERS, applySecurityHeaders } from '@/server';
 
 describe('SECURITY_HEADERS', () => {
   it('defines the three org-standard security headers', () => {
@@ -43,5 +43,28 @@ describe('applySecurityHeaders', () => {
     expect(secured.headers.get('x-content-type-options')).toBe('nosniff');
     expect(secured.headers.get('referrer-policy')).toBe('no-referrer');
     expect(secured.headers.get('x-frame-options')).toBe('SAMEORIGIN');
+  });
+});
+
+describe('server.fetch redirect fallback', () => {
+  it('returns 301 with security headers for redirect targets before invoking TanStack handler', async () => {
+    const response = await server.fetch(
+      new Request('https://judexlabs.com/privacy/browser-extension'),
+    );
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('https://judexlabs.com/privacy/inquest');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+
+    const docsResponse = await server.fetch(
+      new Request('https://docs.judexlabs.com/zh-cn/remand/rules?section=1'),
+    );
+
+    expect(docsResponse.status).toBe(301);
+    expect(docsResponse.headers.get('location')).toBe(
+      'https://judexlabs.com/zh-cn/docs/remand/rules?section=1',
+    );
   });
 });

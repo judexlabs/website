@@ -1,4 +1,5 @@
 import handler from '@tanstack/react-start/server-entry';
+import { resolveRedirect } from '@/lib/redirects';
 
 export const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
   ['x-content-type-options', 'nosniff'],
@@ -24,6 +25,19 @@ export function applySecurityHeaders(response: Response): Response {
 
 export default {
   async fetch(request: Request): Promise<Response> {
+    const redirect = resolveRedirect(new URL(request.url));
+
+    if (redirect !== null) {
+      return applySecurityHeaders(
+        new Response(null, {
+          status: redirect.status,
+          headers: {
+            location: redirect.location,
+          },
+        }),
+      );
+    }
+
     const response = await handler.fetch(request);
 
     return applySecurityHeaders(response);

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
   readThemePreference,
-  resolveMetaColorScheme,
-  resolveThemeColor,
+  resolveIsDark,
+  THEME_INIT_SCRIPT,
   THEME_STORAGE_KEY,
   writeThemePreference,
 } from './theme-state';
@@ -27,18 +27,24 @@ function createMemoryStorage(initialEntries: Record<string, string> = {}) {
 }
 
 describe('theme-state', () => {
-  it('defaults to system on null storage, missing key, unknown values, or throwing getItem', () => {
+  it('uses judex-theme as the unified storage key', () => {
+    expect(THEME_STORAGE_KEY).toBe('judex-theme');
+  });
+
+  it('defaults to system on null storage, missing key, corrupt values, or SecurityError', () => {
     expect(readThemePreference(null)).toBe('system');
     expect(readThemePreference(createMemoryStorage())).toBe('system');
-
     expect(readThemePreference(createMemoryStorage({ [THEME_STORAGE_KEY]: 'sepia' }))).toBe(
+      'system',
+    );
+    expect(readThemePreference(createMemoryStorage({ [THEME_STORAGE_KEY]: '{bad-json' }))).toBe(
       'system',
     );
 
     expect(
       readThemePreference({
         getItem() {
-          throw new Error('storage blocked');
+          throw new DOMException('Blocked by sandbox', 'SecurityError');
         },
       }),
     ).toBe('system');
@@ -56,25 +62,22 @@ describe('theme-state', () => {
     const storage = createMemoryStorage({ [THEME_STORAGE_KEY]: 'dark' });
 
     writeThemePreference('system', storage);
-
     expect(storage.has(THEME_STORAGE_KEY)).toBe(false);
 
     writeThemePreference('light', storage);
-
     expect(storage.getItem(THEME_STORAGE_KEY)).toBe('light');
 
     writeThemePreference('dark', storage);
-
     expect(storage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 
-  it('tolerates null storage and throwing setItem/removeItem without throwing', () => {
+  it('tolerates null storage and SecurityError/quota throws on write', () => {
     const throwingStorage = {
       setItem() {
-        throw new Error('quota exceeded');
+        throw new DOMException('Blocked by sandbox', 'SecurityError');
       },
       removeItem() {
-        throw new Error('storage blocked');
+        throw new DOMException('Blocked by sandbox', 'SecurityError');
       },
     };
 
@@ -83,16 +86,18 @@ describe('theme-state', () => {
     expect(() => writeThemePreference('system', throwingStorage)).not.toThrow();
   });
 
-  it('resolves meta color-scheme values for system, light, and dark', () => {
-    expect(resolveMetaColorScheme('system')).toBe('light dark');
-    expect(resolveMetaColorScheme('light')).toBe('light');
-    expect(resolveMetaColorScheme('dark')).toBe('dark');
+  it('resolves dark mode state for light, dark, and system', () => {
+    expect(resolveIsDark('light', true)).toBe(false);
+    expect(resolveIsDark('dark', false)).toBe(true);
+    expect(resolveIsDark('system', false)).toBe(false);
+    expect(resolveIsDark('system', true)).toBe(true);
   });
 
-  it('resolves browser theme-color hex values for light, dark, and system', () => {
-    expect(resolveThemeColor('light', true)).toBe('#faf9f6');
-    expect(resolveThemeColor('dark', false)).toBe('#0f1013');
-    expect(resolveThemeColor('system', false)).toBe('#faf9f6');
-    expect(resolveThemeColor('system', true)).toBe('#0f1013');
+  it('provides an anti-FOUC inline script wrapped in try/catch toggling .dark and color-scheme', () => {
+    expect(THEME_INIT_SCRIPT).toContain("localStorage.getItem('judex-theme')");
+    expect(THEME_INIT_SCRIPT).toContain('try');
+    expect(THEME_INIT_SCRIPT).toContain('catch');
+    expect(THEME_INIT_SCRIPT).toContain("classList.toggle('dark'");
+    expect(THEME_INIT_SCRIPT).toContain('colorScheme');
   });
 });

@@ -10,7 +10,8 @@ export interface StoreLinkConfig {
 
 export type McpPackageStatus = 'unpublished' | 'published';
 
-const DOCS_URL = 'https://docs.judexlabs.com';
+const SITE_URL = 'https://judexlabs.com';
+const DOCS_URL = `${SITE_URL}/docs`;
 const DOCS_RULES_URL = `${DOCS_URL}/inquest/rules`;
 const MCP_REPO_URL = `https://github.com/${UPSTREAM_INQUEST_MCP.repo}`;
 const MCP_INSTALL_URL = `${MCP_REPO_URL}/blob/release/INSTALL.md`;
@@ -19,11 +20,28 @@ const REMAND_DOCS_URL = `${DOCS_URL}/remand`;
 
 const chromeStore = UPSTREAM_INQUEST_EXTENSION.stores.chrome;
 
+function resolveStoreStatus(raw: string): StoreStatus {
+  if (raw === 'live' || raw === 'review-pending' || raw === 'unlisted') {
+    return raw;
+  }
+
+  throw new Error(`Unsupported Chrome Web Store status "${raw}".`);
+}
+
+function resolveMcpPackageStatus(raw: string | undefined): McpPackageStatus {
+  if (raw === 'published' || raw === 'unpublished') {
+    return raw;
+  }
+
+  return 'unpublished';
+}
+
 export const SITE_CONFIG = {
-  siteUrl: 'https://judexlabs.com',
+  siteUrl: SITE_URL,
+  websiteRepoUrl: 'https://github.com/judexlabs/website',
   docketUrl: 'https://docket.judexlabs.com',
   docketRepoUrl: 'https://github.com/judexlabs/docket',
-  remandUrl: 'https://judexlabs.com/remand',
+  remandUrl: `${SITE_URL}/remand`,
   remandRepoUrl: REMAND_REPO_URL,
   remandDocsUrl: REMAND_DOCS_URL,
   remandDocsRuleUrl: `${REMAND_DOCS_URL}/rules`,
@@ -31,10 +49,11 @@ export const SITE_CONFIG = {
   remandDocsMcpUrl: `${REMAND_DOCS_URL}/mcp`,
   remandInstallScriptUrl: UPSTREAM_REMAND.artifacts.cli.installScriptUrl,
   remandVersion: UPSTREAM_REMAND.artifacts.cli.version,
-  inquestUrl: 'https://judexlabs.com/inquest',
+  remandLintPackageName: UPSTREAM_REMAND.artifacts.lint.name,
+  inquestUrl: `${SITE_URL}/inquest`,
   inquestDocsUrl: `${DOCS_URL}/inquest`,
   docsUrl: DOCS_URL,
-  docsLlmsUrl: `${DOCS_URL}/llms.txt`,
+  docsLlmsUrl: `${SITE_URL}/llms.txt`,
   docsRulesUrl: DOCS_RULES_URL,
   docsRuleGroupUrls: {
     'hard-defects': `${DOCS_RULES_URL}/hard-defects`,
@@ -44,12 +63,16 @@ export const SITE_CONFIG = {
     slop: `${DOCS_RULES_URL}/slop`,
   },
   docsIsFallback: false,
+  privacyUrl: `${SITE_URL}/privacy`,
+  privacyExtensionUrl: `${SITE_URL}/privacy/inquest`,
   githubOrgUrl: 'https://github.com/judexlabs',
   mcpRepoUrl: MCP_REPO_URL,
   mcpInstallUrl: MCP_INSTALL_URL,
   mcpInstallFallbackUrl: UPSTREAM_INQUEST_MCP.install.fallbackInstallUrl,
-  mcpPackageStatus: UPSTREAM_INQUEST_MCP.artifacts.mcp.status as McpPackageStatus,
+  mcpPackageStatus: resolveMcpPackageStatus(UPSTREAM_INQUEST_MCP.artifacts.mcp.status),
   version: UPSTREAM_INQUEST_EXTENSION.version,
+  mcpVersion: UPSTREAM_INQUEST_MCP.artifacts.mcp.version,
+  liveChromeVersion: chromeStore.liveVersion,
   effectiveDate: 'December 23, 2026',
   emails: {
     privacy: 'privacy@judexlabs.com',
@@ -58,9 +81,9 @@ export const SITE_CONFIG = {
   },
   stores: {
     chrome: {
-      status: chromeStore.status as StoreStatus,
+      status: resolveStoreStatus(chromeStore.status),
       url: chromeStore.url,
       liveVersion: chromeStore.liveVersion,
-    } as StoreLinkConfig,
+    } satisfies StoreLinkConfig,
   },
 } as const;

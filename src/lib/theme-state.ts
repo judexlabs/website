@@ -1,64 +1,76 @@
 export type ThemePreference = 'system' | 'light' | 'dark';
 
-export const THEME_STORAGE_KEY = 'judex-website-theme';
+export const THEME_STORAGE_KEY = 'judex-theme';
 
-export function readThemePreference(storage: Pick<Storage, 'getItem'> | null) {
+export const THEME_INIT_SCRIPT = [
+  '(function(){',
+  'var d=document.documentElement;',
+  'var p="system";',
+  'try{var s=localStorage.getItem(\'judex-theme\');if(s==="light"||s==="dark")p=s;}catch(e){}',
+  'var m=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-color-scheme: dark)").matches;',
+  'var k=p==="dark"||(p!=="light"&&m);',
+  "d.classList.toggle('dark',k);",
+  'd.style.colorScheme=k?"dark":"light";',
+  '})();',
+].join('');
+
+export function readThemePreference(storage?: Pick<Storage, 'getItem'> | null): ThemePreference {
   if (storage === null) {
-    return 'system' satisfies ThemePreference;
+    return 'system';
   }
 
   try {
-    const raw = storage.getItem(THEME_STORAGE_KEY);
+    const target = storage ?? (typeof window === 'undefined' ? null : window.localStorage);
+
+    if (target === null) {
+      return 'system';
+    }
+
+    const raw = target.getItem(THEME_STORAGE_KEY);
 
     if (raw === 'light' || raw === 'dark') {
-      return raw satisfies ThemePreference;
+      return raw;
     }
   } catch {
-    return 'system' satisfies ThemePreference;
+    return 'system';
   }
 
-  return 'system' satisfies ThemePreference;
+  return 'system';
 }
 
 export function writeThemePreference(
   pref: ThemePreference,
-  storage: Pick<Storage, 'setItem' | 'removeItem'> | null,
+  storage?: Pick<Storage, 'setItem' | 'removeItem'> | null,
 ) {
   if (storage === null) {
     return;
   }
 
   try {
+    const target = storage ?? (typeof window === 'undefined' ? null : window.localStorage);
+
+    if (target === null) {
+      return;
+    }
+
     if (pref === 'system') {
-      storage.removeItem(THEME_STORAGE_KEY);
+      target.removeItem(THEME_STORAGE_KEY);
     } else {
-      storage.setItem(THEME_STORAGE_KEY, pref);
+      target.setItem(THEME_STORAGE_KEY, pref);
     }
   } catch {
     return;
   }
 }
 
-export function resolveMetaColorScheme(pref: ThemePreference) {
+export function resolveIsDark(pref: ThemePreference, prefersDark: boolean) {
   if (pref === 'light') {
-    return 'light' satisfies 'light dark' | 'light' | 'dark';
+    return false;
   }
 
   if (pref === 'dark') {
-    return 'dark' satisfies 'light dark' | 'light' | 'dark';
+    return true;
   }
 
-  return 'light dark' satisfies 'light dark' | 'light' | 'dark';
-}
-
-export function resolveThemeColor(pref: ThemePreference, prefersDark: boolean) {
-  if (pref === 'light') {
-    return '#faf9f6' satisfies '#faf9f6' | '#0f1013';
-  }
-
-  if (pref === 'dark') {
-    return '#0f1013' satisfies '#faf9f6' | '#0f1013';
-  }
-
-  return (prefersDark ? '#0f1013' : '#faf9f6') satisfies '#faf9f6' | '#0f1013';
+  return prefersDark;
 }
