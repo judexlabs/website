@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '@/config/site';
+import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 
 export type ProductId = 'docket' | 'remand' | 'inquest';
 
@@ -19,6 +20,20 @@ export interface ProductEntry {
   readonly repoLabel: string;
   readonly menuSubtitle: string;
 }
+
+const remandRuleCount = UPSTREAM_REMAND.rules.length;
+const remandStackCount = UPSTREAM_REMAND.supportedStacks.length;
+const remandMcpToolCount = UPSTREAM_REMAND.mcpTools.length;
+const inquestRuleCount = UPSTREAM_INQUEST_MCP.rules.length;
+const inquestMcpToolCount = UPSTREAM_INQUEST_MCP.mcpTools.length;
+const chromeStore = SITE_CONFIG.stores.chrome;
+
+const inquestStatusLabel =
+  chromeStore.status !== 'live'
+    ? `${SITE_CONFIG.version} · Store Review Pending`
+    : chromeStore.liveVersion && chromeStore.liveVersion !== SITE_CONFIG.version
+      ? `${SITE_CONFIG.version} · Chrome Web Store (live ${chromeStore.liveVersion})`
+      : `${SITE_CONFIG.version} · Chrome Web Store`;
 
 export const PRODUCTS: readonly ProductEntry[] = [
   {
@@ -44,11 +59,14 @@ export const PRODUCTS: readonly ProductEntry[] = [
     stageNumber: '02',
     stageLabel: 'At the Gate',
     name: 'Remand',
-    statusLabel: '0.1.0 · MIT',
+    statusLabel: `${SITE_CONFIG.remandVersion} · MIT`,
     tagline: 'Agent-first verification gate.',
-    summary:
-      'Wrap Oxlint, Clippy, Ruff, and golangci-lint with diff-aware Tree-sitter integrity guards, BLAKE3-hashed test receipts, unidirectional entropy ratchets, @judexlabs/remand-lint, and a 5-tool read-only stdio MCP server.',
-    facts: ['35 canonical rules', '4 language stacks', 'BLAKE3 receipts & ratchets'],
+    summary: `Wrap Oxlint, Clippy, Ruff, and golangci-lint with diff-aware Tree-sitter integrity guards, BLAKE3-hashed test receipts, unidirectional entropy ratchets, @judexlabs/remand-lint, and a ${remandMcpToolCount}-tool read-only stdio MCP server.`,
+    facts: [
+      `${remandRuleCount} canonical rules`,
+      `${remandStackCount} language stacks`,
+      'BLAKE3 receipts & ratchets',
+    ],
     href: '/remand',
     external: false,
     primaryCtaLabel: 'Explore Remand',
@@ -62,11 +80,14 @@ export const PRODUCTS: readonly ProductEntry[] = [
     stageNumber: '03',
     stageLabel: 'In the Browser',
     name: 'Inquest',
-    statusLabel: '0.1.0 · Chrome Web Store',
+    statusLabel: inquestStatusLabel,
     tagline: 'Deterministic live-DOM judge.',
-    summary:
-      'Inspect real localhost and authenticated pages in Google Chrome with 14 W3C/WCAG rules, Element Probe, WCAG-guarded Theme Sandbox, optional BYOK AI Critique, and a 10-tool 127.0.0.1 loopback MCP bridge.',
-    facts: ['14 W3C/WCAG rules', 'Zero-token live-DOM audit', '127.0.0.1 loopback MCP'],
+    summary: `Inspect real localhost and authenticated pages in Google Chrome with ${inquestRuleCount} W3C/WCAG & craft rules, Element Probe, WCAG-guarded Theme Sandbox, optional BYOK AI Critique, and a ${inquestMcpToolCount}-tool 127.0.0.1 loopback MCP bridge.`,
+    facts: [
+      `${inquestRuleCount} W3C/WCAG & craft rules`,
+      'Zero-token live-DOM audit',
+      '127.0.0.1 loopback MCP',
+    ],
     href: '/inquest',
     external: false,
     primaryCtaLabel: 'Explore Inquest',

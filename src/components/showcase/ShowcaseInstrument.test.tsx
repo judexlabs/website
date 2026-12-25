@@ -47,7 +47,7 @@ describe('ShowcaseInstrument', () => {
     expect(screen.getByText(/3 VETO/)).toBeTruthy();
     expect(screen.getByText(/1 WARN/)).toBeTruthy();
     expect(screen.getByText(/11ms/)).toBeTruthy();
-    expect(screen.getByText(/14 rules/)).toBeTruthy();
+    expect(screen.getByText(/22 rules/)).toBeTruthy();
 
     for (const badge of ['#1', '#2', '#3', '#4']) {
       expect(screen.getAllByText(badge).length).toBeGreaterThanOrEqual(1);
@@ -182,7 +182,7 @@ describe('ShowcaseInstrument', () => {
 
     expect(viewport.getAttribute('data-fixed')).toBe('false');
     expect(screen.getByText(/inquest_list_tabs/)).toBeTruthy();
-    expect(screen.getByText(/3 VETO · 1 WARN · 11ms · 14 rules/)).toBeTruthy();
+    expect(screen.getByText(/3 VETO · 1 WARN · 11ms · 22 rules/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /02 Patch/ }));
 
@@ -214,7 +214,7 @@ describe('ShowcaseInstrument', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Run Inquest' }));
 
-    expect(screen.getByTestId('inquest-verdict').textContent).toContain('Scanning 14 rules');
+    expect(screen.getByTestId('inquest-verdict').textContent).toContain('Scanning 22 rules');
 
     const panel = screen.getByRole('complementary', { name: 'Inquest findings panel' });
 
@@ -247,7 +247,7 @@ describe('ShowcaseInstrument', () => {
 
     expect(activeBadge.className).toContain('text-ink-muted');
     expect(activeBadge.className).not.toContain('text-pass');
-    expect(screen.getByTestId('mcp-verdict').textContent).toBe('Scanning 14 rules…');
+    expect(screen.getByTestId('mcp-verdict').textContent).toBe('Scanning 22 rules…');
     expect(screen.queryByText(/0 VETO · 0 WARN · VERIFIED/)).toBeNull();
   });
 

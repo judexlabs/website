@@ -410,13 +410,13 @@ export const MCP_LOOP_STEPS: readonly McpLoopStep[] = [
     stepNumber: 1,
     label: 'Inspect',
     toolCall: 'inquest_list_tabs() → inquest_run({ showOverlay: true })',
-    summary: 'Agent lists active Chrome tabs and runs a 14-rule deterministic layout audit.',
+    summary: `Agent lists active Chrome tabs and runs a ${RULE_ITEMS.length}-rule deterministic layout audit.`,
     codeSnippet: `{
   "tool": "inquest_run",
   "args": { "tabId": 42, "showOverlay": true },
   "verdict": { "veto": 3, "warn": 1, "elapsedMs": 11 }
 }`,
-    verdictLabel: '3 VETO · 1 WARN · 11ms · 14 rules',
+    verdictLabel: `3 VETO · 1 WARN · 11ms · ${RULE_ITEMS.length} rules`,
     verdictTone: 'veto',
     fixedLayout: false,
     defectsVisible: true,

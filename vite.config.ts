@@ -9,7 +9,7 @@ export default defineConfig({
     singleQuote: true,
     semi: true,
     sortPackageJson: true,
-    ignorePatterns,
+    ignorePatterns: [...ignorePatterns, 'src/data/upstream/*.json'],
   },
   lint: {
     extends: [remandLintAll as NonNullable<UserConfig['lint']>],
@@ -28,7 +28,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'tools/sync-upstream/**/*.test.ts'],
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
     },

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { RULE_ITEMS } from '@/data/rules';
 import { cn } from '@/lib/utils';
 import { SHOWCASE_DEFECTS, THEME_PRESETS, type ShowcaseDefect } from './fixtures';
 import { MockCheckoutPage } from './MockCheckoutPage';
@@ -166,7 +167,9 @@ export function InquestMode({ prefersReducedMotion }: InquestModeProps) {
         <div className="flex flex-col gap-2 border-b border-hairline pb-3">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-xs font-medium text-ink-muted uppercase">Verdict</span>
-            <span className="font-mono text-xs text-ink-muted tabular-nums">11ms · 14 rules</span>
+            <span className="font-mono text-xs text-ink-muted tabular-nums">
+              11ms · {RULE_ITEMS.length} rules
+            </span>
           </div>
           <p
             data-testid="inquest-verdict"
@@ -174,7 +177,7 @@ export function InquestMode({ prefersReducedMotion }: InquestModeProps) {
             className="font-mono text-sm font-semibold tabular-nums"
           >
             {scanning ? (
-              <span className="text-ink">Scanning 14 rules…</span>
+              <span className="text-ink">Scanning {RULE_ITEMS.length} rules…</span>
             ) : defectsVisible ? (
               <span className="text-ink">
                 <span className="text-accent-ink">3 VETO</span>

@@ -62,6 +62,8 @@ describe('SITE_CONFIG contract', () => {
       'hard-defects': 'https://docs.judexlabs.com/inquest/rules/hard-defects',
       'visual-order': 'https://docs.judexlabs.com/inquest/rules/visual-order',
       'interaction-craft': 'https://docs.judexlabs.com/inquest/rules/interaction-craft',
+      'design-drift': 'https://docs.judexlabs.com/inquest/rules/design-drift',
+      slop: 'https://docs.judexlabs.com/inquest/rules/slop',
     });
 
     expect(SITE_CONFIG.mcpInstallUrl).toBe(
@@ -113,7 +115,9 @@ describe('SITE_CONFIG contract', () => {
 
     const store = SITE_CONFIG.stores.chrome;
 
+    expect(SITE_CONFIG.version).toBe('0.3.0');
     expect(store.status).toBe('live');
+    expect(store.liveVersion).toBe('0.1.0');
 
     expect(store.url).toBe(
       'https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid',
