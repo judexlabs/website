@@ -1,0 +1,28 @@
+---
+title: Sample Rule Reference
+description: Test fixture verifying frontmatter, TOC IDs, GFM tables, Shiki dual themes, and code block titles.
+---
+
+Intro paragraph with **strong** emphasis and `inline code`.
+
+## `layout/horizontal-overflow`
+
+Checks horizontal overflow.
+
+```css title="overflow-fix.css"
+.table-scroll {
+  overflow-x: auto;
+}
+```
+
+### `RMD-ENV-001`
+
+Missing native toolchain.
+
+```bash
+remand check --mode agent
+```
+
+| Column A | Column B |
+| -------- | -------- |
+| `alpha`  | `beta`   |
