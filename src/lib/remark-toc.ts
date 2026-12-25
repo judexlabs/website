@@ -260,7 +260,7 @@ export function createMdxOptions(): MdxRollupOptions {
           behavior: 'append',
           test: ['h2', 'h3', 'h4'],
           properties: {
-            className: ['judex-heading-anchor'],
+            className: ['rubric-heading-anchor'],
             ariaHidden: true,
             tabIndex: -1,
           },
