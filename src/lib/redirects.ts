@@ -34,7 +34,7 @@ export const EDGE_REDIRECT_RULES: readonly EdgeRedirectRule[] = [
     description: 'Redirect legacy docs.judexlabs.com/browser-extension/workflows/inquest',
     expression:
       'http.host eq "docs.judexlabs.com" and http.request.uri.path eq "/browser-extension/workflows/inquest"',
-    targetExpression: '"https://judexlabs.com/docs/inquest/workflows/audit"',
+    targetExpression: '"https://inquest.judexlabs.com/docs/workflows/audit"',
     statusCode: 301,
     preserveQueryString: true,
   },
@@ -43,7 +43,7 @@ export const EDGE_REDIRECT_RULES: readonly EdgeRedirectRule[] = [
     description: 'Redirect legacy docs.judexlabs.com/zh-cn/browser-extension/workflows/inquest',
     expression:
       'http.host eq "docs.judexlabs.com" and http.request.uri.path eq "/zh-cn/browser-extension/workflows/inquest"',
-    targetExpression: '"https://judexlabs.com/zh-cn/docs/inquest/workflows/audit"',
+    targetExpression: '"https://inquest.judexlabs.com/zh-cn/docs/workflows/audit"',
     statusCode: 301,
     preserveQueryString: true,
   },
@@ -53,7 +53,7 @@ export const EDGE_REDIRECT_RULES: readonly EdgeRedirectRule[] = [
     expression:
       'http.host eq "docs.judexlabs.com" and (http.request.uri.path eq "/browser-extension" or starts_with(http.request.uri.path, "/browser-extension/"))',
     targetExpression:
-      'concat("https://judexlabs.com/docs/inquest", substring(http.request.uri.path, 18))',
+      'concat("https://inquest.judexlabs.com/docs", substring(http.request.uri.path, 18))',
     statusCode: 301,
     preserveQueryString: true,
   },
@@ -63,7 +63,7 @@ export const EDGE_REDIRECT_RULES: readonly EdgeRedirectRule[] = [
     expression:
       'http.host eq "docs.judexlabs.com" and (http.request.uri.path eq "/zh-cn/browser-extension" or starts_with(http.request.uri.path, "/zh-cn/browser-extension/"))',
     targetExpression:
-      'concat("https://judexlabs.com/zh-cn/docs/inquest", substring(http.request.uri.path, 24))',
+      'concat("https://inquest.judexlabs.com/zh-cn/docs", substring(http.request.uri.path, 24))',
     statusCode: 301,
     preserveQueryString: true,
   },
@@ -73,15 +73,6 @@ export const EDGE_REDIRECT_RULES: readonly EdgeRedirectRule[] = [
     expression:
       'http.host eq "docs.judexlabs.com" and (http.request.uri.path eq "/llms.txt" or http.request.uri.path eq "/llms-full.txt")',
     targetExpression: 'concat("https://judexlabs.com", http.request.uri.path)',
-    statusCode: 301,
-    preserveQueryString: true,
-  },
-  {
-    id: 'docs-product-llms-full',
-    description: 'Redirect docs.judexlabs.com/{inquest,remand}/llms-full.txt under /docs/*',
-    expression:
-      'http.host eq "docs.judexlabs.com" and (http.request.uri.path eq "/inquest/llms-full.txt" or http.request.uri.path eq "/remand/llms-full.txt")',
-    targetExpression: 'concat("https://judexlabs.com/docs", http.request.uri.path)',
     statusCode: 301,
     preserveQueryString: true,
   },
@@ -115,26 +106,76 @@ export const EDGE_REDIRECT_RULES: readonly EdgeRedirectRule[] = [
 ] as const;
 
 export const SAME_HOST_REDIRECTS: readonly SameHostRedirect[] = [
+  { from: '/inquest', to: 'https://inquest.judexlabs.com/', status: 301 },
+  { from: '/zh-cn/inquest', to: 'https://inquest.judexlabs.com/zh-cn', status: 301 },
+  {
+    from: '/docs/inquest/llms-full.txt',
+    to: 'https://inquest.judexlabs.com/llms-full.txt',
+    status: 301,
+  },
+  {
+    from: '/inquest/llms-full.txt',
+    to: 'https://inquest.judexlabs.com/llms-full.txt',
+    status: 301,
+  },
+  { from: '/docs/inquest', to: 'https://inquest.judexlabs.com/docs', status: 301 },
+  { from: '/docs/inquest/*', to: 'https://inquest.judexlabs.com/docs/:splat', status: 301 },
+  { from: '/zh-cn/docs/inquest', to: 'https://inquest.judexlabs.com/zh-cn/docs', status: 301 },
+  {
+    from: '/zh-cn/docs/inquest/*',
+    to: 'https://inquest.judexlabs.com/zh-cn/docs/:splat',
+    status: 301,
+  },
+  { from: '/remand', to: 'https://remand.judexlabs.com/', status: 301 },
+  { from: '/zh-cn/remand', to: 'https://remand.judexlabs.com/zh-cn', status: 301 },
+  {
+    from: '/docs/remand/llms-full.txt',
+    to: 'https://remand.judexlabs.com/llms-full.txt',
+    status: 301,
+  },
+  {
+    from: '/remand/llms-full.txt',
+    to: 'https://remand.judexlabs.com/llms-full.txt',
+    status: 301,
+  },
+  { from: '/docs/remand', to: 'https://remand.judexlabs.com/docs', status: 301 },
+  { from: '/docs/remand/*', to: 'https://remand.judexlabs.com/docs/:splat', status: 301 },
+  { from: '/zh-cn/docs/remand', to: 'https://remand.judexlabs.com/zh-cn/docs', status: 301 },
+  {
+    from: '/zh-cn/docs/remand/*',
+    to: 'https://remand.judexlabs.com/zh-cn/docs/:splat',
+    status: 301,
+  },
+  {
+    from: '/browser-extension/workflows/inquest',
+    to: 'https://inquest.judexlabs.com/docs/workflows/audit',
+    status: 301,
+  },
+  { from: '/browser-extension', to: 'https://inquest.judexlabs.com/docs', status: 301 },
+  {
+    from: '/browser-extension/*',
+    to: 'https://inquest.judexlabs.com/docs/:splat',
+    status: 301,
+  },
+  {
+    from: '/zh-cn/browser-extension/workflows/inquest',
+    to: 'https://inquest.judexlabs.com/zh-cn/docs/workflows/audit',
+    status: 301,
+  },
+  {
+    from: '/zh-cn/browser-extension',
+    to: 'https://inquest.judexlabs.com/zh-cn/docs',
+    status: 301,
+  },
+  {
+    from: '/zh-cn/browser-extension/*',
+    to: 'https://inquest.judexlabs.com/zh-cn/docs/:splat',
+    status: 301,
+  },
   { from: '/privacy/browser-extension', to: '/privacy/inquest', status: 301 },
   { from: '/zh-cn/privacy/browser-extension', to: '/zh-cn/privacy/inquest', status: 301 },
   { from: '/docs/zh-cn', to: '/zh-cn/docs', status: 301 },
   { from: '/docs/zh-cn/*', to: '/zh-cn/docs/:splat', status: 301 },
-  { from: '/inquest/llms-full.txt', to: '/docs/inquest/llms-full.txt', status: 301 },
-  { from: '/remand/llms-full.txt', to: '/docs/remand/llms-full.txt', status: 301 },
-  {
-    from: '/browser-extension/workflows/inquest',
-    to: '/docs/inquest/workflows/audit',
-    status: 301,
-  },
-  { from: '/browser-extension', to: '/docs/inquest', status: 301 },
-  { from: '/browser-extension/*', to: '/docs/inquest/:splat', status: 301 },
-  {
-    from: '/zh-cn/browser-extension/workflows/inquest',
-    to: '/zh-cn/docs/inquest/workflows/audit',
-    status: 301,
-  },
-  { from: '/zh-cn/browser-extension', to: '/zh-cn/docs/inquest', status: 301 },
-  { from: '/zh-cn/browser-extension/*', to: '/zh-cn/docs/inquest/:splat', status: 301 },
 ] as const;
 
 function stripTrailingSlash(pathname: string) {
@@ -163,30 +204,26 @@ function matchSameHostTarget(cleanPath: string): string | null {
 
 function resolveDocsHostTargetPath(cleanPath: string): string {
   if (cleanPath === '/browser-extension/workflows/inquest') {
-    return '/docs/inquest/workflows/audit';
+    return `${SITE_CONFIG.inquestDocsUrl}/workflows/audit`;
   }
 
   if (cleanPath === '/zh-cn/browser-extension/workflows/inquest') {
-    return '/zh-cn/docs/inquest/workflows/audit';
+    return `${SITE_CONFIG.inquestUrl}/zh-cn/docs/workflows/audit`;
   }
 
   if (cleanPath === '/browser-extension' || cleanPath.startsWith('/browser-extension/')) {
-    return `/docs/inquest${cleanPath.slice('/browser-extension'.length)}`;
+    return `${SITE_CONFIG.inquestDocsUrl}${cleanPath.slice('/browser-extension'.length)}`;
   }
 
   if (
     cleanPath === '/zh-cn/browser-extension' ||
     cleanPath.startsWith('/zh-cn/browser-extension/')
   ) {
-    return `/zh-cn/docs/inquest${cleanPath.slice('/zh-cn/browser-extension'.length)}`;
+    return `${SITE_CONFIG.inquestUrl}/zh-cn/docs${cleanPath.slice('/zh-cn/browser-extension'.length)}`;
   }
 
   if (cleanPath === '/llms.txt' || cleanPath === '/llms-full.txt') {
     return cleanPath;
-  }
-
-  if (cleanPath === '/inquest/llms-full.txt' || cleanPath === '/remand/llms-full.txt') {
-    return `/docs${cleanPath}`;
   }
 
   if (cleanPath === '/zh-cn') {
@@ -205,18 +242,24 @@ export function resolveRedirect(url: URL): RedirectMatch | null {
 
   if (url.hostname === 'www.judexlabs.com') {
     const mapped = matchSameHostTarget(cleanPath) ?? cleanPath;
+    const location = mapped.startsWith('https://')
+      ? `${mapped}${url.search}`
+      : `${SITE_CONFIG.siteUrl}${mapped}${url.search}`;
 
     return {
-      location: `${SITE_CONFIG.siteUrl}${mapped}${url.search}`,
+      location,
       status: 301,
     };
   }
 
   if (url.hostname === 'docs.judexlabs.com') {
     const mapped = resolveDocsHostTargetPath(cleanPath);
+    const location = mapped.startsWith('https://')
+      ? `${mapped}${url.search}`
+      : `${SITE_CONFIG.siteUrl}${mapped}${url.search}`;
 
     return {
-      location: `${SITE_CONFIG.siteUrl}${mapped}${url.search}`,
+      location,
       status: 301,
     };
   }
@@ -224,8 +267,12 @@ export function resolveRedirect(url: URL): RedirectMatch | null {
   const sameHostTarget = matchSameHostTarget(cleanPath);
 
   if (sameHostTarget !== null) {
+    const location = sameHostTarget.startsWith('https://')
+      ? `${sameHostTarget}${url.search}`
+      : `${url.origin}${sameHostTarget}${url.search}`;
+
     return {
-      location: `${url.origin}${sameHostTarget}${url.search}`,
+      location,
       status: 301,
     };
   }

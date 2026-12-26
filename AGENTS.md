@@ -2,7 +2,7 @@
 
 ## Visibility & Dual Licensing
 
-`judexlabs/website` is a **PUBLIC, dual-licensed** repository powering `https://judexlabs.com` (including localized `/zh-cn/*` routes and unified documentation under `/docs/*` and `/zh-cn/docs/*`). Every tracked file, comment, test fixture, and commit message is publicly visible.
+`judexlabs/website` is a **PUBLIC, dual-licensed** repository powering the organization portal at `https://judexlabs.com` (including localized `/zh-cn/*` routes, the `/docs` directory, privacy disclosures, `/ecosystem.json`, and `/api/versions`). Every tracked file, comment, test fixture, and commit message is publicly visible.
 
 - **Documentation prose & site copy:** Creative Commons Attribution 4.0 International (`CC BY 4.0`, see `LICENSE`).
 - **Source code, React / Rubric components, build scripts, & config examples:** MIT License (`MIT`, see `LICENSE-MIT`).
@@ -11,10 +11,10 @@
 
 ## Stack & Architecture
 
-- **Framework & routing:** TanStack Start + TanStack Router + React 19 with full static prerendering (`ALL_PRERENDER_ROUTES`: 39 English canonical routes + 39 Simplified Chinese canonical routes + flat `/404.html`; slashless routing enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`).
-- **UI & styling:** Tailwind CSS v4 + Rubric (`@rubric` registry, `@base-ui/react` primitives, `motion`, pure neutral OKLCH tokens in `src/styles/global.css`, `lucide-react` icons, and zero Paper/Vermilion overrides on UI chrome).
-- **Docs & search:** Build-time MDX (`@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm`, `remark-mdx-frontmatter`, `rehype-slug`, `rehype-autolink-headings`, `@shikijs/rehype`, and `shiki`) across 66 bilingual MDX pages in `src/content/docs/{en,zh-cn}/`, pruned bilingual Pagefind (`scripts/build-pagefind.mjs`), and build-time `llms.txt`, `llms-full.txt`, product `llms-full.txt`, and `sitemap.xml` (`scripts/build-static-endpoints.mjs`).
-- **Edge & hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `html_handling: "drop-trailing-slash"`, `not_found_handling: "404-page"`, and `run_worker_first: ["/api/*"]`), `src/server.ts` (security headers, `resolveRedirect`, and edge-cached `GET /api/versions` querying npm + crates.io with static fallbacks), static `/ecosystem.json` emitted by `scripts/build-static-endpoints.mjs` from `src/lib/ecosystem/catalog.ts` with CORS and caching headers in `public/_headers`, `public/_redirects` (12 ordered same-host `301` rules), and Cloudflare Edge Single Redirects documented in `docs/cloudflare-redirects.md`.
+- **Framework & routing:** TanStack Start + TanStack Router + React 19 with full static prerendering (`ALL_PRERENDER_ROUTES`: **9 HTML files** — 4 English canonical routes `/`, `/docs`, `/privacy`, `/privacy/inquest`, 4 Simplified Chinese mirrors under `/zh-cn/*`, and flat `/404.html`). Product documentation lives on standalone subdomains (`remand.judexlabs.com`, `inquest.judexlabs.com`, `rubric.judexlabs.com`, `docket.judexlabs.com`); there is no local MDX or Pagefind bundle in this repository.
+- **UI & styling:** Tailwind CSS v4 + Rubric (`@base-ui/react` primitives, `motion`, pure neutral OKLCH tokens in `src/styles/global.css`, `lucide-react` icons, and zero Paper/Vermilion overrides on UI chrome).
+- **Static endpoints:** `scripts/build-static-endpoints.mjs` emits `/llms.txt` (org directory across all 7 products), compact `/llms-full.txt` (mission, pillars, 7-product overview, website privacy summary, and Inquest Chrome Web Store disclosure summary from `src/data/inquest-legal.json`), `/sitemap.xml` (8 slashless canonical URLs with `hreflang`), and `/ecosystem.json` (canonical 7-product catalog including `rostra` in `dev`).
+- **Edge & hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `html_handling: "drop-trailing-slash"`, `not_found_handling: "404-page"`, and `run_worker_first: ["/api/*"]`), `src/server.ts` (security headers, `resolveRedirect`, and edge-cached `GET /api/versions` returning live-only `remand.cli`, `remand.lint`, and `inquest.mcp` versions with static fallbacks), deduplicated `public/_headers`, 26 ordered Layer 2 `301` rules in `public/_redirects`, and 9 of 10 Cloudflare Edge Free-plan Single Redirect Rules documented in `docs/cloudflare-redirects.md`.
 
 ## Strict Self-Containment & Public Hygiene
 
@@ -25,16 +25,16 @@
 
 ## Legal & Store-Listing Parity
 
-- Keep `/privacy/inquest` and `src/data/privacy-extension.ts` (sourced from `src/data/upstream/inquest-extension.json`) strictly aligned with the Chrome Web Store listing (`CHROMEWEBSTORE.md`): 7-row data disclosure table, 8-row ordered permissions table, and 3 Chrome Data Use certifications.
+- Keep `/privacy/inquest` and `src/data/privacy-extension.ts` (sourced from minimal `src/data/inquest-legal.json`) strictly aligned with the Chrome Web Store listing: `effectiveDate`, 7-row data disclosure table, 8-row ordered permissions table, and 3 Chrome Data Use certifications. Do not render volatile extension version numbers on the legal page.
 - Keep `/zh-cn/privacy/inquest` (`src/data/privacy-extension-zh.ts`) locked by `sourceSha256` (`hashLegalSource` / `verifyChineseLegalParity`) against the English legal source and retain the controlling-English notice.
 - Operator is **Judex Labs** (independent developer project; do not invent corporate registrations).
 - Contact emails: `privacy@judexlabs.com`, `support@judexlabs.com`, `social@judexlabs.com`.
 - Support email retention: max 3 months after resolution (or deleted earlier on request). Global user-rights response: within 30 days.
-- Do not fabricate launch availability: update Chrome Web Store release status and static fallback snapshots (`src/data/upstream/*.json`) alongside bilingual docs during upstream releases (live npm and crates.io versions are fetched at runtime via `GET /api/versions`).
+- Do not fabricate launch availability: live npm and crates.io versions (`remand.cli`, `remand.lint`, `inquest.mcp`) are fetched at runtime via `GET /api/versions`, and product `live`/`dev` status lives in `src/lib/ecosystem/catalog.ts`.
 
 ## Visual & Accessibility Discipline
 
-- Keep UI chrome on Rubric (`@rubric`, `@base-ui/react`, `motion`) and pure neutral OKLCH tokens (`Light / Dark / System` theme switcher), reserving custom brand styling strictly for the `06B` Meridian Split mark.
+- Keep UI chrome on Rubric (`@base-ui/react`, `motion`) and pure neutral OKLCH tokens (`Light / Dark / System` theme switcher), reserving custom brand styling strictly for the `06B` Meridian Split mark.
 - Zero OS-native `<select>` controls, zero purple/cyan/indigo glowing gradients, zero fake telemetry pulse dots, zero decorative uppercase pill eyebrows above every heading, zero fabricated metrics or testimonials, zero third-party tracking/cookies/analytics/external font CDNs, and zero dead links.
 - CSS discipline: use `overflow-x: clip` (never `overflow-x: hidden` or `100vw`), avoid `transition: all` (animate `transform` and `opacity` only), and respect `prefers-reduced-motion`.
 
@@ -43,14 +43,14 @@
 - Vite+ (`vp`) orchestrates formatting, linting, typechecking, building, and testing (`vite.config.ts`).
 - Follow `@judexlabs/remand-lint/oxlint/all` and `vite-plus/prefer-vite-plus-imports`: `max-exports-per-module <= 6`, keep modules `< 500` lines, and use zero test doubles (`vi.fn`, `vi.spyOn`, `vi.mock` — use plain injected fakes).
 - Import test helpers from `'vite-plus/test'`.
-- Both `remand.toml` and `vite.config.ts` ignore `src/components/ui/**` and `components.json` so generated Base UI primitives and registry config stay untouched by lint/format ratchets, while `src/components/rubric/**` is linted strictly (`vite.config.ts` also ignores generated `dist/**`, `.tanstack/**`, `.wrangler/**`, `.worktrees/**`, `src/routeTree.gen.ts`, and `src/content/docs/**/*.mdx` for lint/fmt).
+- Both `remand.toml` and `vite.config.ts` ignore `src/components/ui/**` and `components.json` so generated Base UI primitives and registry config stay untouched by lint/format ratchets, while `src/components/rubric/**` is linted strictly (`vite.config.ts` also ignores generated `dist/**`, `.tanstack/**`, `.wrangler/**`, `.worktrees/**`, and `src/routeTree.gen.ts` for lint/fmt).
 
 ## Verification & Deployment
 
 Prerequisites: Node.js `>=22.18.0` and `pnpm@12.30.1`.
 
 ```bash
-pnpm build    # vp build && node scripts/build-static-endpoints.mjs && node scripts/build-pagefind.mjs
+pnpm build    # vp build && node scripts/build-static-endpoints.mjs
 pnpm check    # vp check --deny-warnings (formatting, remand-lint, and type-aware TypeScript checks)
 pnpm lint     # alias for vp check --deny-warnings
 pnpm format   # vp fmt

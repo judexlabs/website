@@ -80,7 +80,7 @@ describe('EcosystemSwitcher', () => {
     expect(fetchCalls).toBe(0);
   });
 
-  it('opens popover with Judex Labs org link, both groups, all 6 products, aria-current, and In Dev badges', async () => {
+  it('opens popover with Judex Labs org link, both groups, all 7 products, aria-current, and In Dev badges', async () => {
     render(
       <EcosystemSwitcher
         currentProductId="inquest"
@@ -107,6 +107,7 @@ describe('EcosystemSwitcher', () => {
     const rubricLink = screen.getByRole('link', { name: /Rubric/i });
     const miterLink = screen.getByRole('link', { name: /Miter/i });
     const assizeLink = screen.getByRole('link', { name: /Assize/i });
+    const rostraLink = screen.getByRole('link', { name: /Rostra/i });
 
     expect(docketLink).toHaveAttribute('href', 'https://docket.judexlabs.com');
     expect(remandLink).toHaveAttribute('href', 'https://remand.judexlabs.com');
@@ -118,10 +119,12 @@ describe('EcosystemSwitcher', () => {
     expect(miterLink).toHaveAttribute('target', '_blank');
     expect(miterLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(assizeLink).toHaveAttribute('href', 'https://github.com/judexlabs/assize');
+    expect(rostraLink).toHaveAttribute('href', 'https://github.com/judexlabs/rostra');
 
-    expect(screen.getAllByText('In Dev')).toHaveLength(2);
+    expect(screen.getAllByText('In Dev')).toHaveLength(3);
     expect(miterLink).toHaveTextContent('In Dev');
     expect(assizeLink).toHaveTextContent('In Dev');
+    expect(rostraLink).toHaveTextContent('In Dev');
   });
 
   it('marks top Judex Labs link with aria-current="page" when currentProductId is portal and supports zh-cn badges', async () => {
@@ -155,7 +158,7 @@ describe('EcosystemSwitcher', () => {
       'href',
       'https://inquest.judexlabs.com/zh-cn',
     );
-    expect(screen.getAllByText('开发中')).toHaveLength(2);
+    expect(screen.getAllByText('开发中')).toHaveLength(3);
   });
 
   it('fetches live catalog with credentials omit, updates status, and keeps hrefOverrides winning', async () => {
@@ -197,7 +200,7 @@ describe('EcosystemSwitcher', () => {
       expect(miterLink).toHaveAttribute('href', 'https://miter.judexlabs.com/zh-cn');
     });
 
-    expect(screen.getAllByText('开发中')).toHaveLength(1);
+    expect(screen.getAllByText('开发中')).toHaveLength(2);
     expect(miterLink).not.toHaveTextContent('开发中');
 
     const inquestLink = screen.getByRole('link', { name: /Inquest/i });
@@ -379,7 +382,7 @@ describe('EcosystemSwitcher', () => {
       'href',
       'https://docket.judexlabs.com',
     );
-    expect(screen.getAllByText('In Dev')).toHaveLength(2);
+    expect(screen.getAllByText('In Dev')).toHaveLength(3);
   });
 
   it('survives throwing SecurityError storage and rejected fetch without crashing', async () => {
@@ -411,7 +414,7 @@ describe('EcosystemSwitcher', () => {
       'href',
       'https://inquest.judexlabs.com',
     );
-    expect(screen.getAllByText('In Dev')).toHaveLength(2);
+    expect(screen.getAllByText('In Dev')).toHaveLength(3);
   });
 
   it('invokes default globalThis.fetch with globalThis as receiver when fetcher prop is omitted', async () => {
@@ -450,7 +453,7 @@ describe('EcosystemSwitcher', () => {
         'href',
         'https://miter.judexlabs.com',
       );
-      expect(screen.getAllByText('In Dev')).toHaveLength(1);
+      expect(screen.getAllByText('In Dev')).toHaveLength(2);
     } finally {
       globalThis.fetch = originalFetch;
     }

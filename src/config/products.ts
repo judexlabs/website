@@ -1,24 +1,22 @@
 import { SITE_CONFIG } from './site.ts';
-import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_REMAND } from '../data/upstream/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 
-export type DocsProductId = 'remand' | 'inquest';
+export type DocsProductId = 'remand' | 'inquest' | 'rubric' | 'docket';
+
+export interface DocsProductQuickLink {
+  readonly path: Record<Locale, string>;
+  readonly label: Record<Locale, string>;
+}
 
 export interface DocsProductDefinition {
   readonly id: DocsProductId;
   readonly name: string;
-  readonly rootSlug: DocsProductId;
-  readonly docsPath: string;
-  readonly version: string;
+  readonly docsUrl: Record<Locale, string>;
+  readonly llmsUrl: string;
   readonly repoUrl: string;
-  readonly llmsFullPath: string;
   readonly stage: Record<Locale, string>;
-  readonly shortDescription: Record<Locale, string>;
   readonly summary: Record<Locale, string>;
-  readonly quickLinks: ReadonlyArray<{
-    readonly slug: string;
-    readonly label: Record<Locale, string>;
-  }>;
+  readonly quickLinks: readonly DocsProductQuickLink[];
   readonly cta: Record<Locale, string>;
 }
 
@@ -26,42 +24,48 @@ export const DOCS_PRODUCTS: readonly DocsProductDefinition[] = [
   {
     id: 'remand',
     name: 'Remand',
-    rootSlug: 'remand',
-    docsPath: '/docs/remand',
-    version: SITE_CONFIG.remandVersion,
+    docsUrl: {
+      en: `${SITE_CONFIG.remandUrl}/docs`,
+      'zh-cn': `${SITE_CONFIG.remandUrl}/zh-cn/docs`,
+    },
+    llmsUrl: `${SITE_CONFIG.remandUrl}/llms-full.txt`,
     repoUrl: SITE_CONFIG.remandRepoUrl,
-    llmsFullPath: '/docs/remand/llms-full.txt',
     stage: {
       en: 'At the Gate',
       'zh-cn': '交付门禁',
     },
-    shortDescription: {
-      en: 'Standalone agent-first lint, format & integrity gate',
-      'zh-cn': '独立运行的 Agent 优先静态校验与格式化门禁',
-    },
     summary: {
-      en: 'Manage pinned Oxlint, Oxfmt, Ruff, and golangci-lint in ~/.remand/tools/ from a single remand.toml (v2), layered with diff-aware Tree-sitter guards, unidirectional entropy ratchets, custom [languages.<id>] packs, @judexlabs/remand-lint, and an 8-tool stdio MCP server.',
+      en: 'Standalone agent-first lint, format, and integrity gate documentation — remand.toml configuration, rule catalog, native adapters, and stdio MCP reference.',
       'zh-cn':
-        '通过单一 remand.toml（v2）在 ~/.remand/tools/ 中托管 Oxlint、Oxfmt、Ruff 与 golangci-lint，叠加基于 diff 的 Tree-sitter 完整性守卫、单向熵棘轮、自定义 [languages.<id>] 扩展、@judexlabs/remand-lint 与 8 工具 stdio MCP 服务。',
+        '独立运行的 Agent 优先静态校验与格式化门禁文档——涵盖 remand.toml 配置、规则目录、原生适配器与 stdio MCP 参考。',
     },
     quickLinks: [
       {
-        slug: 'remand/quick-start',
+        path: {
+          en: `${SITE_CONFIG.remandUrl}/docs/quick-start`,
+          'zh-cn': `${SITE_CONFIG.remandUrl}/zh-cn/docs/quick-start`,
+        },
         label: { en: 'Quick Start', 'zh-cn': '快速开始' },
       },
       {
-        slug: 'remand/rules',
-        label: {
-          en: `${UPSTREAM_REMAND.rules.length} Rules`,
-          'zh-cn': `${UPSTREAM_REMAND.rules.length} 条规则`,
+        path: {
+          en: `${SITE_CONFIG.remandUrl}/docs/rules`,
+          'zh-cn': `${SITE_CONFIG.remandUrl}/zh-cn/docs/rules`,
         },
+        label: { en: 'Rules', 'zh-cn': '规则参考' },
       },
       {
-        slug: 'remand/configuration',
+        path: {
+          en: `${SITE_CONFIG.remandUrl}/docs/configuration`,
+          'zh-cn': `${SITE_CONFIG.remandUrl}/zh-cn/docs/configuration`,
+        },
         label: { en: 'Configuration', 'zh-cn': '配置参考' },
       },
       {
-        slug: 'remand/mcp',
+        path: {
+          en: `${SITE_CONFIG.remandUrl}/docs/mcp`,
+          'zh-cn': `${SITE_CONFIG.remandUrl}/zh-cn/docs/mcp`,
+        },
         label: { en: 'MCP & Plugins', 'zh-cn': 'MCP 与插件' },
       },
     ],
@@ -73,42 +77,48 @@ export const DOCS_PRODUCTS: readonly DocsProductDefinition[] = [
   {
     id: 'inquest',
     name: 'Inquest',
-    rootSlug: 'inquest',
-    docsPath: '/docs/inquest',
-    version: SITE_CONFIG.mcpVersion,
+    docsUrl: {
+      en: `${SITE_CONFIG.inquestUrl}/docs`,
+      'zh-cn': `${SITE_CONFIG.inquestUrl}/zh-cn/docs`,
+    },
+    llmsUrl: `${SITE_CONFIG.inquestUrl}/llms-full.txt`,
     repoUrl: SITE_CONFIG.mcpRepoUrl,
-    llmsFullPath: '/docs/inquest/llms-full.txt',
     stage: {
       en: 'In the Browser',
       'zh-cn': '浏览器实景',
     },
-    shortDescription: {
-      en: 'Live-DOM audit & MCP bridge',
-      'zh-cn': '实时 DOM 审计与 MCP 桥接',
-    },
     summary: {
-      en: 'Inspect rendered pages in Google Chrome for layout, overflow, occlusion, contrast, and interaction defects — or bridge live inspection results to your local coding agent over loopback MCP.',
+      en: 'Live-DOM auditing documentation for Google Chrome — core inspection workflows, W3C/WCAG and craft rules, loopback MCP bridge setup, and permissions guide.',
       'zh-cn':
-        '在 Google Chrome 中对真实渲染页面执行布局、溢出、遮挡、对比度与交互缺陷检查，或通过本地回环 MCP 将实时检查结果接入本地编码 Agent。',
+        '面向 Google Chrome 的实时 DOM 审计文档——涵盖核心检查工作流、W3C/WCAG 与工艺规则、本地回环 MCP 桥接配置以及安全与权限指南。',
     },
     quickLinks: [
       {
-        slug: 'inquest/quick-start',
+        path: {
+          en: `${SITE_CONFIG.inquestUrl}/docs/quick-start`,
+          'zh-cn': `${SITE_CONFIG.inquestUrl}/zh-cn/docs/quick-start`,
+        },
         label: { en: 'Quick Start', 'zh-cn': '快速开始' },
       },
       {
-        slug: 'inquest/rules',
-        label: {
-          en: `${UPSTREAM_INQUEST_EXTENSION.rules.length} Rules`,
-          'zh-cn': `${UPSTREAM_INQUEST_EXTENSION.rules.length} 条规则`,
+        path: {
+          en: `${SITE_CONFIG.inquestUrl}/docs/rules`,
+          'zh-cn': `${SITE_CONFIG.inquestUrl}/zh-cn/docs/rules`,
         },
+        label: { en: 'Rules', 'zh-cn': '规则参考' },
       },
       {
-        slug: 'inquest/mcp',
+        path: {
+          en: `${SITE_CONFIG.inquestUrl}/docs/mcp`,
+          'zh-cn': `${SITE_CONFIG.inquestUrl}/zh-cn/docs/mcp`,
+        },
         label: { en: 'MCP & Plugins', 'zh-cn': 'MCP 与插件' },
       },
       {
-        slug: 'inquest/security-and-permissions',
+        path: {
+          en: `${SITE_CONFIG.inquestUrl}/docs/security-and-permissions`,
+          'zh-cn': `${SITE_CONFIG.inquestUrl}/zh-cn/docs/security-and-permissions`,
+        },
         label: { en: 'Security', 'zh-cn': '安全与权限' },
       },
     ],
@@ -117,26 +127,82 @@ export const DOCS_PRODUCTS: readonly DocsProductDefinition[] = [
       'zh-cn': '进入 Inquest 文档',
     },
   },
+  {
+    id: 'rubric',
+    name: 'Rubric',
+    docsUrl: {
+      en: `${SITE_CONFIG.rubricUrl}/docs`,
+      'zh-cn': `${SITE_CONFIG.rubricUrl}/docs`,
+    },
+    llmsUrl: `${SITE_CONFIG.rubricUrl}/llms.txt`,
+    repoUrl: SITE_CONFIG.rubricRepoUrl,
+    stage: {
+      en: 'Craft & Foundation',
+      'zh-cn': '工艺与基础设施',
+    },
+    summary: {
+      en: 'Neutral OKLCH React UI registry built on @base-ui/react and motion — component documentation, registry manifests, and machine-readable Markdown mirrors.',
+      'zh-cn':
+        '基于 @base-ui/react 与 motion 构建的中性 OKLCH React UI 注册表——提供组件文档、注册表清单与机器可读 Markdown 镜像。',
+    },
+    quickLinks: [
+      {
+        path: {
+          en: `${SITE_CONFIG.rubricUrl}/docs`,
+          'zh-cn': `${SITE_CONFIG.rubricUrl}/docs`,
+        },
+        label: { en: 'Documentation', 'zh-cn': '文档首页' },
+      },
+      {
+        path: {
+          en: `${SITE_CONFIG.rubricUrl}/llms.txt`,
+          'zh-cn': `${SITE_CONFIG.rubricUrl}/llms.txt`,
+        },
+        label: { en: 'llms.txt', 'zh-cn': 'llms.txt' },
+      },
+    ],
+    cta: {
+      en: 'Open Rubric Documentation',
+      'zh-cn': '进入 Rubric 文档',
+    },
+  },
+  {
+    id: 'docket',
+    name: 'Docket',
+    docsUrl: {
+      en: SITE_CONFIG.docketUrl,
+      'zh-cn': SITE_CONFIG.docketUrl,
+    },
+    llmsUrl: `${SITE_CONFIG.docketUrl}/llms.txt`,
+    repoUrl: SITE_CONFIG.docketRepoUrl,
+    stage: {
+      en: 'Before Code',
+      'zh-cn': '编码之前',
+    },
+    summary: {
+      en: 'Open evidence docket for falsifying product and engineering assumptions before writing code — live web portal, public case archive, and agent index.',
+      'zh-cn':
+        '用于在编码前证伪产品与工程假设的开放证据案卷——包含在线 Web 门户、公开案例档案与 Agent 索引。',
+    },
+    quickLinks: [
+      {
+        path: {
+          en: SITE_CONFIG.docketUrl,
+          'zh-cn': SITE_CONFIG.docketUrl,
+        },
+        label: { en: 'Docket Portal', 'zh-cn': 'Docket 门户' },
+      },
+      {
+        path: {
+          en: `${SITE_CONFIG.docketUrl}/llms.txt`,
+          'zh-cn': `${SITE_CONFIG.docketUrl}/llms.txt`,
+        },
+        label: { en: 'llms.txt', 'zh-cn': 'llms.txt' },
+      },
+    ],
+    cta: {
+      en: 'Open Docket',
+      'zh-cn': '打开 Docket',
+    },
+  },
 ] as const;
-
-export function getDocsProductById(id: DocsProductId) {
-  const found = DOCS_PRODUCTS.find((product) => product.id === id);
-
-  if (found === undefined) {
-    throw new Error(`Unknown docs product id: "${id}".`);
-  }
-
-  return found;
-}
-
-export function getDocsProductForSlug(slug: string) {
-  if (slug === '' || slug === '404') {
-    return null;
-  }
-
-  return (
-    DOCS_PRODUCTS.find(
-      (product) => slug === product.rootSlug || slug.startsWith(`${product.rootSlug}/`),
-    ) ?? null
-  );
-}

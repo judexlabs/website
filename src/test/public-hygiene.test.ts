@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
-import { EDGE_REDIRECT_RULES } from '@/lib/redirects';
+import { EDGE_REDIRECT_RULES, SAME_HOST_REDIRECTS } from '@/lib/redirects';
 import { CONTRACTS, readRepoFile, walkFiles } from './contracts.fixture';
 
 const { distDir, repoRoot } = CONTRACTS;
@@ -15,7 +15,6 @@ const PATTERN_ALLOWLIST: Readonly<Record<string, ReadonlySet<string>>> = {
     'src/lib/llms.test.ts',
     'docs/cloudflare-redirects.md',
   ]),
-  'github.com/judexlabs/docs': new Set(['src/lib/llms.test.ts']),
   'litingyes/judex': new Set(['src/test/site-contracts.test.ts']),
   'inquest-mcp/blob/main/': new Set(['src/test/site-contracts.test.ts']),
   'inquest/blob/main/': new Set(['src/test/site-contracts.test.ts']),
@@ -56,7 +55,7 @@ describe('dual licensing and governance files', () => {
     expect(notice).toContain('OFL-1.1');
   });
 
-  it('documents public dual licensing, trademark reservation, and TanStack/Rubric stack in README.md and AGENTS.md', () => {
+  it('documents public dual licensing, trademark reservation, and slimmed portal stack in README.md and AGENTS.md', () => {
     const readme = readRepoFile('README.md');
     const agents = readRepoFile('AGENTS.md');
 
@@ -70,11 +69,11 @@ describe('dual licensing and governance files', () => {
       expect(doc).toContain('All Rights Reserved');
       expect(doc).toContain('TanStack Start');
       expect(doc).toContain('Rubric');
-      expect(doc).toContain('Pagefind');
+      expect(doc).toContain('9 HTML files');
+      expect(doc).toContain('inquest-legal.json');
+      expect(doc).toContain('ecosystem.json');
       expect(doc).toContain('docs/cloudflare-redirects.md');
-      expect(doc).not.toMatch(/Astro\s+7/i);
-      expect(doc).not.toContain('astro check');
-      expect(doc).not.toContain('zero React islands');
+      expect(doc).not.toContain('build-pagefind.mjs');
     }
 
     expect(agents).toContain('remand.toml');
@@ -85,7 +84,7 @@ describe('dual licensing and governance files', () => {
     expect(agents).not.toMatch(/\*\*PRIVATE\*\*/);
   });
 
-  it('keeps docs/cloudflare-redirects.md synchronized with all 10 EDGE_REDIRECT_RULES', () => {
+  it('keeps docs/cloudflare-redirects.md synchronized with all 9 EDGE_REDIRECT_RULES and 26 SAME_HOST_REDIRECTS', () => {
     const runbook = readRepoFile('docs/cloudflare-redirects.md');
 
     expect(runbook).toContain('100::');
@@ -117,6 +116,10 @@ describe('dual licensing and governance files', () => {
       expect(section).toContain(
         `**Preserve query string:** \`${String(rule.preserveQueryString)}\``,
       );
+    }
+
+    for (const rule of SAME_HOST_REDIRECTS) {
+      expect(runbook).toContain(`${rule.from} ${rule.to} ${String(rule.status)}`);
     }
   });
 

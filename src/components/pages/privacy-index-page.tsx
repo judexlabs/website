@@ -20,7 +20,7 @@ export function PrivacyIndexPage({ locale }: PrivacyIndexPageProps) {
   const inquestPrivacyHref = toSitePath('/privacy/inquest', locale);
 
   return (
-    <div data-pagefind-body className="flex flex-col">
+    <div className="flex flex-col">
       <article className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
         <header className="border-b border-border pb-8">
           <p className="font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">

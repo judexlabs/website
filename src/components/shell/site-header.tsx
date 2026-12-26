@@ -1,10 +1,9 @@
-import { ArrowUpRightIcon, MenuIcon, SearchIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowUpRightIcon, MenuIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { SITE_CONFIG } from '@/config/site';
-import { getProductForPath, type ProductEntry } from '@/data/products';
 import { getCommonDictionary } from '@/i18n/dictionaries/common';
 import { stripLocalePrefix, type Locale } from '@/i18n/locales';
 import { toDocsPath, toSitePath } from '@/i18n/urls';
@@ -22,19 +21,6 @@ import { ThemeSwitcher } from './theme-switcher';
 export interface SiteHeaderProps {
   readonly locale: Locale;
   readonly pathname: string;
-  readonly onOpenSearch?: () => void;
-}
-
-function getDocsHref(activeProduct: ProductEntry | null, locale: Locale) {
-  if (activeProduct?.id === 'remand') {
-    return toDocsPath('remand', locale);
-  }
-
-  if (activeProduct?.id === 'inquest') {
-    return toDocsPath('inquest', locale);
-  }
-
-  return toDocsPath('', locale);
 }
 
 function GitHubIcon() {
@@ -45,50 +31,19 @@ function GitHubIcon() {
   );
 }
 
-export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) {
+export function SiteHeader({ locale, pathname }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const dict = getCommonDictionary(locale);
   const cleanPath = stripLocalePrefix(pathname);
-  const activeProduct = getProductForPath(cleanPath);
-  const docsHref = getDocsHref(activeProduct, locale);
+  const docsHref = toDocsPath('', locale);
   const isDocsActive = cleanPath === '/docs' || cleanPath.startsWith('/docs/');
-  const githubHref = activeProduct?.repoUrl ?? SITE_CONFIG.githubOrgUrl;
   const hrefOverrides = {
     portal: toSitePath('/', locale),
-    inquest: toSitePath('/inquest', locale),
-    remand: toSitePath('/remand', locale),
   };
-
-  useEffect(() => {
-    if (!onOpenSearch) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        !event.altKey &&
-        !event.shiftKey &&
-        (event.metaKey || event.ctrlKey) &&
-        event.key.toLowerCase() === 'k'
-      ) {
-        event.preventDefault();
-        onOpenSearch();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onOpenSearch]);
 
   return (
     <EcosystemCatalogContext.Provider value={STATIC_ECOSYSTEM_CATALOG}>
-      <header
-        data-pagefind-ignore
-        className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md"
-      >
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-5">
             <a
@@ -104,7 +59,7 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
 
             <nav aria-label={dict.nav.primaryAria} className="hidden items-center gap-1 md:flex">
               <EcosystemSwitcher
-                currentProductId={activeProduct?.id ?? 'portal'}
+                currentProductId="portal"
                 locale={locale}
                 catalogUrl={null}
                 hrefOverrides={hrefOverrides}
@@ -124,30 +79,13 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              aria-label={dict.search.ariaLabel}
-              onClick={() => {
-                onOpenSearch?.();
-              }}
-              className="gap-1.5 px-2 text-muted-foreground hover:text-foreground sm:px-2.5"
-            >
-              <SearchIcon className="size-3.5" aria-hidden="true" />
-              <span className="hidden text-xs sm:inline">{dict.search.label}</span>
-              <kbd className="hidden rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.6875rem] leading-none text-muted-foreground tabular-nums lg:inline-flex">
-                {dict.search.shortcut}
-              </kbd>
-            </Button>
-
             <LocaleSwitcher locale={locale} pathname={pathname} />
             <ThemeSwitcher locale={locale} />
 
             <Separator orientation="vertical" className="mx-1 hidden h-4 sm:block" />
 
             <a
-              href={githubHref}
+              href={SITE_CONFIG.githubOrgUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${dict.nav.github} ${dict.nav.externalHint}`}
@@ -159,18 +97,6 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
             >
               <GitHubIcon />
             </a>
-
-            {activeProduct !== null && (
-              <a
-                href="#install"
-                className={cn(
-                  buttonVariants({ variant: 'default', size: 'sm' }),
-                  'hidden sm:inline-flex',
-                )}
-              >
-                {dict.nav.install}
-              </a>
-            )}
 
             <div className="md:hidden">
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -199,7 +125,7 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
                   >
                     <EcosystemCatalogPanel
                       catalog={STATIC_ECOSYSTEM_CATALOG}
-                      currentProductId={activeProduct?.id ?? 'portal'}
+                      currentProductId="portal"
                       locale={locale}
                       hrefOverrides={hrefOverrides}
                       onNavigate={() => {
@@ -222,7 +148,7 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
                       </a>
 
                       <a
-                        href={githubHref}
+                        href={SITE_CONFIG.githubOrgUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => {
@@ -240,21 +166,6 @@ export function SiteHeader({ locale, pathname, onOpenSearch }: SiteHeaderProps) 
                         </span>
                       </a>
                     </div>
-
-                    {activeProduct !== null && (
-                      <a
-                        href="#install"
-                        onClick={() => {
-                          setMenuOpen(false);
-                        }}
-                        className={cn(
-                          buttonVariants({ variant: 'default', size: 'sm' }),
-                          'mt-2 w-full justify-center',
-                        )}
-                      >
-                        {dict.nav.install}
-                      </a>
-                    )}
                   </nav>
                 </SheetContent>
               </Sheet>

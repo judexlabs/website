@@ -57,7 +57,6 @@ export interface PrivacyDictionary {
     readonly heading: string;
     readonly packageLabel: string;
     readonly packageValue: string;
-    readonly versionLabel: string;
     readonly effectiveDateLabel: string;
     readonly effectiveDateValue: string;
     readonly contactsLabel: string;
@@ -127,7 +126,7 @@ export const PRIVACY_DICTIONARY: Readonly<Record<Locale, PrivacyDictionary>> = {
       productPoliciesLead:
         'Products with distinct local or browser data-handling models publish dedicated disclosures that take precedence over this general policy.',
       inquestCardTitle: 'Inquest Browser Extension',
-      inquestCardMeta: `Zero Inquest telemetry · Local-first browser extension · Version ${SITE_CONFIG.version}`,
+      inquestCardMeta: 'Zero Inquest telemetry · Local-first browser extension',
       readPolicy: 'Read policy',
       scopeHeading: '1. Scope',
       scopeBeforeDomain: 'This policy covers ',
@@ -177,7 +176,6 @@ export const PRIVACY_DICTIONARY: Readonly<Record<Locale, PrivacyDictionary>> = {
       heading: 'Inquest Browser Extension Privacy Policy',
       packageLabel: 'Package',
       packageValue: 'Inquest (Chrome MV3)',
-      versionLabel: 'Version',
       effectiveDateLabel: 'Effective Date',
       effectiveDateValue: SITE_CONFIG.effectiveDate,
       contactsLabel: 'Contacts',
@@ -193,7 +191,7 @@ export const PRIVACY_DICTIONARY: Readonly<Record<Locale, PrivacyDictionary>> = {
       guaranteeUrl: 'https://id.judexlabs.com',
       guaranteeAfterUrl: ' and never upload webpage DOM, screenshots, SEO probes, or BYOK keys.',
       dataSummaryHeading: '1. Data Processing Summary',
-      dataSummaryCaption: `Data processed by feature mode in Inquest v${SITE_CONFIG.version}`,
+      dataSummaryCaption: 'Data processed by feature mode in Inquest (Chrome MV3)',
       dataSummaryColumns: {
         featureMode: 'Feature Mode',
         dataProcessed: 'Data Processed',
@@ -247,7 +245,7 @@ export const PRIVACY_DICTIONARY: Readonly<Record<Locale, PrivacyDictionary>> = {
       productPoliciesLead:
         '具有独立本地或浏览器数据处理模型的产品会发布专门的隐私披露，且该专门披露优先于本通用政策适用。',
       inquestCardTitle: 'Inquest 浏览器扩展',
-      inquestCardMeta: `零 Inquest 遥测 · 本地优先浏览器扩展 · 版本 ${SITE_CONFIG.version}`,
+      inquestCardMeta: '零 Inquest 遥测 · 本地优先浏览器扩展',
       readPolicy: '阅读政策',
       scopeHeading: '1. 适用范围',
       scopeBeforeDomain: '本政策适用于 ',
@@ -294,7 +292,6 @@ export const PRIVACY_DICTIONARY: Readonly<Record<Locale, PrivacyDictionary>> = {
       heading: 'Inquest 浏览器扩展隐私政策',
       packageLabel: '软件包',
       packageValue: 'Inquest (Chrome MV3)',
-      versionLabel: '版本',
       effectiveDateLabel: '生效日期',
       effectiveDateValue: '2026 年 12 月 23 日',
       contactsLabel: '联系方式',
@@ -311,7 +308,7 @@ export const PRIVACY_DICTIONARY: Readonly<Record<Locale, PrivacyDictionary>> = {
       guaranteeUrl: 'https://id.judexlabs.com',
       guaranteeAfterUrl: '，绝不上传网页 DOM、截图、SEO 探测或 BYOK 密钥。',
       dataSummaryHeading: '1. 数据处理摘要',
-      dataSummaryCaption: `Inquest v${SITE_CONFIG.version} 各功能模式的数据处理说明`,
+      dataSummaryCaption: 'Inquest (Chrome MV3) 各功能模式的数据处理说明',
       dataSummaryColumns: {
         featureMode: '功能模式',
         dataProcessed: '处理的数据',

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vite-plus/test';
+import inquestLegal from '@/data/inquest-legal.json' with { type: 'json' };
 import {
   CHROME_DATA_USE_CERTIFICATIONS,
   EXTENSION_DATA_DISCLOSURES,
@@ -12,7 +13,6 @@ import {
   EXTENSION_PERMISSIONS_ZH,
   verifyChineseLegalParity,
 } from '@/data/privacy-extension-zh';
-import { UPSTREAM_INQUEST_EXTENSION } from '@/data/upstream';
 
 const EXPECTED_ORDERED_PERMISSIONS = [
   'sidePanel',
@@ -45,11 +45,14 @@ function requireItem<T>(items: readonly T[], index: number): T {
   return item;
 }
 
-function cloneUpstreamPrivacySource() {
+function cloneLegalPrivacySource() {
   return {
-    dataDisclosures: UPSTREAM_INQUEST_EXTENSION.dataDisclosures.map((row) => ({ ...row })),
-    permissions: UPSTREAM_INQUEST_EXTENSION.permissions.map((row) => ({ ...row })),
-    chromeDataUseCertifications: [...UPSTREAM_INQUEST_EXTENSION.chromeDataUseCertifications],
+    dataDisclosures: inquestLegal.dataDisclosures.map((row) => ({ ...row })),
+    permissions: inquestLegal.permissions.map((row) => ({
+      ...row,
+      type: row.type as 'permissions' | 'host_permissions',
+    })),
+    chromeDataUseCertifications: [...inquestLegal.chromeDataUseCertifications],
   };
 }
 
@@ -104,14 +107,14 @@ describe('Inquest extension legal source and Chinese translation parity', () => 
     expect(permissionsNames).toContain('https://*/*');
   });
 
-  it('passes parity verification on the current upstream snapshot', () => {
+  it('passes parity verification on the current inquest-legal.json snapshot', () => {
     expect(() =>
-      verifyChineseLegalParity(UPSTREAM_INQUEST_EXTENSION, ZH_LEGAL_BUNDLE),
+      verifyChineseLegalParity(cloneLegalPrivacySource(), ZH_LEGAL_BUNDLE),
     ).not.toThrow();
   });
 
   it('throws with stale featureMode and hash mismatch when any English disclosure word changes', () => {
-    const mutated = cloneUpstreamPrivacySource();
+    const mutated = cloneLegalPrivacySource();
     const target = requireItem(mutated.dataDisclosures, 3);
     const originalHash = requireItem(EXTENSION_DATA_DISCLOSURES_ZH, 3).sourceSha256;
 
@@ -126,7 +129,7 @@ describe('Inquest extension legal source and Chinese translation parity', () => 
       ),
     );
 
-    const mutatedKey = cloneUpstreamPrivacySource();
+    const mutatedKey = cloneLegalPrivacySource();
     const firstKeyTarget = requireItem(mutatedKey.dataDisclosures, 0);
     firstKeyTarget.featureMode = 'Core Audit, Element Probe, Theme Editor';
 
@@ -136,7 +139,7 @@ describe('Inquest extension legal source and Chinese translation parity', () => 
   });
 
   it('throws with stale permission and hash mismatch when any English permission justification changes', () => {
-    const mutated = cloneUpstreamPrivacySource();
+    const mutated = cloneLegalPrivacySource();
     const target = requireItem(mutated.permissions, 0);
     const originalHash = requireItem(EXTENSION_PERMISSIONS_ZH, 0).sourceSha256;
 
@@ -153,7 +156,7 @@ describe('Inquest extension legal source and Chinese translation parity', () => 
   });
 
   it('throws with certification index and hash mismatch when any Chrome Data Use certification changes', () => {
-    const mutated = cloneUpstreamPrivacySource();
+    const mutated = cloneLegalPrivacySource();
     const originalHash = requireItem(CHROME_DATA_USE_CERTIFICATIONS_ZH, 1).sourceSha256;
     const targetText = requireItem(mutated.chromeDataUseCertifications, 1);
 
@@ -173,11 +176,11 @@ describe('Inquest extension legal source and Chinese translation parity', () => 
   });
 
   it('throws when disclosures, permissions, or certifications are added, removed, or reordered', () => {
-    const removedDisclosure = cloneUpstreamPrivacySource();
+    const removedDisclosure = cloneLegalPrivacySource();
     removedDisclosure.dataDisclosures.pop();
     expect(() => verifyChineseLegalParity(removedDisclosure, ZH_LEGAL_BUNDLE)).toThrow();
 
-    const reorderedPermissions = cloneUpstreamPrivacySource();
+    const reorderedPermissions = cloneLegalPrivacySource();
     const first = requireItem(reorderedPermissions.permissions, 0);
     const second = requireItem(reorderedPermissions.permissions, 1);
     reorderedPermissions.permissions[0] = second;
@@ -186,7 +189,7 @@ describe('Inquest extension legal source and Chinese translation parity', () => 
       /tabs|sidePanel/,
     );
 
-    const extraCertification = cloneUpstreamPrivacySource();
+    const extraCertification = cloneLegalPrivacySource();
     extraCertification.chromeDataUseCertifications.push('Extra claim');
     expect(() => verifyChineseLegalParity(extraCertification, ZH_LEGAL_BUNDLE)).toThrow();
   });
@@ -199,7 +202,7 @@ describe('Inquest extension legal source and Chinese translation parity', () => 
       ),
     };
 
-    expect(() => verifyChineseLegalParity(UPSTREAM_INQUEST_EXTENSION, mismatchedZh)).toThrow(
+    expect(() => verifyChineseLegalParity(cloneLegalPrivacySource(), mismatchedZh)).toThrow(
       /type mismatch/i,
     );
   });

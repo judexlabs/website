@@ -9,28 +9,16 @@ export interface CommonDictionary {
     readonly docs: string;
     readonly remand: string;
     readonly inquest: string;
-    readonly assize: string;
+    readonly rubric: string;
     readonly docket: string;
     readonly github: string;
     readonly privacy: string;
     readonly inquestPrivacy: string;
-    readonly install: string;
     readonly openMenu: string;
     readonly menuTitle: string;
     readonly footerAria: string;
     readonly externalHint: string;
     readonly llmsTxt: string;
-    readonly productSubtitles: {
-      readonly docket: string;
-      readonly remand: string;
-      readonly inquest: string;
-      readonly assize: string;
-    };
-  };
-  readonly search: {
-    readonly label: string;
-    readonly ariaLabel: string;
-    readonly shortcut: string;
   };
   readonly theme: {
     readonly label: string;
@@ -43,11 +31,6 @@ export interface CommonDictionary {
     readonly switchAria: string;
     readonly targetShort: string;
     readonly targetLabel: string;
-  };
-  readonly copy: {
-    readonly label: string;
-    readonly copied: string;
-    readonly error: string;
   };
   readonly footer: {
     readonly copyright: string;
@@ -72,28 +55,16 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       docs: 'Docs',
       remand: 'Remand',
       inquest: 'Inquest',
-      assize: 'Assize',
+      rubric: 'Rubric',
       docket: 'Docket',
       github: 'GitHub',
       privacy: 'Privacy',
       inquestPrivacy: 'Inquest Privacy',
-      install: 'Install',
       openMenu: 'Open navigation menu',
       menuTitle: 'Navigation',
       footerAria: 'Footer navigation',
       externalHint: '(opens in a new tab)',
       llmsTxt: 'llms.txt',
-      productSubtitles: {
-        docket: 'Before Code · Evidence docket',
-        remand: 'At the Gate · Verification gate',
-        inquest: 'In the Browser · Live-DOM judge',
-        assize: 'Continuous Evals · Ablation engine',
-      },
-    },
-    search: {
-      label: 'Search',
-      ariaLabel: 'Search documentation and site',
-      shortcut: '⌘K',
     },
     theme: {
       label: 'Theme',
@@ -106,11 +77,6 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       switchAria: 'Switch language to Simplified Chinese',
       targetShort: '中文',
       targetLabel: '简体中文',
-    },
-    copy: {
-      label: 'Copy',
-      copied: 'Copied',
-      error: 'Copy failed',
     },
     footer: {
       copyright: 'Judex Labs — 2026',
@@ -133,28 +99,16 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       docs: '文档',
       remand: 'Remand',
       inquest: 'Inquest',
-      assize: 'Assize',
+      rubric: 'Rubric',
       docket: 'Docket',
       github: 'GitHub',
       privacy: '隐私政策',
       inquestPrivacy: 'Inquest 隐私',
-      install: '安装',
       openMenu: '打开导航菜单',
       menuTitle: '导航',
       footerAria: '页脚导航',
       externalHint: '（在新标签页中打开）',
       llmsTxt: 'llms.txt',
-      productSubtitles: {
-        docket: '编码之前 · 证据案卷',
-        remand: '交付门禁 · 确定性验证',
-        inquest: '浏览器实景 · 实时 DOM 审查',
-        assize: '持续评测 · 消融基准引擎',
-      },
-    },
-    search: {
-      label: '搜索',
-      ariaLabel: '搜索文档与站点',
-      shortcut: '⌘K',
     },
     theme: {
       label: '主题',
@@ -167,11 +121,6 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       switchAria: '切换语言为 English',
       targetShort: 'EN',
       targetLabel: 'English',
-    },
-    copy: {
-      label: '复制',
-      copied: '已复制',
-      error: '复制失败',
     },
     footer: {
       copyright: 'Judex Labs — 2026',

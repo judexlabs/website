@@ -10,12 +10,15 @@ export interface SiteFooterProps {
 
 export function SiteFooter({ locale }: SiteFooterProps) {
   const dict = getCommonDictionary(locale);
+  const remandHref = locale === 'zh-cn' ? `${SITE_CONFIG.remandUrl}/zh-cn` : SITE_CONFIG.remandUrl;
+  const inquestHref =
+    locale === 'zh-cn' ? `${SITE_CONFIG.inquestUrl}/zh-cn` : SITE_CONFIG.inquestUrl;
 
   const footerLinks = [
     { label: dict.nav.docket, href: SITE_CONFIG.docketUrl, external: true },
-    { label: dict.nav.remand, href: toSitePath('/remand', locale), external: false },
-    { label: dict.nav.inquest, href: toSitePath('/inquest', locale), external: false },
-    { label: dict.nav.assize, href: SITE_CONFIG.assizeUrl, external: true },
+    { label: dict.nav.remand, href: remandHref, external: true },
+    { label: dict.nav.inquest, href: inquestHref, external: true },
+    { label: dict.nav.rubric, href: SITE_CONFIG.rubricUrl, external: true },
     { label: dict.nav.docs, href: toDocsPath('', locale), external: false },
     { label: dict.nav.llmsTxt, href: '/llms.txt', external: false },
     { label: dict.nav.github, href: SITE_CONFIG.githubOrgUrl, external: true },
@@ -33,7 +36,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
   ] as const;
 
   return (
-    <footer data-pagefind-ignore className="mt-auto border-t border-border bg-background">
+    <footer className="mt-auto border-t border-border bg-background">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex shrink-0 items-center gap-2">
           <JudexMark size={18} />

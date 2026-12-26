@@ -97,7 +97,6 @@ describe('PrivacyIndexPage', () => {
   it('preserves all legal commitments, emails, retention, and links in EN and ZH-CN', () => {
     const { container, rerender } = render(createElement(PrivacyIndexPage, { locale: 'en' }));
 
-    expect(container.querySelector('[data-pagefind-body]')).toBeTruthy();
     expect(container.querySelector('main')).toBeNull();
     expect(container.querySelectorAll('select')).toHaveLength(0);
 
@@ -122,7 +121,6 @@ describe('PrivacyIndexPage', () => {
 
     rerender(createElement(PrivacyIndexPage, { locale: 'zh-cn' }));
 
-    expect(container.querySelector('[data-pagefind-body]')).toBeTruthy();
     expect(container.querySelector('main')).toBeNull();
     expect(container.textContent).toContain('3 个月');
     expect(container.textContent).toContain('30 天');
@@ -135,11 +133,13 @@ describe('PrivacyInquestPage', () => {
   it('renders verbatim English disclosures, ordered permissions, and certifications on /privacy/inquest', () => {
     const { container } = render(createElement(PrivacyInquestPage, { locale: 'en' }));
 
-    expect(container.querySelector('[data-pagefind-body]')).toBeTruthy();
     expect(container.querySelector('main')).toBeNull();
     expect(container.querySelectorAll('select')).toHaveLength(0);
 
     const text = container.textContent ?? '';
+    expect(container.querySelectorAll('header dl > div')).toHaveLength(3);
+    expect(text).not.toContain('Version');
+    expect(text).not.toContain('0.4.0');
 
     for (const row of EXTENSION_DATA_DISCLOSURES) {
       expect(text).toContain(row.featureMode);
@@ -186,7 +186,6 @@ describe('PrivacyInquestPage', () => {
   it('renders translated Chinese rows, verbatim identifiers, and controlling-English Alert on /zh-cn/privacy/inquest', () => {
     const { container } = render(createElement(PrivacyInquestPage, { locale: 'zh-cn' }));
 
-    expect(container.querySelector('[data-pagefind-body]')).toBeTruthy();
     expect(container.querySelector('main')).toBeNull();
     expect(container.querySelectorAll('select')).toHaveLength(0);
 
@@ -240,7 +239,6 @@ describe('TanStack Router privacy SSR routes', () => {
     expect(enPrivacy).toContain(
       '<link rel="alternate" hrefLang="zh-Hans" href="https://judexlabs.com/zh-cn/privacy"/>',
     );
-    expect(enPrivacy).toContain('data-pagefind-body="true"');
 
     expect(zhPrivacy).toContain(`<title>${PRIVACY_DICTIONARY['zh-cn'].index.metaTitle}</title>`);
     expect(zhPrivacy).toContain(
@@ -249,13 +247,11 @@ describe('TanStack Router privacy SSR routes', () => {
     expect(zhPrivacy).toContain(
       '<link rel="alternate" hrefLang="en" href="https://judexlabs.com/privacy"/>',
     );
-    expect(zhPrivacy).toContain('data-pagefind-body="true"');
 
     expect(enInquestPrivacy).toContain(`<title>${PRIVACY_DICTIONARY.en.inquest.metaTitle}</title>`);
     expect(enInquestPrivacy).toContain(
       '<link rel="canonical" href="https://judexlabs.com/privacy/inquest"/>',
     );
-    expect(enInquestPrivacy).toContain('data-pagefind-body="true"');
 
     expect(zhInquestPrivacy).toContain(
       `<title>${PRIVACY_DICTIONARY['zh-cn'].inquest.metaTitle}</title>`,
@@ -263,6 +259,5 @@ describe('TanStack Router privacy SSR routes', () => {
     expect(zhInquestPrivacy).toContain(
       '<link rel="canonical" href="https://judexlabs.com/zh-cn/privacy/inquest"/>',
     );
-    expect(zhInquestPrivacy).toContain('data-pagefind-body="true"');
   });
 });

@@ -62,7 +62,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe('fetchLiveVersions', () => {
-  it('fetches npm and crates.io versions in parallel while keeping extension fallbacks', async () => {
+  it('fetches npm and crates.io versions in parallel returning live-only 3 fields', async () => {
     const { fetcher, calls } = createFakeFetcher((url) => {
       if (url.includes('inquest-mcp')) {
         return jsonResponse({ version: '1.2.3' });
@@ -91,9 +91,6 @@ describe('fetchLiveVersions', () => {
         remand: { cli: '0.5.0', lint: '0.4.1' },
         inquest: {
           mcp: '1.2.3',
-          protocol: '0.3.0',
-          extension: STATIC_LIVE_VERSIONS.inquest.extension,
-          liveChrome: STATIC_LIVE_VERSIONS.inquest.liveChrome,
         },
       },
     } satisfies LiveVersionsResponse);
@@ -114,7 +111,6 @@ describe('fetchLiveVersions', () => {
 
     expect(result.source).toBe('partial');
     expect(result.versions.inquest.mcp).toBe('2.0.0');
-    expect(result.versions.inquest.protocol).toBe('0.3.0');
     expect(result.versions.remand.lint).toBe(STATIC_LIVE_VERSIONS.remand.lint);
     expect(result.versions.remand.cli).toBe(STATIC_LIVE_VERSIONS.remand.cli);
   });

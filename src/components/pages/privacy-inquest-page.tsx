@@ -81,7 +81,7 @@ export function PrivacyInquestPage({ locale }: PrivacyInquestPageProps) {
         }));
 
   return (
-    <div data-pagefind-body className="flex flex-col">
+    <div className="flex flex-col">
       <article className="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
         <header className="border-b border-border pb-8">
           <a
@@ -94,14 +94,10 @@ export function PrivacyInquestPage({ locale }: PrivacyInquestPageProps) {
           <h1 className="mt-3 text-[clamp(1.875rem,3.5vw,2.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-foreground text-balance">
             {dict.heading}
           </h1>
-          <dl className="mt-6 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-6 grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
             <div>
               <dt className="font-mono text-xs text-muted-foreground">{dict.packageLabel}</dt>
               <dd className="mt-1 text-foreground">{dict.packageValue}</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-xs text-muted-foreground">{dict.versionLabel}</dt>
-              <dd className="mt-1 font-mono text-foreground tabular-nums">{SITE_CONFIG.version}</dd>
             </div>
             <div>
               <dt className="font-mono text-xs text-muted-foreground">{dict.effectiveDateLabel}</dt>

@@ -1,6 +1,6 @@
 # Cloudflare Redirects & Domain Consolidation Runbook
 
-This runbook documents the production cutover that consolidates `www.judexlabs.com` and the retired `docs.judexlabs.com` host onto `https://judexlabs.com` using Cloudflare Free-plan **Single Redirect Rules** (Layer 1) and origin **Cloudflare Workers Static Assets** `_redirects` (Layer 2).
+This runbook documents the production cutover that consolidates `www.judexlabs.com`, the retired `docs.judexlabs.com` host, and migrated product/docs paths onto their standalone subdomains (`inquest.judexlabs.com`, `remand.judexlabs.com`) and the organization portal (`https://judexlabs.com`) using Cloudflare Free-plan **Single Redirect Rules** (Layer 1) and origin **Cloudflare Workers Static Assets** `_redirects` (Layer 2).
 
 The canonical source of truth for all rules in this document is [`src/lib/redirects.ts`](../src/lib/redirects.ts) (`EDGE_REDIRECT_RULES` and `SAME_HOST_REDIRECTS`).
 
@@ -12,8 +12,8 @@ The canonical source of truth for all rules in this document is [`src/lib/redire
    - In the Cloudflare dashboard under **Workers & Pages -> `judexlabs-docs` -> Settings -> Domains & Routes**, remove the `docs.judexlabs.com` custom domain binding before creating placeholder DNS records on the `judexlabs.com` zone.
 2. **Confirm `www.judexlabs.com` has no active origin content:**
    - Before enabling Rule 1 (`www-to-apex`), verify that no DNS record, Workers route, or Pages custom domain serves active content on `www.judexlabs.com`.
-3. **Verify `judexlabs.com` apex binding:**
-   - Confirm `judexlabs-website` (`wrangler.jsonc`) owns the `judexlabs.com` custom domain.
+3. **Verify apex and product subdomain bindings:**
+   - Confirm `judexlabs-website` (`wrangler.jsonc`) owns `judexlabs.com`, `judexlabs-inquest` owns `inquest.judexlabs.com`, and `judexlabs-remand` owns `remand.judexlabs.com`.
 4. **Create Proxied placeholder DNS records on the `judexlabs.com` zone:**
    - Add two **Proxied (orange-cloud)** `AAAA` records pointing to the discard-prefix placeholder `100::` so traffic hits Cloudflare Edge and triggers the Zone Single Redirect Rules:
 
@@ -24,11 +24,11 @@ The canonical source of truth for all rules in this document is [`src/lib/redire
 
 ---
 
-## 2. Layer 1: Exact 10 Cloudflare Free-Plan Single Redirect Rules
+## 2. Layer 1: Exact 9 Cloudflare Free-Plan Single Redirect Rules
 
-Configure these **10 Single Redirect Rules** in the Cloudflare dashboard under **judexlabs.com -> Rules -> Redirect Rules -> Single Redirects** in the **exact order below**.
+Configure these **9 Single Redirect Rules** (leaving 1 slot free out of the 10-rule Free-plan quota) in the Cloudflare dashboard under **judexlabs.com -> Rules -> Redirect Rules -> Single Redirects** in the **exact order below**.
 
-All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matches`), HTTP status **`301` (Permanent Redirect)**, and **Preserve query string: `true`**.
+All 9 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matches`), HTTP status **`301` (Permanent Redirect)**, and **Preserve query string: `true`**.
 
 ### Rule 1 — `www-to-apex`
 
@@ -53,7 +53,7 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
   ```
 - **Target URL (`Dynamic` expression):**
   ```text
-  "https://judexlabs.com/docs/inquest/workflows/audit"
+  "https://inquest.judexlabs.com/docs/workflows/audit"
   ```
 - **Status code:** `301`
 - **Preserve query string:** `true`
@@ -67,7 +67,7 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
   ```
 - **Target URL (`Dynamic` expression):**
   ```text
-  "https://judexlabs.com/zh-cn/docs/inquest/workflows/audit"
+  "https://inquest.judexlabs.com/zh-cn/docs/workflows/audit"
   ```
 - **Status code:** `301`
 - **Preserve query string:** `true`
@@ -81,7 +81,7 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
   ```
 - **Target URL (`Dynamic` expression):**
   ```text
-  concat("https://judexlabs.com/docs/inquest", substring(http.request.uri.path, 18))
+  concat("https://inquest.judexlabs.com/docs", substring(http.request.uri.path, 18))
   ```
 - **Status code:** `301`
 - **Preserve query string:** `true`
@@ -95,7 +95,7 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
   ```
 - **Target URL (`Dynamic` expression):**
   ```text
-  concat("https://judexlabs.com/zh-cn/docs/inquest", substring(http.request.uri.path, 24))
+  concat("https://inquest.judexlabs.com/zh-cn/docs", substring(http.request.uri.path, 24))
   ```
 - **Status code:** `301`
 - **Preserve query string:** `true`
@@ -114,21 +114,7 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
 - **Status code:** `301`
 - **Preserve query string:** `true`
 
-### Rule 7 — `docs-product-llms-full`
-
-- **Description:** Redirect `docs.judexlabs.com/{inquest,remand}/llms-full.txt` under `/docs/*`
-- **When incoming requests match (Custom filter expression):**
-  ```text
-  http.host eq "docs.judexlabs.com" and (http.request.uri.path eq "/inquest/llms-full.txt" or http.request.uri.path eq "/remand/llms-full.txt")
-  ```
-- **Target URL (`Dynamic` expression):**
-  ```text
-  concat("https://judexlabs.com/docs", http.request.uri.path)
-  ```
-- **Status code:** `301`
-- **Preserve query string:** `true`
-
-### Rule 8 — `docs-zh-root`
+### Rule 7 — `docs-zh-root`
 
 - **Description:** Redirect `docs.judexlabs.com/zh-cn` to `judexlabs.com/zh-cn/docs`
 - **When incoming requests match (Custom filter expression):**
@@ -142,7 +128,7 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
 - **Status code:** `301`
 - **Preserve query string:** `true`
 
-### Rule 9 — `docs-zh-catchall`
+### Rule 8 — `docs-zh-catchall`
 
 - **Description:** Redirect `docs.judexlabs.com/zh-cn/*` to `judexlabs.com/zh-cn/docs/*`
 - **When incoming requests match (Custom filter expression):**
@@ -156,7 +142,7 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
 - **Status code:** `301`
 - **Preserve query string:** `true`
 
-### Rule 10 — `docs-en-catchall`
+### Rule 9 — `docs-en-catchall`
 
 - **Description:** Redirect all remaining `docs.judexlabs.com/*` paths to `judexlabs.com/docs/*`
 - **When incoming requests match (Custom filter expression):**
@@ -172,9 +158,9 @@ All 10 rules use Cloudflare Free-plan expressions (zero `regex_replace` or `matc
 
 ### Optional Single-Hop Root Optimization (Cloudflare Bulk Redirect)
 
-Because Rule 10 (`docs-en-catchall`) concatenates `http.request.uri.path`, `https://docs.judexlabs.com/` initially resolves to `https://judexlabs.com/docs/`, and `judexlabs.com` strips the trailing slash in a second `301` hop to `https://judexlabs.com/docs`.
+Because Rule 9 (`docs-en-catchall`) concatenates `http.request.uri.path`, `https://docs.judexlabs.com/` initially resolves to `https://judexlabs.com/docs/`, and `judexlabs.com` strips the trailing slash in a second `301` hop to `https://judexlabs.com/docs`.
 
-If you want `https://docs.judexlabs.com/` to redirect in a **single** `301` hop without consuming one of the 10 Single Redirect Rule slots, add an account-level **Bulk Redirect** (keeping Bulk Redirects reserved for future bulk expansion):
+If you want `https://docs.judexlabs.com/` to redirect in a **single** `301` hop without consuming the remaining Single Redirect Rule slot, add an account-level **Bulk Redirect**:
 
 - **Source URL:** `https://docs.judexlabs.com/`
 - **Target URL:** `https://judexlabs.com/docs`
@@ -186,81 +172,95 @@ If you want `https://docs.judexlabs.com/` to redirect in a **single** `301` hop 
 
 ## 3. Layer 2: Same-Host `public/_redirects` & Origin Normalization
 
-Same-host legacy path consolidation is shipped in [`public/_redirects`](../public/_redirects) (copied into `dist/client/_redirects` and enforced by Cloudflare Workers Static Assets) and mirrored by `resolveRedirect` in [`src/server.ts`](../src/server.ts):
+All 26 migrated product/docs and legacy redirects are shipped in [`public/_redirects`](../public/_redirects) (copied into `dist/client/_redirects` and enforced by Cloudflare Workers Static Assets) and mirrored by `resolveRedirect` in [`src/server.ts`](../src/server.ts):
 
 ```text
+/inquest https://inquest.judexlabs.com/ 301
+/zh-cn/inquest https://inquest.judexlabs.com/zh-cn 301
+/docs/inquest/llms-full.txt https://inquest.judexlabs.com/llms-full.txt 301
+/inquest/llms-full.txt https://inquest.judexlabs.com/llms-full.txt 301
+/docs/inquest https://inquest.judexlabs.com/docs 301
+/docs/inquest/* https://inquest.judexlabs.com/docs/:splat 301
+/zh-cn/docs/inquest https://inquest.judexlabs.com/zh-cn/docs 301
+/zh-cn/docs/inquest/* https://inquest.judexlabs.com/zh-cn/docs/:splat 301
+/remand https://remand.judexlabs.com/ 301
+/zh-cn/remand https://remand.judexlabs.com/zh-cn 301
+/docs/remand/llms-full.txt https://remand.judexlabs.com/llms-full.txt 301
+/remand/llms-full.txt https://remand.judexlabs.com/llms-full.txt 301
+/docs/remand https://remand.judexlabs.com/docs 301
+/docs/remand/* https://remand.judexlabs.com/docs/:splat 301
+/zh-cn/docs/remand https://remand.judexlabs.com/zh-cn/docs 301
+/zh-cn/docs/remand/* https://remand.judexlabs.com/zh-cn/docs/:splat 301
+/browser-extension/workflows/inquest https://inquest.judexlabs.com/docs/workflows/audit 301
+/browser-extension https://inquest.judexlabs.com/docs 301
+/browser-extension/* https://inquest.judexlabs.com/docs/:splat 301
+/zh-cn/browser-extension/workflows/inquest https://inquest.judexlabs.com/zh-cn/docs/workflows/audit 301
+/zh-cn/browser-extension https://inquest.judexlabs.com/zh-cn/docs 301
+/zh-cn/browser-extension/* https://inquest.judexlabs.com/zh-cn/docs/:splat 301
 /privacy/browser-extension /privacy/inquest 301
 /zh-cn/privacy/browser-extension /zh-cn/privacy/inquest 301
 /docs/zh-cn /zh-cn/docs 301
 /docs/zh-cn/* /zh-cn/docs/:splat 301
-/inquest/llms-full.txt /docs/inquest/llms-full.txt 301
-/remand/llms-full.txt /docs/remand/llms-full.txt 301
-/browser-extension/workflows/inquest /docs/inquest/workflows/audit 301
-/browser-extension /docs/inquest 301
-/browser-extension/* /docs/inquest/:splat 301
-/zh-cn/browser-extension/workflows/inquest /zh-cn/docs/inquest/workflows/audit 301
-/zh-cn/browser-extension /zh-cn/docs/inquest 301
-/zh-cn/browser-extension/* /zh-cn/docs/inquest/:splat 301
 ```
 
-> **Order note:** `/browser-extension/workflows/inquest` and `/zh-cn/browser-extension/workflows/inquest` are intentionally listed before their `/*` splat rules so they resolve to `/workflows/audit` rather than `/workflows/inquest`.
+> **Order note:** Exact routes (`/docs/inquest/llms-full.txt`, `/docs/remand/llms-full.txt`, `/browser-extension/workflows/inquest`, and `/zh-cn/browser-extension/workflows/inquest`) are intentionally listed before their `/*` splat rules so they match cleanly before wildcard expansion.
 
 ---
 
 ## 4. Post-Cutover `curl -I` Smoke Checks
 
-Run these checks immediately after enabling the DNS records and Single Redirect Rules:
+Run these checks immediately after enabling the DNS records, Single Redirect Rules, and portal deployment:
 
 ```bash
 # 1. www -> apex (preserves path & query string)
 curl -I "https://www.judexlabs.com/inquest?tab=probe"
-# Expect: HTTP/2 301, location: https://judexlabs.com/inquest?tab=probe
+# Expect: HTTP/2 301, location: https://judexlabs.com/inquest?tab=probe (then 301 -> https://inquest.judexlabs.com/?tab=probe)
 
 # 2. docs root -> /docs (1 hop with Bulk Redirect, or 2 hops /docs/ -> /docs without)
 curl -I "https://docs.judexlabs.com/"
 # Expect: HTTP/2 301, location: https://judexlabs.com/docs (or /docs/ then 301 -> /docs)
 
-# 3. Legacy browser-extension workflow -> audit (EN & ZH-CN)
+# 3. Legacy browser-extension workflow -> audit directly on inquest.judexlabs.com (1 hop)
 curl -I "https://docs.judexlabs.com/browser-extension/workflows/inquest"
-# Expect: HTTP/2 301, location: https://judexlabs.com/docs/inquest/workflows/audit
+# Expect: HTTP/2 301, location: https://inquest.judexlabs.com/docs/workflows/audit
 curl -I "https://docs.judexlabs.com/zh-cn/browser-extension/workflows/inquest"
-# Expect: HTTP/2 301, location: https://judexlabs.com/zh-cn/docs/inquest/workflows/audit
+# Expect: HTTP/2 301, location: https://inquest.judexlabs.com/zh-cn/docs/workflows/audit
 
-# 4. Legacy browser-extension subtree -> /docs/inquest/*
+# 4. Legacy browser-extension subtree -> inquest.judexlabs.com/docs/* (1 hop)
 curl -I "https://docs.judexlabs.com/browser-extension"
-# Expect: HTTP/2 301, location: https://judexlabs.com/docs/inquest
+# Expect: HTTP/2 301, location: https://inquest.judexlabs.com/docs
 curl -I "https://docs.judexlabs.com/zh-cn/browser-extension/quick-start"
-# Expect: HTTP/2 301, location: https://judexlabs.com/zh-cn/docs/inquest/quick-start
+# Expect: HTTP/2 301, location: https://inquest.judexlabs.com/zh-cn/docs/quick-start
 
-# 5. Root and product llms.txt endpoints
+# 5. Root llms.txt endpoints
 curl -I "https://docs.judexlabs.com/llms.txt"
 # Expect: HTTP/2 301, location: https://judexlabs.com/llms.txt
-curl -I "https://docs.judexlabs.com/inquest/llms-full.txt"
-# Expect: HTTP/2 301, location: https://judexlabs.com/docs/inquest/llms-full.txt
-curl -I "https://docs.judexlabs.com/remand/llms-full.txt"
-# Expect: HTTP/2 301, location: https://judexlabs.com/docs/remand/llms-full.txt
 
-# 6. ZH-CN docs root & subtree
-curl -I "https://docs.judexlabs.com/zh-cn"
-# Expect: HTTP/2 301, location: https://judexlabs.com/zh-cn/docs
-curl -I "https://docs.judexlabs.com/zh-cn/remand/rules"
-# Expect: HTTP/2 301, location: https://judexlabs.com/zh-cn/docs/remand/rules
+# 6. Product & docs subdomain migrations on apex judexlabs.com
+curl -I "https://judexlabs.com/inquest"
+# Expect: HTTP/2 301, location: https://inquest.judexlabs.com/
+curl -I "https://judexlabs.com/docs/inquest/rules"
+# Expect: HTTP/2 301, location: https://inquest.judexlabs.com/docs/rules
+curl -I "https://judexlabs.com/docs/inquest/llms-full.txt"
+# Expect: HTTP/2 301, location: https://inquest.judexlabs.com/llms-full.txt
+curl -I "https://judexlabs.com/remand"
+# Expect: HTTP/2 301, location: https://remand.judexlabs.com/
+curl -I "https://judexlabs.com/zh-cn/docs/remand/rules"
+# Expect: HTTP/2 301, location: https://remand.judexlabs.com/zh-cn/docs/rules
+curl -I "https://judexlabs.com/docs/remand/llms-full.txt"
+# Expect: HTTP/2 301, location: https://remand.judexlabs.com/llms-full.txt
 
-# 7. EN docs subtree
-curl -I "https://docs.judexlabs.com/remand"
-# Expect: HTTP/2 301, location: https://judexlabs.com/docs/remand
-
-# 8. Same-host Layer 2 redirects & trailing slash normalization
+# 7. Same-host legacy redirects
 curl -I "https://judexlabs.com/privacy/browser-extension"
 # Expect: HTTP/2 301, location: https://judexlabs.com/privacy/inquest
 curl -I "https://judexlabs.com/docs/zh-cn/inquest/rules"
 # Expect: HTTP/2 301, location: https://judexlabs.com/zh-cn/docs/inquest/rules
-curl -I "https://judexlabs.com/inquest/"
-# Expect: HTTP/2 301, location: https://judexlabs.com/inquest
 
-# 9. Canonical apex response & security headers
+# 8. Canonical apex response & deduplicated headers
 curl -I "https://judexlabs.com/"
 # Expect: HTTP/2 200, x-content-type-options: nosniff, referrer-policy: strict-origin-when-cross-origin, x-frame-options: DENY
+curl -I "https://judexlabs.com/ecosystem.json"
+# Expect: HTTP/2 200, access-control-allow-origin: *, single x-content-type-options: nosniff, single referrer-policy: strict-origin-when-cross-origin
 ```
 
 After removing the `docs.judexlabs.com` custom domain binding and verifying the `301` checks above, delete the legacy `judexlabs-docs` Worker so no retired deployment remains active.

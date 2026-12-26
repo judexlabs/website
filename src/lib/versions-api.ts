@@ -148,9 +148,6 @@ export async function fetchLiveVersions(
       },
       inquest: {
         mcp: inquestMcp ?? STATIC_LIVE_VERSIONS.inquest.mcp,
-        protocol: STATIC_LIVE_VERSIONS.inquest.protocol,
-        extension: STATIC_LIVE_VERSIONS.inquest.extension,
-        liveChrome: STATIC_LIVE_VERSIONS.inquest.liveChrome,
       },
     },
   };

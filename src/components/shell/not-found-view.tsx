@@ -12,12 +12,12 @@ export interface NotFoundViewProps {
 
 export function NotFoundView({ locale }: NotFoundViewProps) {
   const dict = getCommonDictionary(locale);
+  const remandHref = locale === 'zh-cn' ? `${SITE_CONFIG.remandUrl}/zh-cn` : SITE_CONFIG.remandUrl;
+  const inquestHref =
+    locale === 'zh-cn' ? `${SITE_CONFIG.inquestUrl}/zh-cn` : SITE_CONFIG.inquestUrl;
 
   return (
-    <section
-      data-pagefind-ignore
-      className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-20 sm:px-6 sm:py-28"
-    >
+    <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-20 sm:px-6 sm:py-28">
       <p className="font-mono text-sm font-semibold tracking-[0.06em] text-muted-foreground tabular-nums">
         404
       </p>
@@ -36,16 +36,24 @@ export function NotFoundView({ locale }: NotFoundViewProps) {
           {dict.notFound.returnHome}
         </a>
         <a
-          href={toSitePath('/remand', locale)}
+          href={remandHref}
+          target="_blank"
+          rel="noopener noreferrer"
           className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}
         >
-          {dict.nav.remand}
+          <span>{dict.nav.remand}</span>
+          <ArrowUpRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only"> {dict.nav.externalHint}</span>
         </a>
         <a
-          href={toSitePath('/inquest', locale)}
+          href={inquestHref}
+          target="_blank"
+          rel="noopener noreferrer"
           className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}
         >
-          {dict.nav.inquest}
+          <span>{dict.nav.inquest}</span>
+          <ArrowUpRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only"> {dict.nav.externalHint}</span>
         </a>
       </div>
 
@@ -60,6 +68,16 @@ export function NotFoundView({ locale }: NotFoundViewProps) {
           className="inline-flex min-h-8 items-center gap-1 text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <span>{dict.nav.docket}</span>
+          <ArrowUpRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only"> {dict.nav.externalHint}</span>
+        </a>
+        <a
+          href={SITE_CONFIG.rubricUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-8 items-center gap-1 text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <span>{dict.nav.rubric}</span>
           <ArrowUpRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
           <span className="sr-only"> {dict.nav.externalHint}</span>
         </a>

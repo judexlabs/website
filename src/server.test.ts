@@ -66,6 +66,15 @@ describe('server.fetch redirect fallback', () => {
     expect(docsResponse.headers.get('location')).toBe(
       'https://judexlabs.com/zh-cn/docs/remand/rules?section=1',
     );
+
+    const inquestResponse = await server.fetch(
+      new Request('https://judexlabs.com/docs/inquest/rules?tab=veto'),
+    );
+
+    expect(inquestResponse.status).toBe(301);
+    expect(inquestResponse.headers.get('location')).toBe(
+      'https://inquest.judexlabs.com/docs/rules?tab=veto',
+    );
   });
 
   it('routes /api/versions through the Worker with security headers', async () => {

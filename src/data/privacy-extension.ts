@@ -1,4 +1,4 @@
-import { UPSTREAM_INQUEST_EXTENSION } from '@/data/upstream';
+import inquestLegal from './inquest-legal.json' with { type: 'json' };
 
 export interface DataDisclosureRow {
   readonly featureMode: string;
@@ -14,13 +14,13 @@ export interface PermissionRow {
 }
 
 export const EXTENSION_DATA_DISCLOSURES: readonly DataDisclosureRow[] =
-  UPSTREAM_INQUEST_EXTENSION.dataDisclosures;
+  inquestLegal.dataDisclosures;
 
 export const EXTENSION_PERMISSIONS: readonly PermissionRow[] =
-  UPSTREAM_INQUEST_EXTENSION.permissions as readonly PermissionRow[];
+  inquestLegal.permissions as readonly PermissionRow[];
 
 export const CHROME_DATA_USE_CERTIFICATIONS: readonly string[] =
-  UPSTREAM_INQUEST_EXTENSION.chromeDataUseCertifications;
+  inquestLegal.chromeDataUseCertifications;
 
 const SHA256_K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,

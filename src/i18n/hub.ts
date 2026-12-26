@@ -1,17 +1,18 @@
 import { DOCS_PRODUCTS, type DocsProductId } from '@/config/products';
-import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_REMAND } from '@/data/upstream';
+import { SITE_CONFIG } from '@/config/site';
 import type { Locale } from '@/i18n/locales';
-import { toDocsPath } from '@/i18n/urls';
 import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
 
 interface HubProductCard {
   readonly id: DocsProductId;
   readonly title: string;
   readonly stage: string;
-  readonly version: string;
+  readonly badge: string;
   readonly summary: string;
   readonly repoUrl: string;
   readonly repoLabel: string;
+  readonly llmsUrl: string;
+  readonly llmsLabel: string;
   readonly quickLinks: ReadonlyArray<{
     readonly label: string;
     readonly href: string;
@@ -42,9 +43,22 @@ export interface HubData {
     readonly links: ReadonlyArray<{
       readonly label: string;
       readonly href: string;
+      readonly external: boolean;
       readonly description: string;
     }>;
   };
+}
+
+function resolveBadge(id: DocsProductId, locale: Locale, versions: LiveVersions): string {
+  if (id === 'remand') {
+    return `CLI ${versions.remand.cli}`;
+  }
+
+  if (id === 'inquest') {
+    return `MCP ${versions.inquest.mcp}`;
+  }
+
+  return locale === 'zh-cn' ? '已上线' : 'Live';
 }
 
 function buildProductCards(locale: Locale, versions: LiveVersions): HubProductCard[] {
@@ -52,17 +66,19 @@ function buildProductCards(locale: Locale, versions: LiveVersions): HubProductCa
     id: product.id,
     title: product.name,
     stage: product.stage[locale],
-    version: product.id === 'remand' ? versions.remand.cli : versions.inquest.mcp,
+    badge: resolveBadge(product.id, locale, versions),
     summary: product.summary[locale],
     repoUrl: product.repoUrl,
     repoLabel: locale === 'zh-cn' ? 'GitHub 仓库' : 'GitHub',
+    llmsUrl: product.llmsUrl,
+    llmsLabel: product.llmsUrl.endsWith('/llms-full.txt') ? 'llms-full.txt' : 'llms.txt',
     quickLinks: product.quickLinks.map((link) => ({
       label: link.label[locale],
-      href: toDocsPath(link.slug, locale),
+      href: link.path[locale],
     })),
     cta: {
       label: product.cta[locale],
-      href: toDocsPath(product.rootSlug, locale),
+      href: product.docsUrl[locale],
     },
   }));
 }
@@ -70,44 +86,66 @@ function buildProductCards(locale: Locale, versions: LiveVersions): HubProductCa
 export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_VERSIONS): HubData {
   if (locale === 'zh-cn') {
     return {
-      title: 'Judex Labs 文档',
+      title: 'Judex Labs 文档目录',
       description:
-        'Judex Labs 官方公开文档，涵盖 Remand 验证门禁、Inquest 浏览器扩展、确定性规则参考、MCP 服务与编码 Agent 插件。',
-      tagline: '面向工程师与编码 Agent 的确定性验证门禁、实时 DOM 审计文档、规则参考与集成指南。',
+        'Judex Labs 生态统一文档目录，直达 Remand、Inquest、Rubric 与 Docket 的独立文档站点与机器可读 llms.txt 索引。',
+      tagline:
+        '各产品文档现已随各自仓库独立托管于专属子域名。从这里直达中英双语文档站点与机器可读 Agent 语料。',
       primaryAction: {
         label: '浏览产品文档',
         href: '#products',
       },
       secondaryAction: {
-        label: 'Agent 索引 (/llms.txt)',
+        label: '组织索引 (/llms.txt)',
         href: '/llms.txt',
       },
-      productsHeading: '产品文档',
+      productsHeading: '独立产品文档站点',
       productCards: buildProductCards(locale, versions),
       agentBand: {
         heading: '面向编码 Agent',
-        description:
-          '无需解析 HTML，可直接获取全站或单产品的紧凑纯文本语料。所有端点均由同一套源文档静态生成。',
+        description: '无需解析 HTML，可直接获取组织级目录、生态清单与各产品独立的纯文本语料。',
         links: [
           {
             label: '/llms.txt',
             href: '/llms.txt',
-            description: '覆盖全部产品的紧凑文档目录与规范 URL 索引',
+            external: false,
+            description: '组织级目录，索引全部 7 款产品与各子站点 llms 入口',
           },
           {
             label: '/llms-full.txt',
             href: '/llms-full.txt',
-            description: '包含 Remand 与 Inquest 全部文档的完整纯文本语料',
+            external: false,
+            description: '精简组织语料：使命、三项原则、产品总览与隐私摘要',
           },
           {
-            label: '/docs/remand/llms-full.txt',
-            href: '/docs/remand/llms-full.txt',
-            description: `Remand 独立语料：CLI、配置、${UPSTREAM_REMAND.rules.length} 条规则与 ${UPSTREAM_REMAND.mcpTools.length} 个 MCP 工具`,
+            label: '/ecosystem.json',
+            href: '/ecosystem.json',
+            external: false,
+            description: '供跨站点生态切换器使用的静态 JSON 产品目录',
           },
           {
-            label: '/docs/inquest/llms-full.txt',
-            href: '/docs/inquest/llms-full.txt',
-            description: `Inquest 独立语料：核心工作流、${UPSTREAM_INQUEST_EXTENSION.rules.length} 条规则与回环 MCP 桥接`,
+            label: 'remand.judexlabs.com/llms-full.txt',
+            href: `${SITE_CONFIG.remandUrl}/llms-full.txt`,
+            external: true,
+            description: 'Remand 独立完整纯文本语料',
+          },
+          {
+            label: 'inquest.judexlabs.com/llms-full.txt',
+            href: `${SITE_CONFIG.inquestUrl}/llms-full.txt`,
+            external: true,
+            description: 'Inquest 独立完整纯文本语料',
+          },
+          {
+            label: 'rubric.judexlabs.com/llms.txt',
+            href: `${SITE_CONFIG.rubricUrl}/llms.txt`,
+            external: true,
+            description: 'Rubric 组件注册表与 Markdown 镜像索引',
+          },
+          {
+            label: 'docket.judexlabs.com/llms.txt',
+            href: `${SITE_CONFIG.docketUrl}/llms.txt`,
+            external: true,
+            description: 'Docket 证据案卷与公开档案索引',
           },
         ],
       },
@@ -117,43 +155,67 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
   return {
     title: 'Judex Labs Docs',
     description:
-      'Official public documentation for Judex Labs products, including the Remand verification gate, Inquest browser extension, rule references, MCP servers, and agent plugins.',
+      'Organization documentation directory linking directly to standalone docs sites and machine-readable llms.txt corpora for Remand, Inquest, Rubric, and Docket.',
     tagline:
-      'Deterministic verification gating, live-DOM inspection docs, rule references, and agent integration guides — built for engineers and coding agents.',
+      'Product documentation now lives alongside each product on its own subdomain. Jump directly to live bilingual docs and machine-readable agent corpora.',
     primaryAction: {
-      label: 'Explore Products',
+      label: 'Browse Documentation',
       href: '#products',
     },
     secondaryAction: {
-      label: 'Agent Index (/llms.txt)',
+      label: 'Org Index (/llms.txt)',
       href: '/llms.txt',
     },
-    productsHeading: 'Products',
+    productsHeading: 'Product Documentation Sites',
     productCards: buildProductCards(locale, versions),
     agentBand: {
       heading: 'For Coding Agents',
       description:
-        'Fetch compact, machine-readable documentation across all products or per product without scraping HTML. All endpoints are statically generated from the same source files.',
+        'Fetch compact, machine-readable organization directories, ecosystem metadata, and standalone per-product plain-text corpora without scraping HTML.',
       links: [
         {
           label: '/llms.txt',
           href: '/llms.txt',
-          description: 'Compact multi-product index of all documentation pages and endpoints',
+          external: false,
+          description:
+            'Organization directory indexing all 7 products and subdomain llms endpoints',
         },
         {
           label: '/llms-full.txt',
           href: '/llms-full.txt',
-          description: 'Complete plain-text corpus covering both Remand and Inquest',
+          external: false,
+          description:
+            'Compact org corpus: mission, pillars, product overview, and privacy summary',
         },
         {
-          label: '/docs/remand/llms-full.txt',
-          href: '/docs/remand/llms-full.txt',
-          description: `Remand-only corpus: CLI, configuration, ${UPSTREAM_REMAND.rules.length} rules, and ${UPSTREAM_REMAND.mcpTools.length} MCP tools`,
+          label: '/ecosystem.json',
+          href: '/ecosystem.json',
+          external: false,
+          description: 'Static JSON product catalog powering the shared EcosystemSwitcher',
         },
         {
-          label: '/docs/inquest/llms-full.txt',
-          href: '/docs/inquest/llms-full.txt',
-          description: `Inquest-only corpus: workflows, ${UPSTREAM_INQUEST_EXTENSION.rules.length} rules, and loopback MCP bridge`,
+          label: 'remand.judexlabs.com/llms-full.txt',
+          href: `${SITE_CONFIG.remandUrl}/llms-full.txt`,
+          external: true,
+          description: 'Standalone Remand plain-text documentation corpus',
+        },
+        {
+          label: 'inquest.judexlabs.com/llms-full.txt',
+          href: `${SITE_CONFIG.inquestUrl}/llms-full.txt`,
+          external: true,
+          description: 'Standalone Inquest plain-text documentation corpus',
+        },
+        {
+          label: 'rubric.judexlabs.com/llms.txt',
+          href: `${SITE_CONFIG.rubricUrl}/llms.txt`,
+          external: true,
+          description: 'Rubric component registry and Markdown mirror index',
+        },
+        {
+          label: 'docket.judexlabs.com/llms.txt',
+          href: `${SITE_CONFIG.docketUrl}/llms.txt`,
+          external: true,
+          description: 'Docket evidence archive and portal index',
         },
       ],
     },

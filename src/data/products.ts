@@ -1,27 +1,32 @@
 import { SITE_CONFIG } from '@/config/site';
-import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_REMAND } from '@/data/upstream';
 import type { Locale } from '@/i18n/locales';
-import { toDocsPath, toSitePath } from '@/i18n/urls';
+import { resolveEcosystemHref, STATIC_ECOSYSTEM_CATALOG } from '@/lib/ecosystem/catalog';
+import type { EcosystemGroupId, EcosystemProductStatus } from '@/lib/ecosystem/types';
 import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
 
-export type ProductId = 'docket' | 'remand' | 'inquest' | 'assize';
+type ProductId = 'docket' | 'remand' | 'inquest' | 'rubric' | 'miter' | 'assize' | 'rostra';
 
 export interface ProductEntry {
   readonly id: ProductId;
-  readonly stageNumber: string;
-  readonly stageLabel: string;
+  readonly group: EcosystemGroupId;
+  readonly stageNumber: string | null;
+  readonly stageLabel: string | null;
   readonly name: string;
-  readonly statusLabel: string;
-  readonly tagline: string;
+  readonly status: EcosystemProductStatus;
+  readonly statusLabel: string | null;
   readonly summary: string;
   readonly facts: readonly string[];
   readonly href: string;
-  readonly external: boolean;
   readonly primaryCtaLabel: string;
   readonly docsUrl: string | null;
   readonly repoUrl: string;
   readonly repoLabel: string;
-  readonly menuSubtitle: string;
+}
+
+interface ProductGroupSection {
+  readonly id: EcosystemGroupId;
+  readonly label: string;
+  readonly products: readonly ProductEntry[];
 }
 
 interface PhilosophyPillar {
@@ -30,27 +35,18 @@ interface PhilosophyPillar {
   readonly body: string;
 }
 
-const remandRuleCount = UPSTREAM_REMAND.rules.length;
-const remandStackCount = UPSTREAM_REMAND.supportedStacks.length;
-const remandMcpToolCount = UPSTREAM_REMAND.mcpTools.length;
-const inquestRuleCount = UPSTREAM_INQUEST_EXTENSION.rules.length;
-const inquestMcpToolCount = UPSTREAM_INQUEST_EXTENSION.mcpTools.length;
-const chromeStore = SITE_CONFIG.stores.chrome;
+function resolveCatalogHref(id: ProductId, locale: Locale): string {
+  const item = STATIC_ECOSYSTEM_CATALOG.items.find((entry) => entry.id === id);
 
-function getInquestStatusLabel(locale: Locale): string {
-  if (chromeStore.status !== 'live') {
-    return locale === 'zh-cn'
-      ? `${SITE_CONFIG.version} · 商店审核中`
-      : `${SITE_CONFIG.version} · Store Review Pending`;
+  if (item === undefined) {
+    throw new Error(`Missing ecosystem catalog entry for "${id}".`);
   }
 
-  if (chromeStore.liveVersion && chromeStore.liveVersion !== SITE_CONFIG.version) {
-    return locale === 'zh-cn'
-      ? `${SITE_CONFIG.version} · Chrome Web Store（线上 ${chromeStore.liveVersion}）`
-      : `${SITE_CONFIG.version} · Chrome Web Store (live ${chromeStore.liveVersion})`;
-  }
+  return resolveEcosystemHref(item, locale);
+}
 
-  return `${SITE_CONFIG.version} · Chrome Web Store`;
+function localizedSubdomainDocs(baseUrl: string, locale: Locale): string {
+  return locale === 'zh-cn' ? `${baseUrl}/zh-cn/docs` : `${baseUrl}/docs`;
 }
 
 export function getPortalProducts(
@@ -62,113 +58,162 @@ export function getPortalProducts(
   return [
     {
       id: 'docket',
+      group: 'pipeline',
       stageNumber: '01',
       stageLabel: isZh ? '编码之前' : 'Before Code',
       name: 'Docket',
-      statusLabel: isZh
-        ? '在线 Web · Apache-2.0 / CC BY-SA 4.0'
-        : 'Live Web · Apache-2.0 / CC BY-SA 4.0',
-      tagline: isZh ? '面向创意的开放证据案卷。' : 'Open evidence docket for ideas.',
+      status: 'live',
+      statusLabel: isZh ? 'Apache-2.0 / CC BY-SA 4.0' : 'Apache-2.0 / CC BY-SA 4.0',
       summary: isZh
         ? '在编写代码前通过结构化 Case、SHA-256 校验 Exhibit、有据可查的 Challenge、多角色 Panel 评审与公开 Kill Log 证伪产品与工程假设。'
         : 'Falsify product and engineering assumptions before writing code using structured Cases, SHA-256 verified Exhibits, evidence-backed Challenges, multi-role Panel Reviews, and a public Kill Log.',
       facts: isZh
         ? ['结构化 Case 与 Exhibit', '证据驱动的 Challenge', '公开 Kill Log']
         : ['Structured Cases & Exhibits', 'Evidence-backed Challenges', 'Public Kill Log'],
-      href: SITE_CONFIG.docketUrl,
-      external: true,
+      href: resolveCatalogHref('docket', locale),
       primaryCtaLabel: isZh ? '打开 Docket' : 'Open Docket',
       docsUrl: null,
       repoUrl: SITE_CONFIG.docketRepoUrl,
       repoLabel: 'GitHub',
-      menuSubtitle: isZh ? '编码之前 · 证据案卷' : 'Before Code · Evidence docket',
     },
     {
       id: 'remand',
+      group: 'pipeline',
       stageNumber: '02',
       stageLabel: isZh ? '交付门禁' : 'At the Gate',
       name: 'Remand',
-      statusLabel: `${versions.remand.cli} · MIT`,
-      tagline: isZh
-        ? '独立运行的 Agent 优先静态校验与格式化门禁。'
-        : 'Standalone agent-first lint, format & integrity gate.',
+      status: 'live',
+      statusLabel: `CLI ${versions.remand.cli} · MIT`,
       summary: isZh
-        ? `通过单一 remand.toml（v2）在隔离缓存中托管 Oxlint、Oxfmt、Ruff 与 golangci-lint，叠加基于 diff 的 Tree-sitter 完整性守卫、单向熵棘轮、自定义语言扩展、@judexlabs/remand-lint 与 ${remandMcpToolCount} 工具 stdio MCP 服务。`
-        : `Manage pinned Oxlint, Oxfmt, Ruff, and golangci-lint from a single remand.toml (v2) with isolated tool caching, diff-aware Tree-sitter guards, unidirectional entropy ratchets, custom language packs, @judexlabs/remand-lint, and an ${remandMcpToolCount}-tool stdio MCP server.`,
+        ? '通过单一 remand.toml 在隔离缓存中托管多语言静态检查与格式化工具，叠加基于 diff 的 Tree-sitter 完整性守卫、单向熵棘轮、@judexlabs/remand-lint 与 stdio MCP 服务。'
+        : 'Manage pinned multi-language linters and formatters from a single remand.toml with isolated tool caching, diff-aware Tree-sitter integrity guards, unidirectional entropy ratchets, @judexlabs/remand-lint, and a stdio MCP server.',
       facts: isZh
-        ? [
-            `${remandRuleCount} 条规范规则`,
-            `${remandStackCount} 种内置栈 + 自定义语言`,
-            '托管工具链与单向棘轮',
-          ]
+        ? ['托管工具链与隔离缓存', 'Tree-sitter diff 守卫与棘轮', 'stdio MCP 与插件']
         : [
-            `${remandRuleCount} canonical rules`,
-            `${remandStackCount} stacks + custom languages`,
-            'Managed tools & ratchets',
+            'Managed toolchains & cache',
+            'Tree-sitter diff guards & ratchets',
+            'stdio MCP & plugins',
           ],
-      href: toSitePath('/remand', locale),
-      external: false,
+      href: resolveCatalogHref('remand', locale),
       primaryCtaLabel: isZh ? '探索 Remand' : 'Explore Remand',
-      docsUrl: toDocsPath('remand', locale),
+      docsUrl: localizedSubdomainDocs(SITE_CONFIG.remandUrl, locale),
       repoUrl: SITE_CONFIG.remandRepoUrl,
       repoLabel: 'GitHub',
-      menuSubtitle: isZh
-        ? '交付门禁 · 静态校验与格式化门禁'
-        : 'At the Gate · Static lint & format gate',
     },
     {
       id: 'inquest',
+      group: 'pipeline',
       stageNumber: '03',
       stageLabel: isZh ? '浏览器实景' : 'In the Browser',
       name: 'Inquest',
-      statusLabel: getInquestStatusLabel(locale),
-      tagline: isZh ? '确定性实时 DOM 裁判。' : 'Deterministic live-DOM judge.',
+      status: 'live',
+      statusLabel: `MCP ${versions.inquest.mcp} · Chrome MV3`,
       summary: isZh
-        ? `在 Google Chrome 中以 ${inquestRuleCount} 条 W3C/WCAG 与工艺规则检查真实 localhost 与已登录页面，内置 Element Probe、WCAG 护栏 Theme Sandbox、可选 BYOK AI Critique 与 ${inquestMcpToolCount} 工具 127.0.0.1 本地回环 MCP 桥接。`
-        : `Inspect real localhost and authenticated pages in Google Chrome with ${inquestRuleCount} W3C/WCAG & craft rules, Element Probe, WCAG-guarded Theme Sandbox, optional BYOK AI Critique, and a ${inquestMcpToolCount}-tool 127.0.0.1 loopback MCP bridge.`,
+        ? '在 Google Chrome 中基于 W3C/WCAG 与工艺规则审查真实 localhost 与已登录页面，内置 Element Probe、WCAG 护栏 Theme Sandbox、可选 BYOK AI Critique 与 127.0.0.1 本地回环 MCP 桥接。'
+        : 'Inspect real localhost and authenticated pages in Google Chrome against W3C/WCAG and craft rules, with Element Probe, a WCAG-guarded Theme Sandbox, optional BYOK AI Critique, and a 127.0.0.1 loopback MCP bridge.',
       facts: isZh
-        ? [
-            `${inquestRuleCount} 条 W3C/WCAG 与工艺规则`,
-            '零 Token 实时 DOM 审计',
-            '127.0.0.1 本地回环 MCP',
-          ]
-        : [
-            `${inquestRuleCount} W3C/WCAG & craft rules`,
-            'Zero-token live-DOM audit',
-            '127.0.0.1 loopback MCP',
-          ],
-      href: toSitePath('/inquest', locale),
-      external: false,
+        ? ['W3C/WCAG 与工艺规则', '零 Token 实时 DOM 审计', '127.0.0.1 本地回环 MCP']
+        : ['W3C/WCAG & craft rules', 'Zero-token live-DOM audit', '127.0.0.1 loopback MCP'],
+      href: resolveCatalogHref('inquest', locale),
       primaryCtaLabel: isZh ? '探索 Inquest' : 'Explore Inquest',
-      docsUrl: toDocsPath('inquest', locale),
+      docsUrl: localizedSubdomainDocs(SITE_CONFIG.inquestUrl, locale),
       repoUrl: SITE_CONFIG.mcpRepoUrl,
       repoLabel: 'GitHub',
-      menuSubtitle: isZh ? '浏览器实景 · 实时 DOM 审查' : 'In the Browser · Live-DOM judge',
+    },
+    {
+      id: 'rubric',
+      group: 'foundation',
+      stageNumber: null,
+      stageLabel: null,
+      name: 'Rubric',
+      status: 'live',
+      statusLabel: 'MIT',
+      summary: isZh
+        ? '面向 React 19 与 Tailwind CSS v4 的中性 OKLCH UI 组件注册表，基于 @base-ui/react 原语与动效预设构建，提供可直接复用的基础组件与文档模块。'
+        : 'A pure neutral OKLCH React UI registry built on @base-ui/react primitives, Tailwind CSS v4, and motion presets — providing reusable base components and composable docs blocks.',
+      facts: isZh
+        ? ['纯中性 OKLCH Token', '@base-ui/react 原语', '零追踪静态注册表']
+        : ['Pure neutral OKLCH tokens', '@base-ui/react primitives', 'Zero-tracking registry'],
+      href: resolveCatalogHref('rubric', locale),
+      primaryCtaLabel: isZh ? '打开 Rubric' : 'Open Rubric',
+      docsUrl: `${SITE_CONFIG.rubricUrl}/docs`,
+      repoUrl: SITE_CONFIG.rubricRepoUrl,
+      repoLabel: 'GitHub',
+    },
+    {
+      id: 'miter',
+      group: 'foundation',
+      stageNumber: null,
+      stageLabel: null,
+      name: 'Miter',
+      status: 'dev',
+      statusLabel: 'MIT / CC BY 4.0',
+      summary: isZh
+        ? '面向 SVG 图形、动效与图示的几何静态校验器，结合零浏览器 AST 解析与本地 Chrome 几何探针验证路径、包围盒与可视结构。'
+        : 'Geometry linter for SVG marks, motion, and diagrams — combining zero-browser AST checks with local Chrome geometry probes and machine-readable rules.',
+      facts: isZh
+        ? ['AST 与路径几何检查', '真实浏览器包围盒探针', '规范驱动规则目录']
+        : ['AST & path geometry checks', 'Real browser bbox probes', 'Spec-compiled rule catalog'],
+      href: resolveCatalogHref('miter', locale),
+      primaryCtaLabel: isZh ? '查看仓库' : 'View Repository',
+      docsUrl: null,
+      repoUrl: SITE_CONFIG.miterRepoUrl,
+      repoLabel: 'GitHub',
     },
     {
       id: 'assize',
-      stageNumber: '04',
-      stageLabel: isZh ? '持续评测' : 'Continuous Evals',
+      group: 'foundation',
+      stageNumber: null,
+      stageLabel: null,
       name: 'Assize',
-      statusLabel: isZh ? '在线 Web · Apache-2.0 / CC BY 4.0' : 'Live Web · Apache-2.0 / CC BY 4.0',
-      tagline: isZh
-        ? '面向 Agent 与工具的受控消融评测引擎。'
-        : 'Controlled (Driver × SUT) ablation engine.',
+      status: 'dev',
+      statusLabel: 'Apache-2.0 / CC BY 4.0',
       summary: isZh
-        ? '针对 Agent、Skill、MCP、CLI 与 SDK 运行受控 (Driver × SUT) 对照消融，输出 SHA-256 不可变评测包、三阶防奉承裁判阶梯、统计置信区间，并提供 CLI、MCP 与 Cloudflare Sandbox 1.0 运行时。'
-        : 'Run controlled (Driver × SUT) ablations across Agents, Skills, MCP servers, CLIs, and SDKs with SHA-256 immutable trace bundles, the Three-Tier Judgment Ladder, confidence intervals, CLI, MCP, and Cloudflare Sandbox 1.0.',
+        ? '针对 Agent、Skill、MCP、CLI 与 SDK 的受控 (Driver × SUT) 消融评测与存证框架，输出可复验的 SHA-256 评测清单与三阶裁判阶梯结果。'
+        : 'Controlled (Driver × SUT) ablation benchmark and attestation framework for Agents, Skills, MCP servers, CLIs, and SDKs with SHA-256 manifests and three-tier grading.',
       facts: isZh
-        ? ['(Driver × SUT) 对照消融', '三阶防奉承裁判阶梯', 'SHA-256 不可变评测包']
-        : ['(Driver × SUT) Ablation', 'Three-Tier Judgment Ladder', 'SHA-256 Trace Bundles'],
-      href: SITE_CONFIG.assizeUrl,
-      external: true,
-      primaryCtaLabel: isZh ? '打开 Assize' : 'Open Assize',
+        ? ['(Driver × SUT) 对照消融', 'SHA-256 不可变清单', '三阶评分与统计检验']
+        : ['(Driver × SUT) ablation', 'SHA-256 manifest attestation', 'Three-tier grading'],
+      href: resolveCatalogHref('assize', locale),
+      primaryCtaLabel: isZh ? '查看仓库' : 'View Repository',
       docsUrl: null,
       repoUrl: SITE_CONFIG.assizeRepoUrl,
       repoLabel: 'GitHub',
-      menuSubtitle: isZh ? '持续评测 · 消融基准引擎' : 'Continuous Evals · Ablation engine',
+    },
+    {
+      id: 'rostra',
+      group: 'foundation',
+      stageNumber: null,
+      stageLabel: null,
+      name: 'Rostra',
+      status: 'dev',
+      statusLabel: null,
+      summary: isZh
+        ? '面向可复现场景编排与输出验证的 2D/3D 确定性制片与渲染内核。'
+        : 'Deterministic 2D/3D staging and rendering kernel for reproducible scene composition and output verification.',
+      facts: isZh
+        ? ['2D/3D 确定性制片', '可复现场景渲染内核']
+        : ['Deterministic 2D/3D staging', 'Reproducible render kernel'],
+      href: resolveCatalogHref('rostra', locale),
+      primaryCtaLabel: isZh ? '查看仓库' : 'View Repository',
+      docsUrl: null,
+      repoUrl: SITE_CONFIG.rostraRepoUrl,
+      repoLabel: 'GitHub',
     },
   ];
+}
+
+export function getPortalProductGroups(
+  locale: Locale,
+  versions: LiveVersions = STATIC_LIVE_VERSIONS,
+): readonly ProductGroupSection[] {
+  const products = getPortalProducts(locale, versions);
+
+  return STATIC_ECOSYSTEM_CATALOG.groups.map((group) => ({
+    id: group.id,
+    label: group.label[locale],
+    products: products.filter((product) => product.group === group.id),
+  }));
 }
 
 export function getPhilosophyPillars(locale: Locale): readonly PhilosophyPillar[] {
@@ -212,17 +257,3 @@ export function getPhilosophyPillars(locale: Locale): readonly PhilosophyPillar[
 }
 
 export const PRODUCTS: readonly ProductEntry[] = getPortalProducts('en');
-
-export function getProductForPath(pathname: string) {
-  const normalized = pathname.replace(/\/+$/, '') || '/';
-
-  if (normalized === '/remand') {
-    return PRODUCTS.find((product) => product.id === 'remand') ?? null;
-  }
-
-  if (normalized === '/inquest') {
-    return PRODUCTS.find((product) => product.id === 'inquest') ?? null;
-  }
-
-  return null;
-}

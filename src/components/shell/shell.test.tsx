@@ -6,7 +6,6 @@ import { SITE_CONFIG } from '@/config/site';
 import { buildPageHead } from '@/lib/head';
 import { THEME_STORAGE_KEY } from '@/lib/theme-state';
 import { routeTree } from '@/routeTree.gen';
-import { CopyButton } from './copy-button';
 import { JudexMark } from './judex-mark';
 import { LocaleSwitcher } from './locale-switcher';
 import { NotFoundView } from './not-found-view';
@@ -43,21 +42,21 @@ afterEach(() => {
 describe('buildPageHead', () => {
   it('emits slashless canonical URL, en/zh-Hans/x-default hreflang links, and escaped JSON-LD', () => {
     const head = buildPageHead({
-      title: 'Inquest | Judex Labs',
-      description: 'Deterministic live-DOM judge.',
-      enPath: '/inquest/',
+      title: 'Judex Labs Docs',
+      description: 'Standalone docs directory.',
+      enPath: '/docs/',
       locale: 'en',
-      jsonLd: [{ '@type': 'SoftwareApplication', name: '<Inquest>' }],
+      jsonLd: [{ '@type': 'WebSite', name: '<Judex>' }],
     });
 
     const canonical = head.links.find((link) => link.rel === 'canonical');
     const alternates = head.links.filter((link) => link.rel === 'alternate');
 
-    expect(canonical?.href).toBe('https://judexlabs.com/inquest');
+    expect(canonical?.href).toBe('https://judexlabs.com/docs');
     expect(alternates).toEqual([
-      { rel: 'alternate', hrefLang: 'en', href: 'https://judexlabs.com/inquest' },
-      { rel: 'alternate', hrefLang: 'zh-Hans', href: 'https://judexlabs.com/zh-cn/inquest' },
-      { rel: 'alternate', hrefLang: 'x-default', href: 'https://judexlabs.com/inquest' },
+      { rel: 'alternate', hrefLang: 'en', href: 'https://judexlabs.com/docs' },
+      { rel: 'alternate', hrefLang: 'zh-Hans', href: 'https://judexlabs.com/zh-cn/docs' },
+      { rel: 'alternate', hrefLang: 'x-default', href: 'https://judexlabs.com/docs' },
     ]);
 
     const robots = head.meta.find((entry) => 'name' in entry && entry.name === 'robots');
@@ -71,26 +70,30 @@ describe('buildPageHead', () => {
     expect(ogLocale && 'content' in ogLocale ? ogLocale.content : undefined).toBe('en_US');
 
     expect(head.scripts.length).toBe(2);
-    expect(head.scripts[1]?.children).toContain('\\u003cInquest>');
-    expect(head.scripts[1]?.children).not.toContain('<Inquest>');
+    expect(head.scripts[1]?.children).toContain('\\u003cJudex>');
+    expect(head.scripts[1]?.children).not.toContain('<Judex>');
   });
 
   it('normalizes zh-cn canonical URLs without double-prefixing or trailing slashes', () => {
     const head = buildPageHead({
-      title: 'Remand | Judex Labs',
-      description: 'Agent-first verification gate.',
-      enPath: '/zh-cn/docs/remand/',
+      title: '隐私政策 — Judex Labs',
+      description: 'Privacy policy.',
+      enPath: '/zh-cn/privacy/inquest/',
       locale: 'zh-cn',
     });
 
     const canonical = head.links.find((link) => link.rel === 'canonical');
     const alternates = head.links.filter((link) => link.rel === 'alternate');
 
-    expect(canonical?.href).toBe('https://judexlabs.com/zh-cn/docs/remand');
+    expect(canonical?.href).toBe('https://judexlabs.com/zh-cn/privacy/inquest');
     expect(alternates).toEqual([
-      { rel: 'alternate', hrefLang: 'en', href: 'https://judexlabs.com/docs/remand' },
-      { rel: 'alternate', hrefLang: 'zh-Hans', href: 'https://judexlabs.com/zh-cn/docs/remand' },
-      { rel: 'alternate', hrefLang: 'x-default', href: 'https://judexlabs.com/docs/remand' },
+      { rel: 'alternate', hrefLang: 'en', href: 'https://judexlabs.com/privacy/inquest' },
+      {
+        rel: 'alternate',
+        hrefLang: 'zh-Hans',
+        href: 'https://judexlabs.com/zh-cn/privacy/inquest',
+      },
+      { rel: 'alternate', hrefLang: 'x-default', href: 'https://judexlabs.com/privacy/inquest' },
     ]);
 
     const ogLocale = head.meta.find(
@@ -138,74 +141,18 @@ describe('JudexMark', () => {
   });
 });
 
-describe('CopyButton', () => {
-  it('copies text and announces copied status outside the button', async () => {
-    const copied: string[] = [];
-    const writeText = async (value: string) => {
-      copied.push(value);
-    };
-
-    render(
-      <CopyButton
-        text="npx -y @judexlabs/inquest-mcp"
-        label="Copy command"
-        copiedLabel="Copied"
-        writeText={writeText}
-      />,
-    );
-
-    const button = screen.getByRole('button', { name: 'Copy command' });
-    const status = screen.getByRole('status');
-
-    expect(button.textContent).toContain('Copy command');
-    expect(status.className).not.toContain('sr-only');
-    expect(button.contains(status)).toBe(false);
-
-    fireEvent.click(button);
-
-    await waitFor(() => {
-      expect(copied).toEqual(['npx -y @judexlabs/inquest-mcp']);
-      expect(status.textContent?.trim()).toBe('Copied');
-    });
-  });
-
-  it('announces error state when clipboard rejects', async () => {
-    let attempts = 0;
-    const writeText = async () => {
-      attempts += 1;
-      throw new Error('denied');
-    };
-
-    render(
-      <CopyButton
-        text="https://judexlabs.com"
-        label="Copy URL"
-        errorLabel="Copy failed"
-        writeText={writeText}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Copy URL' }));
-
-    await waitFor(() => {
-      expect(attempts).toBe(1);
-      expect(screen.getByRole('status').textContent?.trim()).toBe('Copy failed');
-    });
-  });
-});
-
 describe('LocaleSwitcher', () => {
   it('links to the exact opposite locale path with matching hreflang', () => {
-    const { rerender } = render(<LocaleSwitcher locale="en" pathname="/inquest" />);
+    const { rerender } = render(<LocaleSwitcher locale="en" pathname="/privacy/inquest" />);
     const toZh = screen.getByRole('link', { name: /Switch language/i });
 
-    expect(toZh.getAttribute('href')).toBe('/zh-cn/inquest');
+    expect(toZh.getAttribute('href')).toBe('/zh-cn/privacy/inquest');
     expect(toZh.getAttribute('hreflang')).toBe('zh-Hans');
 
-    rerender(<LocaleSwitcher locale="zh-cn" pathname="/zh-cn/docs/remand/rules" />);
+    rerender(<LocaleSwitcher locale="zh-cn" pathname="/zh-cn/docs" />);
     const toEn = screen.getByRole('link', { name: /切换语言/i });
 
-    expect(toEn.getAttribute('href')).toBe('/docs/remand/rules');
+    expect(toEn.getAttribute('href')).toBe('/docs');
     expect(toEn.getAttribute('hreflang')).toBe('en');
 
     rerender(<LocaleSwitcher locale="en" pathname="/" />);
@@ -267,82 +214,63 @@ describe('ThemeSwitcher', () => {
 });
 
 describe('SiteHeader', () => {
-  it('renders zero <select> controls, marks data-pagefind-ignore, uses internal docs link, and triggers search', () => {
-    let searchOpens = 0;
-
+  it('renders zero <select> controls, no search button, and links to portal docs', () => {
     const { container } = render(
       <ThemeProvider storage={createMemoryStorage()}>
-        <SiteHeader
-          locale="en"
-          pathname="/remand"
-          onOpenSearch={() => {
-            searchOpens += 1;
-          }}
-        />
+        <SiteHeader locale="en" pathname="/" />
       </ThemeProvider>,
     );
 
-    const header = container.querySelector('header');
-
-    expect(header?.hasAttribute('data-pagefind-ignore')).toBe(true);
     expect(container.querySelectorAll('select')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: /Search/i })).toBeNull();
 
     const docsLink = screen.getByRole('link', { name: 'Docs' });
 
-    expect(docsLink.getAttribute('href')).toBe('/docs/remand');
+    expect(docsLink.getAttribute('href')).toBe('/docs');
     expect(docsLink.getAttribute('target')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Remand — Products' })).toBeTruthy();
-
-    const searchButton = screen.getByRole('button', { name: 'Search documentation and site' });
-
-    fireEvent.click(searchButton);
-    expect(searchOpens).toBe(1);
-
-    fireEvent.keyDown(window, { key: 'k', metaKey: true });
-    expect(searchOpens).toBe(2);
-
-    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    expect(searchOpens).toBe(3);
-
-    fireEvent.keyDown(window, { key: 'k', metaKey: true, altKey: true });
-    fireEvent.keyDown(window, { key: 'k', ctrlKey: true, shiftKey: true });
-    expect(searchOpens).toBe(3);
+    expect(screen.getByRole('button', { name: 'Products' })).toBeTruthy();
 
     const localeLink = screen.getByRole('link', { name: /Switch language/i });
 
-    expect(localeLink.getAttribute('href')).toBe('/zh-cn/remand');
+    expect(localeLink.getAttribute('href')).toBe('/zh-cn');
     expect(localeLink.getAttribute('hreflang')).toBe('zh-Hans');
   });
 
-  it('marks Docs link with aria-current="page" when viewing docs routes', () => {
+  it('marks Docs link with aria-current="page" when viewing /docs', () => {
     render(
       <ThemeProvider storage={createMemoryStorage()}>
-        <SiteHeader locale="en" pathname="/docs/remand" />
+        <SiteHeader locale="en" pathname="/docs" />
       </ThemeProvider>,
     );
 
     expect(screen.getByRole('link', { name: 'Docs' }).getAttribute('aria-current')).toBe('page');
   });
 
-  it('opens EcosystemSwitcher with all 6 products, local route overrides, and In Dev badges', async () => {
+  it('opens EcosystemSwitcher with all 7 products linking directly to subdomains and In Dev badges', async () => {
     render(
       <ThemeProvider storage={createMemoryStorage()}>
-        <SiteHeader locale="en" pathname="/inquest" />
+        <SiteHeader locale="en" pathname="/" />
       </ThemeProvider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Inquest — Products' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Products' }));
 
     const popup = await screen.findByLabelText('Judex Labs ecosystem');
     const panel = within(popup);
 
     expect(panel.getByRole('link', { name: /Judex Labs/i }).getAttribute('href')).toBe('/');
+    expect(panel.getByRole('link', { name: /Judex Labs/i }).getAttribute('aria-current')).toBe(
+      'page',
+    );
     expect(panel.getByRole('link', { name: /Docket/i }).getAttribute('href')).toBe(
       'https://docket.judexlabs.com',
     );
-    expect(panel.getByRole('link', { name: /Remand/i }).getAttribute('href')).toBe('/remand');
-    expect(panel.getByRole('link', { name: /Inquest/i }).getAttribute('href')).toBe('/inquest');
-    expect(panel.getByRole('link', { name: /Inquest/i }).getAttribute('aria-current')).toBe('page');
+    expect(panel.getByRole('link', { name: /Remand/i }).getAttribute('href')).toBe(
+      'https://remand.judexlabs.com',
+    );
+    expect(panel.getByRole('link', { name: /Inquest/i }).getAttribute('href')).toBe(
+      'https://inquest.judexlabs.com',
+    );
     expect(panel.getByRole('link', { name: /Rubric/i }).getAttribute('href')).toBe(
       'https://rubric.judexlabs.com',
     );
@@ -352,16 +280,29 @@ describe('SiteHeader', () => {
     expect(panel.getByRole('link', { name: /Assize/i }).getAttribute('href')).toBe(
       'https://github.com/judexlabs/assize',
     );
-    expect(panel.getAllByText('In Dev')).toHaveLength(2);
+    expect(panel.getByRole('link', { name: /Rostra/i }).getAttribute('href')).toBe(
+      'https://github.com/judexlabs/rostra',
+    );
+    expect(panel.getAllByText('In Dev')).toHaveLength(3);
   });
 });
 
 describe('SiteFooter', () => {
-  it('marks data-pagefind-ignore and renders unified internal and support links', () => {
-    const { container } = render(<SiteFooter locale="zh-cn" />);
-    const footer = container.querySelector('footer');
+  it('renders localized subdomain, Rubric, docs, llms.txt, and support links', () => {
+    render(<SiteFooter locale="zh-cn" />);
 
-    expect(footer?.hasAttribute('data-pagefind-ignore')).toBe(true);
+    expect(screen.getByRole('link', { name: /Remand/i }).getAttribute('href')).toBe(
+      'https://remand.judexlabs.com/zh-cn',
+    );
+    expect(screen.getByRole('link', { name: /^Inquest\s*（/ }).getAttribute('href')).toBe(
+      'https://inquest.judexlabs.com/zh-cn',
+    );
+    expect(screen.getByRole('link', { name: 'Inquest 隐私' }).getAttribute('href')).toBe(
+      '/zh-cn/privacy/inquest',
+    );
+    expect(screen.getByRole('link', { name: /Rubric/i }).getAttribute('href')).toBe(
+      'https://rubric.judexlabs.com',
+    );
     expect(screen.getByRole('link', { name: '文档' }).getAttribute('href')).toBe('/zh-cn/docs');
     expect(screen.getByRole('link', { name: 'llms.txt' }).getAttribute('href')).toBe('/llms.txt');
     expect(
@@ -371,21 +312,31 @@ describe('SiteFooter', () => {
 });
 
 describe('NotFoundView', () => {
-  it('renders locale-aware recovery links with data-pagefind-ignore', () => {
-    const { container, rerender } = render(<NotFoundView locale="en" />);
-    const section = container.querySelector('section');
+  it('renders locale-aware recovery links pointing directly to live subdomains', () => {
+    const { rerender } = render(<NotFoundView locale="en" />);
 
-    expect(section?.hasAttribute('data-pagefind-ignore')).toBe(true);
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Return Home' }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('link', { name: 'Docs' }).getAttribute('href')).toBe('/docs');
-    expect(screen.getByRole('link', { name: /Docket/ }).getAttribute('href')).toBe(
-      SITE_CONFIG.docketUrl,
+    expect(screen.getByRole('link', { name: /Remand/i }).getAttribute('href')).toBe(
+      'https://remand.judexlabs.com',
     );
+    expect(screen.getByRole('link', { name: /Inquest/i }).getAttribute('href')).toBe(
+      'https://inquest.judexlabs.com',
+    );
+    expect(screen.getByRole('link', { name: /Rubric/i }).getAttribute('href')).toBe(
+      'https://rubric.judexlabs.com',
+    );
+    expect(screen.getByRole('link', { name: 'Docs' }).getAttribute('href')).toBe('/docs');
 
     rerender(<NotFoundView locale="zh-cn" />);
     expect(screen.getByRole('heading', { name: '页面未找到' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '返回首页' }).getAttribute('href')).toBe('/zh-cn');
+    expect(screen.getByRole('link', { name: /Remand/i }).getAttribute('href')).toBe(
+      'https://remand.judexlabs.com/zh-cn',
+    );
+    expect(screen.getByRole('link', { name: /^Inquest\s*（/ }).getAttribute('href')).toBe(
+      'https://inquest.judexlabs.com/zh-cn',
+    );
     expect(screen.getByRole('link', { name: '文档' }).getAttribute('href')).toBe('/zh-cn/docs');
   });
 

@@ -3,12 +3,10 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
-  useNavigate,
   useRouterState,
 } from '@tanstack/react-router';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { NotFoundView } from '@/components/shell/not-found-view';
-import { SearchDialog } from '@/components/shell/search-dialog';
 import { SiteFooter } from '@/components/shell/site-footer';
 import { SiteHeader } from '@/components/shell/site-header';
 import { ThemeProvider } from '@/components/shell/theme-provider';
@@ -63,22 +61,9 @@ function RootShell({ children }: { readonly children: ReactNode }) {
       };
     },
   });
-  const navigate = useNavigate();
   const locale = getLocaleFromPath(pathname);
   const htmlLang = getHtmlLang(locale);
   const dict = getCommonDictionary(locale);
-  const [searchOpen, setSearchOpen] = useState(false);
-
-  const handleOpenSearch = useCallback(() => {
-    setSearchOpen(true);
-  }, []);
-
-  const handleSearchNavigate = useCallback(
-    (url: string) => {
-      void navigate({ href: url });
-    },
-    [navigate],
-  );
 
   useEffect(() => {
     document.documentElement.lang = htmlLang;
@@ -102,17 +87,11 @@ function RootShell({ children }: { readonly children: ReactNode }) {
             >
               {dict.skipToContent}
             </a>
-            <SiteHeader locale={locale} pathname={pathname} onOpenSearch={handleOpenSearch} />
+            <SiteHeader locale={locale} pathname={pathname} />
             <main id="main" className="flex flex-1 flex-col">
               {children}
             </main>
             <SiteFooter locale={locale} />
-            <SearchDialog
-              open={searchOpen}
-              onOpenChange={setSearchOpen}
-              locale={locale}
-              onNavigate={handleSearchNavigate}
-            />
           </ThemeProvider>
         </VersionsProvider>
         <Scripts />

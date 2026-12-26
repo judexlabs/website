@@ -1,10 +1,3 @@
-import { SITE_CONFIG } from '../config/site.ts';
-import {
-  UPSTREAM_INQUEST_EXTENSION,
-  UPSTREAM_INQUEST_MCP,
-  UPSTREAM_REMAND,
-} from '../data/upstream/index.ts';
-
 export interface LiveVersions {
   readonly remand: {
     readonly cli: string;
@@ -12,9 +5,6 @@ export interface LiveVersions {
   };
   readonly inquest: {
     readonly mcp: string;
-    readonly protocol?: string;
-    readonly extension: string;
-    readonly liveChrome: string | null;
   };
 }
 
@@ -25,18 +15,14 @@ export interface LiveVersionsResponse {
 
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const MAX_SEMVER_LENGTH = 64;
-const TRANSITIONAL_PROTOCOL_VERSION = '0.3.0';
 
 export const STATIC_LIVE_VERSIONS: LiveVersions = {
   remand: {
-    cli: UPSTREAM_REMAND.artifacts.cli.version,
-    lint: UPSTREAM_REMAND.artifacts.lint.version,
+    cli: '0.3.0',
+    lint: '0.1.2',
   },
   inquest: {
-    mcp: UPSTREAM_INQUEST_MCP.artifacts.mcp.version,
-    protocol: TRANSITIONAL_PROTOCOL_VERSION,
-    extension: UPSTREAM_INQUEST_EXTENSION.version,
-    liveChrome: SITE_CONFIG.stores.chrome.liveVersion,
+    mcp: '0.3.0',
   },
 };
 
@@ -67,18 +53,8 @@ export function parseLiveVersionsResponse(payload: unknown): LiveVersions | null
   const remandCli = remand['cli'];
   const remandLint = remand['lint'];
   const inquestMcp = inquest['mcp'];
-  const inquestProtocol = inquest['protocol'];
-  const inquestExtension = inquest['extension'];
-  const inquestLiveChrome = inquest['liveChrome'];
 
-  if (
-    !isValidSemver(remandCli) ||
-    !isValidSemver(remandLint) ||
-    !isValidSemver(inquestMcp) ||
-    !(inquestProtocol === undefined || isValidSemver(inquestProtocol)) ||
-    !isValidSemver(inquestExtension) ||
-    !(inquestLiveChrome === null || isValidSemver(inquestLiveChrome))
-  ) {
+  if (!isValidSemver(remandCli) || !isValidSemver(remandLint) || !isValidSemver(inquestMcp)) {
     return null;
   }
 
@@ -89,9 +65,6 @@ export function parseLiveVersionsResponse(payload: unknown): LiveVersions | null
     },
     inquest: {
       mcp: inquestMcp,
-      ...(inquestProtocol !== undefined ? { protocol: inquestProtocol } : {}),
-      extension: inquestExtension,
-      liveChrome: inquestLiveChrome,
     },
   };
 }

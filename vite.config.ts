@@ -1,15 +1,13 @@
 import path from 'node:path';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import remandLintAll from '@judexlabs/remand-lint/oxlint/all' with { type: 'json' };
-import mdx from '@mdx-js/rollup';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
-import { defineConfig, type PluginOption, type UserConfig } from 'vite-plus';
+import { defineConfig, type UserConfig } from 'vite-plus';
 import { ALL_PRERENDER_ROUTES } from './src/config/routes.ts';
-import { createMdxOptions } from './src/lib/remark-toc.ts';
 
-const permanentIgnorePatterns = [
+const sharedIgnorePatterns = [
   'dist/**',
   '.tanstack/**',
   '.wrangler/**',
@@ -18,10 +16,7 @@ const permanentIgnorePatterns = [
   'src/routeTree.gen.ts',
   'src/components/ui/**',
   'components.json',
-  'src/content/docs/**/*.mdx',
 ];
-
-const sharedIgnorePatterns = permanentIgnorePatterns;
 
 const srcAlias = {
   '@': path.resolve(import.meta.dirname, 'src'),
@@ -29,14 +24,9 @@ const srcAlias = {
 
 const isVitest = process.env['VITEST'] === 'true';
 
-const mdxPlugin = {
-  enforce: 'pre',
-  ...mdx(createMdxOptions()),
-} as PluginOption;
-
 export default defineConfig({
   plugins: isVitest
-    ? [mdxPlugin, viteReact()]
+    ? [viteReact()]
     : [
         cloudflare({ viteEnvironment: { name: 'ssr' } }),
         tanstackStart({
@@ -52,7 +42,6 @@ export default defineConfig({
               : { path: routePath },
           ),
         }),
-        mdxPlugin,
         viteReact(),
         tailwindcss(),
       ],
@@ -64,7 +53,7 @@ export default defineConfig({
     singleQuote: true,
     semi: true,
     sortPackageJson: true,
-    ignorePatterns: [...sharedIgnorePatterns, 'src/data/upstream/*.json'],
+    ignorePatterns: sharedIgnorePatterns,
   },
   lint: {
     extends: [remandLintAll as NonNullable<UserConfig['lint']>],

@@ -26,7 +26,7 @@ function replaceFirstItemHref(href: string): Record<string, unknown> {
 }
 
 describe('ecosystem catalog', () => {
-  it('exposes the canonical ecosystem.json URL and 6-product static catalog', () => {
+  it('exposes the canonical ecosystem.json URL and 7-product static catalog', () => {
     expect(ECOSYSTEM_CATALOG_URL).toBe('https://judexlabs.com/ecosystem.json');
     expect(STATIC_ECOSYSTEM_CATALOG.schemaVersion).toBe(1);
     expect(STATIC_ECOSYSTEM_CATALOG.orgHomeUrl).toBe('https://judexlabs.com');
@@ -93,7 +93,20 @@ describe('ecosystem catalog', () => {
         href: 'https://github.com/judexlabs/assize',
         supportsLocalePrefix: false,
       },
+      {
+        id: 'rostra',
+        group: 'foundation',
+        stage: undefined,
+        status: 'dev',
+        href: 'https://github.com/judexlabs/rostra',
+        supportsLocalePrefix: false,
+      },
     ]);
+
+    const remand = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'remand');
+    const inquest = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'inquest');
+    expect(remand?.docsHref).toBe('https://remand.judexlabs.com/docs');
+    expect(inquest?.docsHref).toBe('https://inquest.judexlabs.com/docs');
 
     expect(validateEcosystemCatalog(STATIC_ECOSYSTEM_CATALOG)).toEqual(STATIC_ECOSYSTEM_CATALOG);
   });
@@ -217,6 +230,8 @@ describe('ecosystem catalog', () => {
     const miter = byId.get('miter');
     const assize = byId.get('assize');
 
+    const rostra = byId.get('rostra');
+
     expect(docket && resolveEcosystemHref(docket, 'en')).toBe('https://docket.judexlabs.com');
     expect(docket && resolveEcosystemHref(docket, 'zh-cn')).toBe('https://docket.judexlabs.com');
 
@@ -243,6 +258,13 @@ describe('ecosystem catalog', () => {
     );
     expect(assize && resolveEcosystemHref(assize, 'zh-cn')).toBe(
       'https://github.com/judexlabs/assize',
+    );
+
+    expect(rostra && resolveEcosystemHref(rostra, 'en')).toBe(
+      'https://github.com/judexlabs/rostra',
+    );
+    expect(rostra && resolveEcosystemHref(rostra, 'zh-cn')).toBe(
+      'https://github.com/judexlabs/rostra',
     );
 
     expect(resolveOrgHomeHref(STATIC_ECOSYSTEM_CATALOG, 'en')).toBe('https://judexlabs.com');

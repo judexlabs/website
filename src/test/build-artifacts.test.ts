@@ -7,7 +7,6 @@ import { SITE_CONFIG } from '@/config/site';
 import { getAlternateUrls, getCanonicalUrl, toSitePath } from '@/i18n/urls';
 import { validateEcosystemCatalog } from '@/lib/ecosystem/catalog';
 import { SAME_HOST_REDIRECTS } from '@/lib/redirects';
-import { renderRuleIndexRows } from '@/lib/upstream-markdown';
 import {
   CONTRACTS,
   readDistFile,
@@ -70,21 +69,25 @@ function parseSitemapUrlBlocks(xml: string) {
   });
 }
 
-describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
-  it('emits exactly 79 HTML files (39 EN + 39 ZH-CN + flat 404.html) and required static endpoints', () => {
-    expect(EXPECTED_PER_LOCALE).toBe(39);
-    expect(EXPECTED_CANONICAL).toBe(78);
-    expect(EXPECTED_HTML).toBe(79);
+describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () => {
+  it('emits exactly 9 HTML files (4 EN + 4 ZH-CN + flat 404.html) and required static endpoints', () => {
+    expect(EXPECTED_PER_LOCALE).toBe(4);
+    expect(EXPECTED_CANONICAL).toBe(8);
+    expect(EXPECTED_HTML).toBe(9);
     expect(fs.existsSync(path.join(distDir, '404'))).toBe(false);
 
     const requiredFiles = [
       'index.html',
+      'docs/index.html',
+      'privacy/index.html',
+      'privacy/inquest/index.html',
       'zh-cn/index.html',
+      'zh-cn/docs/index.html',
+      'zh-cn/privacy/index.html',
+      'zh-cn/privacy/inquest/index.html',
       '404.html',
       'llms.txt',
       'llms-full.txt',
-      'docs/inquest/llms-full.txt',
-      'docs/remand/llms-full.txt',
       'sitemap.xml',
       'robots.txt',
       '_redirects',
@@ -96,10 +99,27 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
       expect(fs.existsSync(path.join(distDir, rel)), `expected dist/client/${rel}`).toBe(true);
     }
 
-    for (const route of ALL_CANONICAL_ROUTES) {
-      const target = resolveHtmlTarget(route);
+    const removedFiles = [
+      'pagefind',
+      'docs/inquest',
+      'docs/remand',
+      'zh-cn/docs/inquest',
+      'zh-cn/docs/remand',
+      'inquest',
+      'remand',
+      'zh-cn/inquest',
+      'zh-cn/remand',
+      'browser-extension',
+      'privacy/browser-extension',
+      'docs/zh-cn',
+      'zh-cn/browser-extension',
+      'zh-cn/privacy/browser-extension',
+      'llms-small.txt',
+      '_llms-txt',
+    ];
 
-      expect(fs.existsSync(target), `expected ${path.relative(repoRoot, target)}`).toBe(true);
+    for (const rel of removedFiles) {
+      expect(fs.existsSync(path.join(distDir, rel)), `${rel} must not exist`).toBe(false);
     }
 
     const htmlFiles = walkFiles(distDir).filter((file) => file.endsWith('.html'));
@@ -107,21 +127,7 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
     expect(htmlFiles).toHaveLength(EXPECTED_HTML);
   });
 
-  it('ships ordered 301 _redirects without shadowed legacy directories and emits org _headers', () => {
-    for (const shadowed of [
-      'browser-extension',
-      'privacy/browser-extension',
-      'docs/zh-cn',
-      'zh-cn/browser-extension',
-      'zh-cn/privacy/browser-extension',
-      'inquest/llms-full.txt',
-      'remand/llms-full.txt',
-      'llms-small.txt',
-      '_llms-txt',
-    ]) {
-      expect(fs.existsSync(path.join(distDir, shadowed)), `${shadowed} must not exist`).toBe(false);
-    }
-
+  it('ships exact 26 ordered 301 _redirects and deduplicated _headers', () => {
     const redirectLines = readDistFile('_redirects')
       .split(/\r?\n/)
       .map((line) => line.trim())
@@ -132,25 +138,28 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
     );
 
     expect(redirectLines).toEqual(expectedLines);
-    expect(redirectLines).toHaveLength(12);
+    expect(redirectLines).toHaveLength(26);
     expect(
       redirectLines.indexOf(
-        '/browser-extension/workflows/inquest /docs/inquest/workflows/audit 301',
-      ),
-    ).toBeLessThan(redirectLines.indexOf('/browser-extension/* /docs/inquest/:splat 301'));
-    expect(
-      redirectLines.indexOf(
-        '/zh-cn/browser-extension/workflows/inquest /zh-cn/docs/inquest/workflows/audit 301',
+        '/docs/inquest/llms-full.txt https://inquest.judexlabs.com/llms-full.txt 301',
       ),
     ).toBeLessThan(
-      redirectLines.indexOf('/zh-cn/browser-extension/* /zh-cn/docs/inquest/:splat 301'),
+      redirectLines.indexOf('/docs/inquest/* https://inquest.judexlabs.com/docs/:splat 301'),
     );
-
-    const headers = readDistFile('_headers');
-
-    expect(headers).toContain('X-Content-Type-Options: nosniff');
-    expect(headers).toContain('Referrer-Policy: strict-origin-when-cross-origin');
-    expect(headers).toContain('X-Frame-Options: DENY');
+    expect(
+      redirectLines.indexOf(
+        '/docs/remand/llms-full.txt https://remand.judexlabs.com/llms-full.txt 301',
+      ),
+    ).toBeLessThan(
+      redirectLines.indexOf('/docs/remand/* https://remand.judexlabs.com/docs/:splat 301'),
+    );
+    expect(
+      redirectLines.indexOf(
+        '/browser-extension/workflows/inquest https://inquest.judexlabs.com/docs/workflows/audit 301',
+      ),
+    ).toBeLessThan(
+      redirectLines.indexOf('/browser-extension/* https://inquest.judexlabs.com/docs/:splat 301'),
+    );
 
     const robots = readDistFile('robots.txt');
 
@@ -158,7 +167,7 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
     expect(robots).not.toContain('sitemap-index.xml');
   });
 
-  it('emits valid static /ecosystem.json with /ecosystem.json _headers CORS and zero Worker invocations', () => {
+  it('emits valid 7-product static /ecosystem.json with deduplicated _headers CORS and zero Worker invocations', () => {
     const rawCatalog = JSON.parse(readDistFile('ecosystem.json')) as unknown;
     const validated = validateEcosystemCatalog(rawCatalog);
 
@@ -170,6 +179,7 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
       ['rubric', 'live'],
       ['miter', 'dev'],
       ['assize', 'dev'],
+      ['rostra', 'dev'],
     ]);
 
     const headersRaw = readDistFile('_headers');
@@ -203,8 +213,6 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
         headers: [
           'Access-Control-Allow-Origin: *',
           'Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
-          'X-Content-Type-Options: nosniff',
-          'Referrer-Policy: strict-origin-when-cross-origin',
         ],
       },
     ]);
@@ -222,7 +230,7 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
     expect(wranglerConfig.assets?.run_worker_first).toEqual(['/api/*']);
   });
 
-  it('emits 78 slashless sitemap.xml URLs with en/zh-Hans/x-default hreflang alternates on every entry', () => {
+  it('emits 8 slashless sitemap.xml URLs with en/zh-Hans/x-default hreflang alternates on every entry', () => {
     const xml = readDistFile('sitemap.xml');
 
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
@@ -253,29 +261,10 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
       expect(actual?.get('x-default'), `${loc} x-default alternate`).toBe(expected.xDefault);
     }
   });
-
-  it('indexes 39 en and 39 zh-cn pages in Pagefind with zero unused UI bundles', () => {
-    const pagefindDir = path.join(distDir, 'pagefind');
-
-    expect(fs.statSync(pagefindDir).isDirectory()).toBe(true);
-    const entry = JSON.parse(readDistFile('pagefind/pagefind-entry.json')) as {
-      languages: Record<string, { page_count: number }>;
-    };
-
-    expect(Object.keys(entry.languages).toSorted()).toEqual(['en', 'zh-cn']);
-    expect(entry.languages.en?.page_count).toBe(EXPECTED_PER_LOCALE);
-    expect(entry.languages['zh-cn']?.page_count).toBe(EXPECTED_PER_LOCALE);
-
-    const forbiddenAssets = walkFiles(pagefindDir)
-      .map((file) => path.basename(file))
-      .filter((name) => CONTRACTS.prunedPagefindPatterns.some((pattern) => pattern.test(name)));
-
-    expect(forbiddenAssets).toEqual([]);
-  });
 });
 
-describe('HTML metadata, portal entry routes, and 404 hygiene', () => {
-  it('emits matching lang, single title, slashless canonical, hreflang, OG, JSON-LD, and theme script on all 78 canonical pages', () => {
+describe('HTML metadata, portal routes, and 404 hygiene', () => {
+  it('emits matching lang, single title, slashless canonical, hreflang, OG, JSON-LD, and theme script on all 8 canonical pages', () => {
     for (const route of EN_CANONICAL_ROUTES) {
       const alternates = getAlternateUrls(route);
 
@@ -322,71 +311,48 @@ describe('HTML metadata, portal entry routes, and 404 hygiene', () => {
     expect(notFound).toMatch(/<meta\b[^>]*name=["']robots["'][^>]*content=["']noindex["']/i);
     expect(notFound).not.toContain('rel="canonical"');
     expect(notFound).not.toMatch(/<link\b[^>]*hreflang=/i);
-    expect(notFound).toContain('href="/remand"');
-    expect(notFound).toContain('href="/inquest"');
+    expect(notFound).toContain('href="https://remand.judexlabs.com"');
+    expect(notFound).toContain('href="https://inquest.judexlabs.com"');
   });
 
-  it('renders portal, Remand, Inquest, Docs hub, and privacy pages with valid JSON-LD and zero removed stores', () => {
-    const chromeStoreUrl = SITE_CONFIG.stores.chrome.url ?? '';
+  it('renders portal home, docs directory, and privacy pages with subdomain links and no volatile extension version', () => {
     const home = readRouteHtml('/');
 
     expect(home).toContain('Quality and taste infrastructure for the AI era.');
     expect(home).toContain(`href="${SITE_CONFIG.charterUrl}"`);
     expect(home).toContain('href="https://docket.judexlabs.com"');
-    expect(home).toContain('href="https://assize.judexlabs.com"');
-    expect(home).toContain('href="/remand"');
-    expect(home).toContain('href="/inquest"');
+    expect(home).toContain('href="https://remand.judexlabs.com"');
+    expect(home).toContain('href="https://inquest.judexlabs.com"');
+    expect(home).toContain('href="https://rubric.judexlabs.com"');
+    expect(home).toContain('href="https://github.com/judexlabs/miter"');
+    expect(home).toContain('href="https://github.com/judexlabs/assize"');
+    expect(home).toContain('href="https://github.com/judexlabs/rostra"');
     expect(home).toContain('href="/docs"');
     expect(home).toContain('href="/llms.txt"');
+    expect(home).toContain('href="/ecosystem.json"');
     expect(home).toContain('href="/privacy"');
-
-    const remand = readRouteHtml('/remand');
-    const remandApp = extractJsonLd(remand).find((item) => item['@type'] === 'SoftwareApplication');
-
-    expect(remandApp?.name).toBe('Remand');
-    expect(remandApp?.softwareVersion).toBe(SITE_CONFIG.remandVersion);
-    expect(remandApp?.url).toBe('https://judexlabs.com/remand');
-    expect(remand).toContain('RMD-CFG-001');
-    expect(remand).toContain('ESCALATE_TO_HUMAN');
-
-    const inquest = readRouteHtml('/inquest');
-    const inquestApp = extractJsonLd(inquest).find(
-      (item) => item['@type'] === 'SoftwareApplication',
-    );
-
-    expect(inquestApp?.name).toBe('Inquest');
-    expect(inquestApp?.softwareVersion).toBe(SITE_CONFIG.version);
-    expect(inquestApp?.operatingSystem).toBe('Google Chrome');
-    expect(inquest).toContain(`href="${chromeStoreUrl}"`);
-    expect(inquest).toContain('Available Now');
-    expect(inquest).toContain('Upcoming');
-    expect(inquest).toContain('Inquest Pro');
-    expect(inquest).not.toContain('Local Pro');
-    expect(inquest).not.toContain('Store Review Pending');
-
-    for (const removed of [
-      'Firefox Add-ons',
-      'Edge Add-ons',
-      'Microsoft Edge',
-      'data_collection_permissions',
-      'about:addons',
-    ]) {
-      expect(inquest, `inquest must not contain ${removed}`).not.toContain(removed);
-    }
 
     for (const locale of CONTRACTS.locales) {
       const hub = readRouteHtml(toSitePath('/docs', locale.id));
       const titles = [...hub.matchAll(/<title[^>]*>([^<]*)<\/title>/gi)].map((m) => m[1]);
 
       expect(titles).toEqual([locale.docsHubTitle]);
+      expect(hub).toContain('https://remand.judexlabs.com/llms-full.txt');
+      expect(hub).toContain('https://inquest.judexlabs.com/llms-full.txt');
+      expect(hub).toContain('https://rubric.judexlabs.com/llms.txt');
+      expect(hub).toContain('https://docket.judexlabs.com/llms.txt');
     }
 
-    expect(readRouteHtml('/privacy')).toContain('privacy@judexlabs.com');
-    expect(readRouteHtml('/privacy/inquest')).toContain('https://id.judexlabs.com');
+    const privacy = readRouteHtml('/privacy');
+    const privacyInquest = readRouteHtml('/privacy/inquest');
+
+    expect(privacy).toContain('privacy@judexlabs.com');
+    expect(privacyInquest).toContain('https://id.judexlabs.com');
+    expect(privacyInquest).not.toContain('0.4.0');
   });
 });
 
-describe('bilingual link scoping, RuleIndexTable anchors, and HTML integrity', () => {
+describe('bilingual link scoping and HTML integrity', () => {
   it('prevents unprefixed internal <a> links in dist/client/zh-cn/** outside switcher and shared corpora', () => {
     const zhFiles = walkFiles(path.join(distDir, 'zh-cn')).filter((file) => file.endsWith('.html'));
 
@@ -405,7 +371,7 @@ describe('bilingual link scoping, RuleIndexTable anchors, and HTML integrity', (
           href.startsWith('/zh-cn') ||
           CONTRACTS.sharedRootEndpoints.has(href) ||
           /\bhreflang="en"/i.test(attrs) ||
-          /^\/(?:assets|pagefind)\//.test(href)
+          href.startsWith('/assets/')
         ) {
           continue;
         }
@@ -415,40 +381,6 @@ describe('bilingual link scoping, RuleIndexTable anchors, and HTML integrity', (
     }
 
     expect(violations).toEqual([]);
-  });
-
-  it('resolves every RuleIndexTable #anchor in EN and ZH-CN HTML to an existing id="..." on the target page', () => {
-    const idCache = new Map<string, Set<string>>();
-    const broken: string[] = [];
-
-    for (const locale of CONTRACTS.locales) {
-      for (const source of ['inquest-mcp', 'remand'] as const) {
-        const indexRoute = toSitePath(
-          source === 'remand' ? '/docs/remand/rules' : '/docs/inquest/rules',
-          locale.id,
-        );
-        const indexHtml = readRouteHtml(indexRoute);
-        const expectedRows = renderRuleIndexRows(source, locale.id);
-
-        const hashHrefs = [...indexHtml.matchAll(/<table\b[\s\S]*?<\/table>/gi)].flatMap((tbl) =>
-          [...tbl[0].matchAll(/href="([^"]+#[^"]+)"/g)].map((m) => m[1] ?? ''),
-        );
-
-        expect(hashHrefs).toHaveLength(expectedRows.length);
-
-        for (const href of hashHrefs) {
-          const [pathname = '', rawHash = ''] = href.split('#');
-          const targetFile = resolveHtmlTarget(pathname);
-          const hash = decodeURIComponent(rawHash);
-
-          if (!fs.existsSync(targetFile) || !getIdsFromFile(targetFile, idCache).has(hash)) {
-            broken.push(`${indexRoute}: broken RuleIndexTable anchor "${href}"`);
-          }
-        }
-      }
-    }
-
-    expect(broken).toEqual([]);
   });
 
   it('keeps zero empty SVGs, broken internal links/anchors, native <select>, nested/empty <p>, or literal **', () => {
@@ -489,10 +421,10 @@ describe('bilingual link scoping, RuleIndexTable anchors, and HTML integrity', (
         if (
           cleanPath.endsWith('.txt') ||
           cleanPath.endsWith('.xml') ||
+          cleanPath.endsWith('.json') ||
           cleanPath.endsWith('.svg') ||
           cleanPath.endsWith('.png') ||
-          cleanPath.startsWith('/assets/') ||
-          cleanPath.startsWith('/pagefind/')
+          cleanPath.startsWith('/assets/')
         ) {
           const assetFile = path.join(distDir, cleanPath.replace(/^\/+/, ''));
 

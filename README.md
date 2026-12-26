@@ -7,47 +7,50 @@
     </picture>
   </a>
   <h1>Judex Labs Website</h1>
-  <p><strong>Unified product portal, bilingual documentation hub, and agent-ready <code>/llms.txt</code> corpus powering judexlabs.com.</strong></p>
+  <p><strong>Organization portal, docs directory, legal disclosures, and machine-readable ecosystem indexes powering judexlabs.com.</strong></p>
   <p>
     <a href="https://judexlabs.com">judexlabs.com</a> &#183;
-    <a href="https://judexlabs.com/docs">Docs (EN)</a> &#183;
-    <a href="https://judexlabs.com/zh-cn/docs">中文文档</a> &#183;
+    <a href="https://judexlabs.com/docs">Docs Directory (EN)</a> &#183;
+    <a href="https://judexlabs.com/zh-cn/docs">中文目录</a> &#183;
+    <a href="https://judexlabs.com/ecosystem.json">ecosystem.json</a> &#183;
     <a href="https://judexlabs.com/llms.txt">llms.txt</a> &#183;
     <a href="https://judexlabs.com/llms-full.txt">llms-full.txt</a> &#183;
     <a href="https://github.com/orgs/judexlabs/discussions">Discussions</a>
   </p>
 </div>
 
-**PUBLIC, dual-licensed** repository powering [https://judexlabs.com](https://judexlabs.com) — built with **TanStack Start**, **Rubric**, **Pagefind**, and Cloudflare Workers Static Assets.
+**PUBLIC, dual-licensed** repository powering [https://judexlabs.com](https://judexlabs.com) — built with **TanStack Start**, **Rubric**, and Cloudflare Workers Static Assets.
 
 ## What Lives Here (Site Map)
 
-| Surface                     | Routes                                                                                | Notes                                                              |
-| :-------------------------- | :------------------------------------------------------------------------------------ | :----------------------------------------------------------------- |
-| **Product Pages**           | `/`, `/inquest`, `/remand` (+ `/zh-cn/*`)                                             | Bilingual landing pages and verification pipeline overview.        |
-| **Unified Documentation**   | `/docs/*`, `/zh-cn/docs/*`                                                            | 66 bilingual MDX documentation pages with pruned Pagefind search.  |
-| **Machine-Readable Corpus** | `/llms.txt`, `/llms-full.txt`, `/docs/{inquest,remand}/llms-full.txt`, `/sitemap.xml` | Generated at build time for coding agents and search crawlers.     |
-| **Legal & Privacy**         | `/privacy`, `/privacy/inquest`, `/zh-cn/privacy/inquest`                              | Chrome Web Store disclosures with SHA-256 bilingual parity lock.   |
-| **Live Versions API**       | `GET /api/versions`                                                                   | Edge-cached live npm and crates.io versions with static fallbacks. |
+| Surface                    | Routes                                                           | Notes                                                                                                            |
+| :------------------------- | :--------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| **Organization Portal**    | `/`, `/zh-cn`                                                    | 7-product directory across Core Pipeline and Craft & Foundation.                                                 |
+| **Docs Directory**         | `/docs`, `/zh-cn/docs`                                           | Links directly to standalone product docs (`remand`, `inquest`, `rubric`, `docket`).                             |
+| **Legal & Privacy**        | `/privacy`, `/privacy/inquest` (+ `/zh-cn/*`)                    | Chrome Web Store disclosures sourced from `src/data/inquest-legal.json` with SHA-256 parity lock.                |
+| **Machine-Readable Index** | `/ecosystem.json`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml` | Static org directory, 7-product catalog, compact corpus, and hreflang sitemap.                                   |
+| **Live Versions API**      | `GET /api/versions`                                              | Edge-cached live npm (`@judexlabs/inquest-mcp`, `@judexlabs/remand-lint`) and crates.io (`remand-cli`) versions. |
+| **Fallback Error Page**    | `/404.html`                                                      | Flat `noindex` recovery page with links to live product subdomains.                                              |
 
 ## Architecture & Stack
 
-- **App & Prerendering:** TanStack Start + TanStack Router + React 19 (prerendering 39 English routes, 39 Simplified Chinese routes, and flat `404.html`; slashless routing enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`).
-- **UI & Styling:** Tailwind CSS v4 + Rubric (`@rubric` registry, `@base-ui/react` primitives, `motion`, pure neutral OKLCH tokens, Lucide icons, zero Paper/Vermilion overrides on UI chrome).
-- **Docs & Search:** Build-time MDX (`@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm`, `remark-mdx-frontmatter`, `rehype-slug`, `rehype-autolink-headings`, `@shikijs/rehype`, and `shiki`) for 66 bilingual MDX pages, pruned bilingual Pagefind search (`scripts/build-pagefind.mjs`), and build-time `llms.txt`, `llms-full.txt`, product `llms-full.txt`, and `sitemap.xml` (`scripts/build-static-endpoints.mjs`).
-- **Hosting & Redirects:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `run_worker_first: ["/api/*"]`, `src/server.ts`, `public/_redirects`, `public/_headers`), edge-cached `GET /api/versions`, and Cloudflare Edge Single Redirects documented in [`docs/cloudflare-redirects.md`](./docs/cloudflare-redirects.md).
+- **App & Prerendering:** TanStack Start + TanStack Router + React 19 prerendering **9 HTML files** (4 English routes, 4 Simplified Chinese routes, and flat `404.html`). Slashless routing is enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`.
+- **UI & Styling:** Tailwind CSS v4 + Rubric (`@base-ui/react` primitives, `motion`, pure neutral OKLCH tokens, Lucide icons, zero Paper/Vermilion overrides on UI chrome).
+- **Static Endpoints:** `scripts/build-static-endpoints.mjs` emits `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, and `/ecosystem.json` (7-product catalog including `rostra` in `dev`).
+- **Hosting & Redirects:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `run_worker_first: ["/api/*"]`, `src/server.ts`, deduplicated `public/_headers`), 26 ordered Layer 2 `301` rules in `public/_redirects`, and 9 Cloudflare Edge Free-plan Single Redirect Rules (out of 10) documented in [`docs/cloudflare-redirects.md`](./docs/cloudflare-redirects.md).
 
 ## Repository Layout
 
 ```text
-src/routes/                 # TanStack Router pages (EN, ZH-CN, /404)
-src/content/docs/{en,zh-cn}/ # 66 bilingual MDX documentation pages
-src/components/             # App shell, Rubric docs components, Base UI primitives, MDX nodes
-src/data/                   # Product copy, upstream snapshots, legal disclosures + SHA-256 lock
-src/lib/                    # Live versions API, redirects, llms.txt/sitemap, MDX/Pagefind helpers
-src/test/                   # Post-build artifact, bilingual parity, and hygiene contract tests
-scripts/                    # Static endpoint and pruned Pagefind generators
-docs/cloudflare-redirects.md # Cloudflare redirect rules, DNS cutover, and curl verification runbook
+src/routes/                  # 9 TanStack Router pages (EN, ZH-CN, /404)
+src/components/              # App shell, EcosystemSwitcher, Rubric theme switcher, Base UI primitives
+src/config/                  # Site URLs, canonical routes, and external product docs directory
+src/data/                    # Portal product metadata, inquest-legal.json, and SHA-256 parity lock
+src/i18n/                    # Bilingual dictionaries, hub copy, locale & URL helpers
+src/lib/                     # Ecosystem catalog, live versions API, redirects, llms/sitemap generators
+src/test/                    # Post-build artifact, hygiene, and legal parity contract tests
+scripts/                     # Static endpoint generator (build-static-endpoints.mjs)
+docs/cloudflare-redirects.md # 9 Layer 1 rules, 26 Layer 2 redirects, DNS cutover, and curl checks
 ```
 
 ## Local Development & Verification
@@ -62,7 +65,7 @@ pnpm dev      # Start local dev server
 Always run `pnpm build` before `pnpm test` so post-build contract tests validate `./dist/client`:
 
 ```bash
-pnpm build    # vp build, static endpoints (llms.txt / sitemap.xml / 404.html), and pruned Pagefind
+pnpm build    # vp build && node scripts/build-static-endpoints.mjs
 pnpm check    # vp check --deny-warnings (formatting, remand-lint, and type-aware TypeScript checks)
 pnpm lint     # alias for vp check --deny-warnings
 pnpm format   # vp fmt
@@ -90,6 +93,6 @@ pnpm deploy
 <p align="center">
   Part of <a href="https://judexlabs.com"><strong>Judex Labs</strong></a> &#183;
   <a href="https://github.com/judexlabs">All Projects</a> &#183;
-  <a href="https://judexlabs.com/docs">Docs</a> &#183;
+  <a href="https://judexlabs.com/docs">Docs Directory</a> &#183;
   <a href="https://github.com/orgs/judexlabs/discussions">Discussions</a>
 </p>
