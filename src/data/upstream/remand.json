@@ -5,7 +5,7 @@
       "installScriptUrl": "https://github.com/judexlabs/remand/releases/latest/download/install.sh",
       "name": "remand-cli",
       "registry": "crates.io",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     "lint": {
       "name": "@judexlabs/remand-lint",
@@ -59,7 +59,7 @@
     }
   ],
   "productId": "remand",
-  "releaseUrl": "https://github.com/judexlabs/remand/releases/tag/remand@0.2.0",
+  "releaseUrl": "https://github.com/judexlabs/remand/releases/tag/remand@0.3.0",
   "repo": "judexlabs/remand",
   "rules": [
     {
@@ -506,5 +506,5 @@
     "python",
     "go"
   ],
-  "tag": "remand@0.2.0"
+  "tag": "remand@0.3.0"
 }

@@ -18,6 +18,14 @@ Remand 暴露八个子命令，在 AI 编码 Agent、本地开发终端与 CI �
 | `remand explain <RULE_ID>` | 输出指定规则 ID 的完整目录元数据（`Why`、`Fix`、`Do NOT`、引擎、域、可豁免性）。 |
 | `remand mcp [--root <path>]` | 启动 8 工具 stdio JSON-RPC 2.0 MCP 服务（默认以当前目录所在 Git 根目录为准）。 |
 
+### 全局进度与日志参数
+
+| 参数 | 默认值 | 效果 |
+| --- | --- | --- |
+| `--progress <auto\|tty\|plain\|never>` | `auto` | 控制 `stderr` 上的实时进度输出。`auto` 在交互终端（TTY）展示实时任务状态块，在非 TTY / CI 环境默认输出简洁阶段里程碑日志（单任务超过 5s 自动输出心跳）。`stdout` 始终保持纯净（`compact`、`json`、`sarif`），`remand mcp` 强制静音。 |
+| `-v`、`--verbose` | `false` | 向 `stderr` 实时透传子进程 `stderr`（如 `cargo clippy`、`npm ci`）及文件扫描计数。与 `--quiet` 互斥。 |
+| `-q`、`--quiet` | `false` | 静音 `stderr` 上的全部进度与里程碑输出。与 `--verbose` 互斥。 |
+
 ### `remand check` 与 `remand lint` 参数
 
 | 参数 | 默认值 | 效果 |

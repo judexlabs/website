@@ -18,6 +18,14 @@ Remand exposes eight subcommands designed for consistent behavior across AI codi
 | `remand explain <RULE_ID>` | Print full catalog metadata (`Why`, `Fix`, `Do NOT`, engine, domain, waivability) for any rule ID. |
 | `remand mcp [--root <path>]` | Run the 8-tool stdio JSON-RPC 2.0 MCP server (defaults to the current directory's git root). |
 
+### Global Progress & Logging Flags
+
+| Flag | Default | Effect |
+| --- | --- | --- |
+| `--progress <auto\|tty\|plain\|never>` | `auto` | Control live progress output on `stderr`. `auto` uses an interactive TTY status block on local terminals and concise stage milestone logs (with 5s slow-task heartbeats) in non-TTY / CI shells. `stdout` stays strictly pure (`compact`, `json`, `sarif`) and `remand mcp` is always silent. |
+| `-v`, `--verbose` | `false` | Stream live subprocess `stderr` (such as `cargo clippy` or `npm ci`) and file scan counts to `stderr`. Conflicts with `--quiet`. |
+| `-q`, `--quiet` | `false` | Suppress all progress and milestone output on `stderr`. Conflicts with `--verbose`. |
+
 ### `remand check` & `remand lint` Flags
 
 | Flag | Default | Effect |
