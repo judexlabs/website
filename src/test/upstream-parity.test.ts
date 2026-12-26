@@ -101,7 +101,7 @@ describe('upstream snapshot, protocol export, and bilingual MDX parity', () => {
     expect(SITE_CONFIG.version).toBe('0.4.0');
     expect(SITE_CONFIG.remandVersion).toBe('0.2.0');
     expect(SITE_CONFIG.stores.chrome.status).toBe('live');
-    expect(SITE_CONFIG.stores.chrome.liveVersion).toBe('0.1.0');
+    expect(SITE_CONFIG.stores.chrome.liveVersion).toBe('0.4.0');
     expect(SITE_CONFIG.stores.chrome.url).toBe(UPSTREAM_INQUEST_EXTENSION.stores.chrome.url);
     expect(EXTENSION_DATA_DISCLOSURES).toBe(UPSTREAM_INQUEST_EXTENSION.dataDisclosures);
     expect(EXTENSION_PERMISSIONS).toBe(UPSTREAM_INQUEST_EXTENSION.permissions);

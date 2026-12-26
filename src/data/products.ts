@@ -142,7 +142,7 @@ export function getPortalProducts(
       primaryCtaLabel: isZh ? '探索 Inquest' : 'Explore Inquest',
       docsUrl: toDocsPath('inquest', locale),
       repoUrl: SITE_CONFIG.mcpRepoUrl,
-      repoLabel: 'inquest-mcp',
+      repoLabel: 'GitHub',
       menuSubtitle: isZh ? '浏览器实景 · 实时 DOM 审查' : 'In the Browser · Live-DOM judge',
     },
   ];

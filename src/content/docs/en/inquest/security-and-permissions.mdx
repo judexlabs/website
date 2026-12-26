@@ -42,7 +42,7 @@ The extension declares minimal MV3 permissions with no `<all_urls>` wildcard.
 
 ## Loopback MCP Bridge Safety
 
-When you opt into connecting a local coding agent via [`@judexlabs/inquest-mcp`](https://github.com/judexlabs/inquest-mcp):
+When you opt into connecting a local coding agent via [`@judexlabs/inquest-mcp`](https://github.com/judexlabs/inquest):
 
 - **Loopback only:** The bridge binds strictly to `127.0.0.1` (`ws://127.0.0.1:<port>`) — never `0.0.0.0` or external network interfaces.
 - **Auto-managed pairing & strict first-pair lock:** On first boot, `@judexlabs/inquest-mcp` automatically creates `~/.inquest/mcp-bridge.json` (`0600` permissions inside a `0700` `~/.inquest/` directory) and binds the first paired extension origin (`pairedExtensionOrigin`). Subsequent `pair` requests from other extensions or profiles are rejected with `PAIRING_LOCKED` (`4002`) until explicitly unpaired or reset via `--reset-pairing`. Never read, print, share, or commit pairing tokens into git repositories or client config files.
@@ -58,4 +58,4 @@ When you opt into connecting a local coding agent via [`@judexlabs/inquest-mcp`]
 - **Extension Privacy Policy:** [https://judexlabs.com/privacy/inquest](https://judexlabs.com/privacy/inquest)
 - **General Portal:** [https://judexlabs.com](https://judexlabs.com)
 - **Support Email:** [support@judexlabs.com](mailto:support@judexlabs.com)
-- **Open-Source MCP Issues:** [github.com/judexlabs/inquest-mcp/issues](https://github.com/judexlabs/inquest-mcp/issues)
+- **Open-Source MCP Issues:** [github.com/judexlabs/inquest/issues](https://github.com/judexlabs/inquest/issues)

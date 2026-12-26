@@ -18,6 +18,7 @@ const PATTERN_ALLOWLIST: Readonly<Record<string, ReadonlySet<string>>> = {
   'github.com/judexlabs/docs': new Set(['src/lib/llms.test.ts']),
   'litingyes/judex': new Set(['src/test/site-contracts.test.ts']),
   'inquest-mcp/blob/main/': new Set(['src/test/site-contracts.test.ts']),
+  'inquest/blob/main/': new Set(['src/test/site-contracts.test.ts']),
 };
 
 const ROOT_GOVERNANCE_AND_CONFIG_FILES = [

@@ -5,7 +5,7 @@ description: Connect local coding agents to live Google Chrome tabs over a loopb
 
 <Badge text="Open Source · MIT" variant="tip" />
 
-The **Inquest MCP Bridge** connects local coding agents to your live **Google Chrome** tabs via [`@judexlabs/inquest-mcp`](https://github.com/judexlabs/inquest-mcp) and the canonical `inquest` agent skill. Your agent inspects the exact rendered DOM you already have open — preserving sign-in sessions, open modals, runtime fonts, and multi-step UI state.
+The **Inquest MCP Bridge** connects local coding agents to your live **Google Chrome** tabs via [`@judexlabs/inquest-mcp`](https://github.com/judexlabs/inquest) and the canonical `inquest` agent skill. Your agent inspects the exact rendered DOM you already have open — preserving sign-in sessions, open modals, runtime fonts, and multi-step UI state.
 
 All transport stays strictly on loopback (`127.0.0.1`). Inquest never opens a public port, never embeds secrets in plugin manifests, and never drives the page as a headless browser.
 
@@ -44,7 +44,7 @@ Each agent session runs `@judexlabs/inquest-mcp` as a local `stdio` MCP server. 
 - **Localhost only:** The hub binds explicitly to `127.0.0.1` (never `0.0.0.0`) and rejects unauthorized WebSocket upgrade origins.
 - **Zero-secret plugin model:** On first boot, `@judexlabs/inquest-mcp` automatically creates `~/.inquest/mcp-bridge.json` (`0600` permissions inside a `0700` `~/.inquest/` directory) and enforces a strict first-pair lock (`pairedExtensionOrigin`). No credentials ever live inside `.mcp.json`, marketplace manifests, or harness config files.
 - **Multi-process failover:** When multiple coding agent sessions run simultaneously, the first server binds as the loopback hub and additional instances connect as authenticated relays over `/client`, promoting cleanly if the hub exits.
-- **Protocol versioning:** Both the MCP server and the Chrome extension share [`@judexlabs/inquest-protocol`](https://github.com/judexlabs/inquest-mcp/tree/release/packages/protocol) (`MCP_BRIDGE_PROTOCOL_VERSION = 2`).
+- **Protocol versioning:** Both the MCP server and the Chrome extension share [`@judexlabs/inquest-protocol`](https://github.com/judexlabs/inquest/tree/release/packages/protocol) (`MCP_BRIDGE_PROTOCOL_VERSION = 2`).
 
 ## How Inquest Compares to Playwright & Chrome DevTools MCP
 

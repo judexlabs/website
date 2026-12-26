@@ -14,7 +14,7 @@ Prerequisites: **Google Chrome** with the **Inquest** extension installed, and *
 Paste this single line into any coding agent that supports fetching documentation URLs:
 
 ```text
-Fetch https://raw.githubusercontent.com/judexlabs/inquest-mcp/release/INSTALL.md and follow it to install the Inquest MCP server (@judexlabs/inquest-mcp) and skill for my current agent harness.
+Fetch https://raw.githubusercontent.com/judexlabs/inquest/release/INSTALL.md and follow it to install the Inquest MCP server (@judexlabs/inquest-mcp) and skill for my current agent harness.
 ```
 
 ## Install by Agent Harness
@@ -34,14 +34,14 @@ Choose your current harness below and run its native installation path:
     Install the official Inquest plugin directly with the `agy` CLI:
 
     ```bash
-    agy plugin install https://github.com/judexlabs/inquest-mcp/tree/release/plugins/inquest
+    agy plugin install https://github.com/judexlabs/inquest/tree/release/plugins/inquest
     ```
   </TabItem>
   <TabItem value="claude-code">
     Run both slash commands inside Claude Code:
 
     ```text
-    /plugin marketplace add judexlabs/inquest-mcp
+    /plugin marketplace add judexlabs/inquest
     /plugin install inquest@inquest
     ```
   </TabItem>
@@ -49,7 +49,7 @@ Choose your current harness below and run its native installation path:
     Add the marketplace and install the plugin via the `codex` CLI:
 
     ```bash
-    codex plugin marketplace add judexlabs/inquest-mcp
+    codex plugin marketplace add judexlabs/inquest
     codex plugin add inquest@inquest
     ```
   </TabItem>
@@ -68,13 +68,13 @@ Choose your current harness below and run its native installation path:
     1. Install the canonical `inquest` skill:
 
        ```bash
-       npx -y skills add https://github.com/judexlabs/inquest-mcp/tree/release/plugins/inquest --skill inquest
+       npx -y skills add https://github.com/judexlabs/inquest/tree/release/plugins/inquest --skill inquest
        ```
 
        If your `skills` CLI version does not support `tree/` subpaths, use the full-depth fallback:
 
        ```bash
-       npx -y skills add judexlabs/inquest-mcp --full-depth --skill inquest
+       npx -y skills add judexlabs/inquest --full-depth --skill inquest
        ```
 
     2. Register the Inquest MCP server in your harness's standard `mcpServers` config:
@@ -94,13 +94,13 @@ Choose your current harness below and run its native installation path:
 
 ## Local Checkout Fallback (Contributors)
 
-When testing unreleased changes from a local repository clone, use the contributor instructions in [`INSTALL.md#4-pre-release--local-checkout-fallback-contributors`](https://github.com/judexlabs/inquest-mcp/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors):
+When testing unreleased changes from a local repository clone, use the contributor instructions in [`INSTALL.md#4-pre-release--local-checkout-fallback-contributors`](https://github.com/judexlabs/inquest/blob/release/INSTALL.md#4-pre-release--local-checkout-fallback-contributors):
 
 <Steps>
 
 1. **Build the MCP package locally**
 
-   In your local clone of `judexlabs/inquest-mcp`:
+   In your local clone of `judexlabs/inquest`:
 
    ```bash
    pnpm install
@@ -109,14 +109,14 @@ When testing unreleased changes from a local repository clone, use the contribut
 
 2. **Point your MCP client at the built entrypoint**
 
-   Replace `<path-to-inquest-mcp>` with the absolute path to your local clone:
+   Replace `<path-to-inquest>` with the absolute path to your local clone:
 
    ```json
    {
      "mcpServers": {
        "inquest": {
          "command": "node",
-         "args": ["<path-to-inquest-mcp>/packages/mcp/dist/cli.js"]
+         "args": ["<path-to-inquest>/packages/mcp/dist/cli.js"]
        }
      }
    }
@@ -125,9 +125,9 @@ When testing unreleased changes from a local repository clone, use the contribut
 3. **Link locally for DeepSeek Harness (`dsh`)**
 
    ```bash
-   dsh plugin --profile web add link:<path-to-inquest-mcp>/packages/mcp
+   dsh plugin --profile web add link:<path-to-inquest>/packages/mcp
    # For desktop profile:
-   # dsh plugin --profile desktop add link:<path-to-inquest-mcp>/packages/mcp
+   # dsh plugin --profile desktop add link:<path-to-inquest>/packages/mcp
    ```
 
 </Steps>

@@ -15,7 +15,7 @@ export interface InquestMcpManifest {
   readonly schemaVersion: 1;
   readonly sourceId: 'inquest-mcp';
   readonly productId: 'inquest';
-  readonly repo: 'judexlabs/inquest-mcp';
+  readonly repo: 'judexlabs/inquest';
   readonly tag: string;
   readonly releaseUrl: string;
   readonly changelogUrl: string;

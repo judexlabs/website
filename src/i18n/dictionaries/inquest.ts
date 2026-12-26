@@ -188,7 +188,7 @@ export const INQUEST_DICTIONARY: Readonly<Record<Locale, InquestDictionary>> = {
       heading: 'Connect Your Coding Agent',
       leadBeforeLink: 'Commands match ',
       leadAfterLink: ' in ',
-      repoCode: 'judexlabs/inquest-mcp',
+      repoCode: 'judexlabs/inquest',
       leadSuffix: ' (MIT).',
     },
     installer: {
@@ -232,9 +232,9 @@ export const INQUEST_DICTIONARY: Readonly<Record<Locale, InquestDictionary>> = {
       liveBadge: enLiveBadge,
       pendingBadge: `${SITE_CONFIG.version} · Store Review Pending`,
       addToChrome: 'Add to Chrome',
-      viewMcpOnGithub: 'View MCP Setup on GitHub',
+      viewMcpOnGithub: 'View Inquest on GitHub',
       docsLink: 'Read Inquest Docs',
-      githubLink: 'View MCP Setup on GitHub',
+      githubLink: 'View Inquest on GitHub',
       privacyLink: 'Privacy & Permissions',
       trajectoryHeading: 'Product Trajectory',
       trajectoryLead:
@@ -247,7 +247,7 @@ export const INQUEST_DICTIONARY: Readonly<Record<Locale, InquestDictionary>> = {
           footnote: 'Free forever · no account required · runs locally in your browser.',
         },
         {
-          status: 'Upcoming',
+          status: 'Available Now',
           title: 'Inquest Pro ($19 One-Time)',
           body: 'SEO & GEO audit (17 deterministic checks + diff), DESIGN.md tokens & drift guard, anchored in-page Review Notes, BYOK AI critiques & SEO advice, and full Pro MCP tools — with a 7-day card-free trial.',
           footnote: 'One-time purchase · lifetime local access · account-bound across browsers.',
@@ -317,7 +317,7 @@ export const INQUEST_DICTIONARY: Readonly<Record<Locale, InquestDictionary>> = {
       heading: '连接你的编程 Agent',
       leadBeforeLink: '以下命令与 ',
       leadAfterLink: ' 保持一致，来自 ',
-      repoCode: 'judexlabs/inquest-mcp',
+      repoCode: 'judexlabs/inquest',
       leadSuffix: '（MIT）。',
     },
     installer: {
@@ -360,9 +360,9 @@ export const INQUEST_DICTIONARY: Readonly<Record<Locale, InquestDictionary>> = {
       liveBadge: zhLiveBadge,
       pendingBadge: `${SITE_CONFIG.version} · 商店审核中`,
       addToChrome: '添加至 Chrome',
-      viewMcpOnGithub: '在 GitHub 查看 MCP 配置',
+      viewMcpOnGithub: '在 GitHub 查看 Inquest',
       docsLink: '阅读 Inquest 文档',
-      githubLink: '在 GitHub 查看 MCP 配置',
+      githubLink: '在 GitHub 查看 Inquest',
       privacyLink: '隐私与权限说明',
       trajectoryHeading: '产品演进',
       trajectoryLead:
@@ -375,7 +375,7 @@ export const INQUEST_DICTIONARY: Readonly<Record<Locale, InquestDictionary>> = {
           footnote: '永久免费 · 无需账号 · 浏览器本地运行。',
         },
         {
-          status: '即将推出',
+          status: '现已可用',
           title: 'Inquest Pro（$19 一次买断）',
           body: 'SEO 与 GEO 审计（17 项确定性检查与 diff）、DESIGN.md Token 与漂移守卫、页面内锚定批注、BYOK AI 评审与 SEO 建议，以及完整 Pro MCP 工具——提供 7 天免绑卡试用。',
           footnote: '一次购买 · 终身本地使用 · 跨浏览器账号绑定。',

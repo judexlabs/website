@@ -38,13 +38,13 @@ description: 全部 16 个 McpErrorCode 错误码的完整排查方案，以及 
 2. 确认 `~/.inquest/mcp-bridge.json` 存在（`@judexlabs/inquest-mcp` 启动时会在 `0700` 目录 `~/.inquest/` 内以 `0600` 权限自动创建，切勿读取或打印令牌内容）。
 3. 确认目标标签页为正常的 `http://` 或 `https://` URL，而非 `chrome://`、`chrome-extension://`、`about:` 或 Chrome Web Store。
 4. 调用 `inquest_list_tabs` 验证连通性（若曾切换浏览器或执行 `--reset-pairing`，运行中的 MCP Hub 会立即撤销旧连接并接受新配对，无需重启 Agent）。
-5. 公开 MCP Bridge 相关问题请提交至 [github.com/judexlabs/inquest-mcp/issues](https://github.com/judexlabs/inquest-mcp/issues)。
+5. 公开 MCP Bridge 相关问题请提交至 [github.com/judexlabs/inquest/issues](https://github.com/judexlabs/inquest/issues)。
 
 ---
 
 ## `@judexlabs/inquest-protocol` 公共导出
 
-[`@judexlabs/inquest-protocol`](https://github.com/judexlabs/inquest-mcp/tree/release/packages/protocol) 是 Inquest 扩展与 `@judexlabs/inquest-mcp` 共用的零依赖、MIT 协议 TypeScript 契约包。
+[`@judexlabs/inquest-protocol`](https://github.com/judexlabs/inquest/tree/release/packages/protocol) 是 Inquest 扩展与 `@judexlabs/inquest-mcp` 共用的零依赖、MIT 协议 TypeScript 契约包。
 
 | 类别 | 导出符号 |
 | --- | --- |

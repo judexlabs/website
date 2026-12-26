@@ -97,7 +97,7 @@
   "stores": {
     "chrome": {
       "extensionId": "copoohfadmcdadhdghbckfnhaocpniid",
-      "liveVersion": "0.1.0",
+      "liveVersion": "0.4.0",
       "status": "live",
       "url": "https://chromewebstore.google.com/detail/inquest/copoohfadmcdadhdghbckfnhaocpniid"
     }
