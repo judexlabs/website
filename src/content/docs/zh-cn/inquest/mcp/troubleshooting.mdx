@@ -1,6 +1,6 @@
 ---
 title: 故障排查与协议
-description: 全部 16 个 McpErrorCode 错误码的完整排查方案，以及 Protocol v2 能力清单、常量与 @judexlabs/inquest-protocol 公共导出概览。
+description: 全部 16 个 McpErrorCode 错误码的完整排查方案，以及 Protocol v3 透明中继架构、JSON-RPC 2.0 传输、工具缓存与 WebSocket 关闭码概览。
 ---
 
 当任意 `inquest_*` MCP 工具调用失败时，服务端会返回 `isError: true`，并附带结构化的 `[McpErrorCode]` 前缀与内联指引。请对照下表诊断连接、配对、来源授权、标签页、权益与执行阶段的问题。
@@ -17,8 +17,8 @@ description: 全部 16 个 McpErrorCode 错误码的完整排查方案，以及 
 | --- | --- | --- |
 | `EXTENSION_NOT_CONNECTED` | Google Chrome 或 Inquest MCP Bridge 未在线 | 打开已加载 Inquest 扩展的 Google Chrome，在 Popup、Side Panel 或 Options `#mcp` 中开启 **MCP Bridge** 完成自动配对，并等待状态变为 Connected。 |
 | `AUTH_FAILED` | 缺少桥接令牌、令牌已轮换或与当前 Hub 不匹配 | 在 Options `#mcp` 中点击 **Re-pair**（或执行 `npx -y @judexlabs/inquest-mcp --reset-pairing` 后重新启用 **MCP Bridge**）。运行中的 MCP Hub 会自动感知重置，无需重启 Agent。 |
-| `PAIRING_LOCKED` | 其他扩展或 Chrome 配置文件已持有严格首次配对锁（WS 关闭码 `4002` / `MCP_WS_CLOSE_PAIRING_LOCKED`） | 在已配对浏览器的 Options `#mcp` 中点击 **Unpair**，或执行 `npx -y @judexlabs/inquest-mcp --reset-pairing` 立即解锁并轮换令牌，随后重新配对目标浏览器。 |
-| `PROTOCOL_MISMATCH` | `@judexlabs/inquest-mcp` 与扩展的协议版本不一致 | 将 `@judexlabs/inquest-mcp` 与 Inquest 扩展同时更新或重新构建至匹配版本。 |
+| `PAIRING_LOCKED` | 其他扩展或 Chrome 配置文件已持有严格首次配对锁（WS 关闭码 `4002`） | 在已配对浏览器的 Options `#mcp` 中点击 **Unpair**，或执行 `npx -y @judexlabs/inquest-mcp --reset-pairing` 立即解锁并轮换令牌，随后重新配对目标浏览器。 |
+| `PROTOCOL_MISMATCH` | `@judexlabs/inquest-mcp`（Protocol v3）与扩展的协议版本不一致（WS 关闭码 `4003`） | 将 Inquest Chrome 扩展更新至 `0.5.0+` 并使用匹配的 Protocol v3 `@judexlabs/inquest-mcp` 版本。 |
 | `ORIGIN_NOT_ALLOWED` | 目标标签页来源未加入白名单 | 改用 `localhost`、`127.0.0.1` 或 `[::1]`，或在 Inquest Popup / Side Panel 中开启 **Allow Agent on this site**（也可在 Options `#mcp` 中添加精确来源）。 |
 | `RESTRICTED_PAGE` | 标签页处于浏览器内置或受限 URL（`chrome://`、`chrome-extension://`、`about:` 或 Chrome Web Store） | 切换至标准的 `http://` 或 `https://` 页面。 |
 | `NO_AUTHORIZED_TAB` | 当前没有已打开的授权可检查标签页 | 打开一个 `localhost` 标签页，或在 Inquest Popup、Side Panel、Options `#mcp` 中将目标来源加入白名单。 |
@@ -42,22 +42,20 @@ description: 全部 16 个 McpErrorCode 错误码的完整排查方案，以及 
 
 ---
 
-## `@judexlabs/inquest-protocol` 公共导出
+## Protocol v3 透明中继架构
 
-[`@judexlabs/inquest-protocol`](https://github.com/judexlabs/inquest/tree/release/packages/protocol) 是 Inquest 扩展与 `@judexlabs/inquest-mcp` 共用的零依赖、MIT 协议 TypeScript 契约包。
+`@judexlabs/inquest-mcp` 作为零业务逻辑的轻量级本地回环中继，连接编码 Agent 与 `0.5.0+` Chrome 扩展。工具 Schema、规则目录与 Markdown/JSON 格式化均由扩展本体提供，中继层专注于回环端口绑定、令牌鉴权、多进程故障转移与工具描述符缓存。
 
-| 类别 | 导出符号 |
+| 组件 | 行为 |
 | --- | --- |
-| Schema 与状态类型 | `Verdict`、`ElementProbe`、`ElementDistance`、`PageDossier`、`ThemePatch`、`AiCritiqueResult`、`PageJudgeState`、`DesignSpec`、`ReviewNote`、`SeoGeoReport` |
-| 规则与 SEO/GEO 目录 | `KNOWN_RULE_IDS`、`RULE_CATALOG`、`getRuleCatalogEntry`、`ALL_RULE_GROUPS`、`SEO_GEO_CHECK_CATALOG`、`getSeoGeoCheckCatalogEntry` |
-| MCP 桥接协议 | `MCP_BRIDGE_PROTOCOL_VERSION`、`DEFAULT_MCP_BRIDGE_PORT`、`MCP_CAPABILITIES`、`MCP_ERROR_CODES`、`McpWireFrame`、`McpRpcMethod`、`McpErrorCode` |
-| 纯函数 Agent 格式化器 | `serializeThemePatchCss`、`formatDossierForAgent`、`formatAiCritiqueForAgent`、`formatProbeForAgent`、`formatDesignSpecForAgent`、`formatReviewNotesForAgent`、`formatSeoGeoReportMarkdown`、`formatSeoGeoAiAdviceMarkdown` |
+| 握手与保活控制帧 | 通过 `auth`、`auth_ok`、`auth_error`、`pair`、`pair_ok`、`pair_error`、`unpair`、`unpair_ok`、`ping`、`pong` 在 `ws://127.0.0.1:<port>`（默认 `17395`）建立已认证会话 |
+| 鉴权后 MCP 传输 | 在 `stdio` 与已配对扩展之间透明转发标准 `jsonrpc-2.0` 帧（`tools/list`、`tools/call` 与 `notifications/tools/list_changed`） |
+| 持久化工具缓存 | `~/.inquest/tools-cache.json`（`0700` 目录 `~/.inquest/` 内的 `0600` 权限文件，上限 `262144` 字节）在内置引导清单之上缓存扩展同步的工具描述符，覆盖[工具参考](/zh-cn/docs/inquest/mcp/tools)中的全部 <UpstreamCount source="inquest-mcp" metric="mcpTools" /> 个工具 |
 
-### 线协议常量（Protocol v2）
+### 线协议常量（Protocol v3）
 
-- `MCP_BRIDGE_PROTOCOL_VERSION`：`2`（Protocol v2）
-- `DEFAULT_MCP_BRIDGE_PORT`：`17395`
-- 协议声明能力（`MCP_CAPABILITIES`）：`design-spec`、`review-notes`、`verdict-diff`、`shadow-dom`、`seo-geo`
-- WebSocket 关闭码：`4001`（`MCP_WS_CLOSE_AUTH_FAILED` / `AUTH_FAILED`）、`4002`（`MCP_WS_CLOSE_PAIRING_LOCKED` / `PAIRING_LOCKED`）与 `4003`（`MCP_WS_CLOSE_PROTOCOL_MISMATCH` / `PROTOCOL_MISMATCH`）
-- 已认证 RPC 方法（`McpRpcMethod`）：`list_tabs`、`get_page_state`、`run_inquest`、`get_dossier`、`probe_element`、`capture_viewport`、`focus_target`、`clear_overlay`、`preview_theme`、`restore_theme`，以及与[工具参考](/zh-cn/docs/inquest/mcp/tools)中全部 <UpstreamCount source="inquest-mcp" metric="mcpTools" /> 个工具对应的 DesignSpec、Review Notes 与 SEO/GEO 方法
-- 线帧类型（`McpWireFrame`）：`auth`、`auth_ok`、`auth_error`、`pair`、`pair_ok`、`pair_error`、`unpair`、`unpair_ok`、`ping`、`pong`、`request`、`response`
+- **桥接协议版本：** `3`（**Protocol v3**，需要 Chrome 扩展 `0.5.0+`）
+- **默认回环端口：** `17395`（仅绑定 `127.0.0.1`）
+- **鉴权后传输协议：** `jsonrpc-2.0`（`tools/list`、`tools/call`、`notifications/tools/list_changed`）
+- **工具缓存上限：** `262144` 字节（`~/.inquest/tools-cache.json`）
+- **WebSocket 关闭码：** `4001`（`AUTH_FAILED`）、`4002`（`PAIRING_LOCKED`）与 `4003`（`PROTOCOL_MISMATCH`）

@@ -9,7 +9,6 @@ const FALLBACK_CACHE_CONTROL = 'public, max-age=60, s-maxage=120';
 
 const NPM_ENDPOINTS = {
   inquestMcp: 'https://registry.npmjs.org/%40judexlabs%2Finquest-mcp/latest',
-  inquestProtocol: 'https://registry.npmjs.org/%40judexlabs%2Finquest-protocol/latest',
   remandLint: 'https://registry.npmjs.org/%40judexlabs%2Fremand-lint/latest',
 } as const;
 
@@ -123,19 +122,16 @@ function toHeadResponse(response: Response): Response {
 export async function fetchLiveVersions(
   fetcher: typeof fetch = globalThis.fetch,
 ): Promise<LiveVersionsResponse> {
-  const [inquestMcp, inquestProtocol, remandLint, remandCli] = await Promise.all([
+  const [inquestMcp, remandLint, remandCli] = await Promise.all([
     fetchNpmLatestVersion(NPM_ENDPOINTS.inquestMcp, fetcher),
-    fetchNpmLatestVersion(NPM_ENDPOINTS.inquestProtocol, fetcher),
     fetchNpmLatestVersion(NPM_ENDPOINTS.remandLint, fetcher),
     fetchCratesLatestVersion(fetcher),
   ]);
 
-  const fetchedCount = [inquestMcp, inquestProtocol, remandLint, remandCli].filter(
-    (entry) => entry !== null,
-  ).length;
+  const fetchedCount = [inquestMcp, remandLint, remandCli].filter((entry) => entry !== null).length;
 
   let source: LiveVersionsResponse['source'];
-  if (fetchedCount === 4) {
+  if (fetchedCount === 3) {
     source = 'live';
   } else if (fetchedCount > 0) {
     source = 'partial';
@@ -152,7 +148,7 @@ export async function fetchLiveVersions(
       },
       inquest: {
         mcp: inquestMcp ?? STATIC_LIVE_VERSIONS.inquest.mcp,
-        protocol: inquestProtocol ?? STATIC_LIVE_VERSIONS.inquest.protocol,
+        protocol: STATIC_LIVE_VERSIONS.inquest.protocol,
         extension: STATIC_LIVE_VERSIONS.inquest.extension,
         liveChrome: STATIC_LIVE_VERSIONS.inquest.liveChrome,
       },

@@ -1,8 +1,4 @@
-import {
-  UPSTREAM_INQUEST_EXTENSION,
-  UPSTREAM_INQUEST_MCP,
-  UPSTREAM_REMAND,
-} from '../data/upstream/index.ts';
+import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_REMAND } from '../data/upstream/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { getSidebarGroups } from '../i18n/sidebar.ts';
 import { toDocsPath } from '../i18n/urls.ts';
@@ -57,7 +53,7 @@ export function resolveProductVersion(
       case 'mcp':
         return versions.inquest.mcp;
       case 'protocol':
-        return versions.inquest.protocol;
+        return versions.inquest.protocol ?? STATIC_LIVE_VERSIONS.inquest.protocol ?? '0.3.0';
       case 'extension':
         return versions.inquest.extension;
       case 'liveChrome': {
@@ -90,13 +86,13 @@ export function resolveUpstreamCount(source: UpstreamSource, metric: UpstreamMet
   if (source === 'inquest-mcp') {
     switch (metric) {
       case 'rules':
-        return UPSTREAM_INQUEST_MCP.rules.length;
+        return UPSTREAM_INQUEST_EXTENSION.rules.length;
       case 'seoGeoChecks':
-        return UPSTREAM_INQUEST_MCP.seoGeoChecks.length;
+        return UPSTREAM_INQUEST_EXTENSION.seoGeoChecks.length;
       case 'mcpTools':
-        return UPSTREAM_INQUEST_MCP.mcpTools.length;
+        return UPSTREAM_INQUEST_EXTENSION.mcpTools.length;
       case 'errorCodes':
-        return UPSTREAM_INQUEST_MCP.protocol.errorCodes.length;
+        return UPSTREAM_INQUEST_EXTENSION.errorCodes.length;
       default:
         throw new Error(`Unsupported metric "${metric}" for source "inquest-mcp".`);
     }
@@ -138,7 +134,7 @@ export function renderRuleIndexRows(source: UpstreamSource, locale: Locale) {
       getSidebarGroups('inquest').flatMap((group) => group.items.map((item) => item.slug)),
     );
 
-    return UPSTREAM_INQUEST_MCP.rules.map((rule) => {
+    return UPSTREAM_INQUEST_EXTENSION.rules.map((rule) => {
       const targetSlug = `inquest/rules/${rule.group}`;
 
       const row: RuleIndexRow = {

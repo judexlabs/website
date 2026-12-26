@@ -1,4 +1,4 @@
-import { UPSTREAM_INQUEST_MCP } from '@/data/upstream';
+import { UPSTREAM_INQUEST_EXTENSION } from '@/data/upstream';
 import type { Locale } from '@/i18n/locales';
 
 export type RuleGroup =
@@ -225,7 +225,7 @@ function buildRuleItems(
   copyMap: Readonly<Record<string, { readonly title: string; readonly summary: string }>>,
   mapLabel: string,
 ): readonly RuleItem[] {
-  return UPSTREAM_INQUEST_MCP.rules.map((rule) => {
+  return UPSTREAM_INQUEST_EXTENSION.rules.map((rule) => {
     const copy = copyMap[rule.id];
 
     if (!copy) {

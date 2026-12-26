@@ -11,7 +11,7 @@ import { CodeBlock } from '@/components/rubric/docs/code-block';
 import { DocsBadge } from '@/components/rubric/docs/docs-badge';
 import { DocsTabItem, DocsTabs } from '@/components/rubric/docs/docs-tabs';
 import { Steps } from '@/components/rubric/docs/steps';
-import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
+import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 
 afterEach(() => {
   cleanup();
@@ -141,7 +141,7 @@ describe('MDX components', () => {
 
     expect(container.textContent).toContain(UPSTREAM_INQUEST_MCP.artifacts.mcp.version);
     expect(container.textContent).toContain(UPSTREAM_REMAND.artifacts.cli.version);
-    expect(container.textContent).toContain(String(UPSTREAM_INQUEST_MCP.rules.length));
+    expect(container.textContent).toContain(String(UPSTREAM_INQUEST_EXTENSION.rules.length));
     expect(container.textContent).toContain(
       String(UPSTREAM_REMAND.rules.filter((rule) => rule.engine !== 'remand-lint').length),
     );

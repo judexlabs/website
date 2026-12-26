@@ -1,5 +1,5 @@
 import { DOCS_PRODUCTS, type DocsProductId } from '@/config/products';
-import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
+import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_REMAND } from '@/data/upstream';
 import type { Locale } from '@/i18n/locales';
 import { toDocsPath } from '@/i18n/urls';
 import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
@@ -107,7 +107,7 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
           {
             label: '/docs/inquest/llms-full.txt',
             href: '/docs/inquest/llms-full.txt',
-            description: `Inquest 独立语料：核心工作流、${UPSTREAM_INQUEST_MCP.rules.length} 条规则与回环 MCP 桥接`,
+            description: `Inquest 独立语料：核心工作流、${UPSTREAM_INQUEST_EXTENSION.rules.length} 条规则与回环 MCP 桥接`,
           },
         ],
       },
@@ -153,7 +153,7 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
         {
           label: '/docs/inquest/llms-full.txt',
           href: '/docs/inquest/llms-full.txt',
-          description: `Inquest-only corpus: workflows, ${UPSTREAM_INQUEST_MCP.rules.length} rules, and loopback MCP bridge`,
+          description: `Inquest-only corpus: workflows, ${UPSTREAM_INQUEST_EXTENSION.rules.length} rules, and loopback MCP bridge`,
         },
       ],
     },

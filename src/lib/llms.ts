@@ -131,7 +131,7 @@ export function buildLlmsIndex(records: readonly LlmsDocRecord[]) {
       `- [Docket Web App](${SITE_CONFIG.docketUrl}): Open evidence docket for falsifying product and engineering ideas.`,
       `- [Docket Repository](${SITE_CONFIG.docketRepoUrl}): Open-source Apache-2.0 Docket code and CC BY-SA 4.0 case archive.`,
       `- [Remand Repository](${SITE_CONFIG.remandRepoUrl}): Open-source MIT-licensed Remand CLI, Tree-sitter guards, native adapters, and @judexlabs/remand-lint.`,
-      `- [Inquest MCP Repository](${SITE_CONFIG.mcpRepoUrl}): Open-source MIT-licensed @judexlabs/inquest-mcp server, protocol package, and canonical inquest agent skill.`,
+      `- [Inquest MCP Repository](${SITE_CONFIG.mcpRepoUrl}): Open-source MIT-licensed @judexlabs/inquest-mcp transparent relay server and canonical inquest agent skill.`,
     ].join('\n'),
   );
 

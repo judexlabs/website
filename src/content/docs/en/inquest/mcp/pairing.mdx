@@ -6,7 +6,7 @@ description: "Enable zero-copy one-click pairing for the Inquest loopback MCP Br
 `@judexlabs/inquest-mcp` automatically creates `~/.inquest/` (`0700` permissions) and `~/.inquest/mcp-bridge.json` (`0600` permissions) on first boot with `{ "port": 17395, "token": "...", "pairedExtensionOrigin": null }`. No file copying, manual permission setup, or secrets inside plugin manifests, MCP client configurations, or git repositories are needed.
 
 <Aside type="note" title="Browser compatibility">
-  The Inquest extension and loopback MCP Bridge target **Google Chrome (Manifest V3)**.
+  The Inquest extension (`0.5.0+` for Protocol v3) and loopback MCP Bridge target **Google Chrome (Manifest V3)**.
 </Aside>
 
 ## First-Time Pairing Checklist
@@ -58,7 +58,7 @@ Inquest separates loopback development origins from external websites so agents 
 
 ## Unpairing, Switching Profiles & Token Rotation
 
-Because Protocol v2 enforces a strict first-pair lock, use one of the options below to switch Chrome profiles, recover after reinstalling the extension, or rotate a suspected exposed token:
+Because Protocol v3 enforces a strict first-pair lock, use one of the options below to switch Chrome profiles, recover after reinstalling the extension, or rotate a suspected exposed token:
 
 1. **Unpair from the paired browser:** Click **Unpair** in **Inquest Options → `#mcp`** to clear the lock on the hub.
 2. **Or reset from the CLI (rotates token and clears lock immediately):**

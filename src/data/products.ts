@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from '@/config/site';
-import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
+import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_REMAND } from '@/data/upstream';
 import type { Locale } from '@/i18n/locales';
 import { toDocsPath, toSitePath } from '@/i18n/urls';
 import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
@@ -33,8 +33,8 @@ interface PhilosophyPillar {
 const remandRuleCount = UPSTREAM_REMAND.rules.length;
 const remandStackCount = UPSTREAM_REMAND.supportedStacks.length;
 const remandMcpToolCount = UPSTREAM_REMAND.mcpTools.length;
-const inquestRuleCount = UPSTREAM_INQUEST_MCP.rules.length;
-const inquestMcpToolCount = UPSTREAM_INQUEST_MCP.mcpTools.length;
+const inquestRuleCount = UPSTREAM_INQUEST_EXTENSION.rules.length;
+const inquestMcpToolCount = UPSTREAM_INQUEST_EXTENSION.mcpTools.length;
 const chromeStore = SITE_CONFIG.stores.chrome;
 
 function getInquestStatusLabel(locale: Locale): string {

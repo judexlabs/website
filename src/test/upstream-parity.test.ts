@@ -71,12 +71,22 @@ function listLocaleMdxFiles(locale: 'en' | 'zh-cn') {
     .toSorted();
 }
 
-describe('upstream snapshot, protocol export, and bilingual MDX parity', () => {
+describe('upstream snapshot, relay contract, and bilingual MDX parity', () => {
   it('validates canonical snapshots and SemVer fallback versions', () => {
     expect(UPSTREAM_INQUEST_MCP.schemaVersion).toBe(1);
     expect(UPSTREAM_INQUEST_MCP.sourceId).toBe('inquest-mcp');
     expect(UPSTREAM_INQUEST_MCP.artifacts.mcp.version).toMatch(SEMVER_RE);
-    expect(UPSTREAM_INQUEST_MCP.artifacts.protocol.version).toMatch(SEMVER_RE);
+    expect(UPSTREAM_INQUEST_MCP.relay).toEqual({
+      bridgeProtocolVersion: 3,
+      defaultBridgePort: 17395,
+      toolsCacheMaxBytes: 262_144,
+      transport: 'jsonrpc-2.0',
+      wsCloseCodes: {
+        authFailed: 4001,
+        pairingLocked: 4002,
+        protocolMismatch: 4003,
+      },
+    });
 
     expect(UPSTREAM_INQUEST_EXTENSION.schemaVersion).toBe(1);
     expect(UPSTREAM_INQUEST_EXTENSION.sourceId).toBe('inquest-extension');
@@ -90,13 +100,13 @@ describe('upstream snapshot, protocol export, and bilingual MDX parity', () => {
     expect(UPSTREAM_REMAND.artifacts.lint.version).toMatch(SEMVER_RE);
   });
 
-  it('matches RULE_COPY, SITE_CONFIG, PRODUCTS, privacy exports, and protocolExports', () => {
-    const upstreamIds = UPSTREAM_INQUEST_MCP.rules.map((rule) => rule.id).toSorted();
+  it('matches RULE_COPY, SITE_CONFIG, PRODUCTS, privacy exports, and relay contract', () => {
+    const upstreamIds = UPSTREAM_INQUEST_EXTENSION.rules.map((rule) => rule.id).toSorted();
 
     expect(upstreamIds).toHaveLength(22);
     expect(Object.keys(RULE_COPY).toSorted()).toEqual(upstreamIds);
     expect(RULE_ITEMS.map((rule) => rule.id)).toEqual(
-      UPSTREAM_INQUEST_MCP.rules.map((rule) => rule.id),
+      UPSTREAM_INQUEST_EXTENSION.rules.map((rule) => rule.id),
     );
     expect(SITE_CONFIG.version).toBe('0.4.0');
     expect(SITE_CONFIG.remandVersion).toBe('0.3.0');
@@ -113,17 +123,12 @@ describe('upstream snapshot, protocol export, and bilingual MDX parity', () => {
     const inquest = PRODUCTS.find((product) => product.id === 'inquest');
 
     expect(remand?.facts).toContain(`${UPSTREAM_REMAND.rules.length} canonical rules`);
-    expect(inquest?.facts).toContain(`${UPSTREAM_INQUEST_MCP.rules.length} W3C/WCAG & craft rules`);
-    expect(inquest?.summary).toContain(
-      `${UPSTREAM_INQUEST_MCP.mcpTools.length}-tool 127.0.0.1 loopback MCP bridge`,
+    expect(inquest?.facts).toContain(
+      `${UPSTREAM_INQUEST_EXTENSION.rules.length} W3C/WCAG & craft rules`,
     );
-
-    const allowedSymbols = new Set([
-      ...UPSTREAM_INQUEST_MCP.protocol.runtimeExports,
-      ...UPSTREAM_INQUEST_MCP.protocol.typeExports,
-    ]);
-
-    expect(CONTRACTS.protocolExports.filter((symbol) => !allowedSymbols.has(symbol))).toEqual([]);
+    expect(inquest?.summary).toContain(
+      `${UPSTREAM_INQUEST_EXTENSION.mcpTools.length}-tool 127.0.0.1 loopback MCP bridge`,
+    );
   });
 
   it('keeps EN and ZH-CN MDX route sets identical with matching H2 heading counts', () => {
@@ -245,15 +250,15 @@ describe('Inquest and Remand parity across EN/ZH-CN built HTML and LLM corpora',
   });
 
   it('documents 17 SEO/GEO checks, 16 MCP tools, 16 error codes (incl. PRO_REQUIRED), and 5 harnesses', () => {
-    expect(UPSTREAM_INQUEST_MCP.seoGeoChecks).toHaveLength(17);
-    expect(UPSTREAM_INQUEST_MCP.mcpTools).toHaveLength(16);
-    expect(UPSTREAM_INQUEST_MCP.protocol.errorCodes).toHaveLength(16);
-    expect(UPSTREAM_INQUEST_MCP.protocol.errorCodes).toContain('PRO_REQUIRED');
+    expect(UPSTREAM_INQUEST_EXTENSION.seoGeoChecks).toHaveLength(17);
+    expect(UPSTREAM_INQUEST_EXTENSION.mcpTools).toHaveLength(16);
+    expect(UPSTREAM_INQUEST_EXTENSION.errorCodes).toHaveLength(16);
+    expect(UPSTREAM_INQUEST_EXTENSION.errorCodes).toContain('PRO_REQUIRED');
 
     for (const locale of CONTRACTS.locales) {
       const seoHtml = readRouteHtml(toLocalizedRoute('inquest/workflows/seo-geo', locale.id));
 
-      for (const check of UPSTREAM_INQUEST_MCP.seoGeoChecks) {
+      for (const check of UPSTREAM_INQUEST_EXTENSION.seoGeoChecks) {
         expect(seoHtml, `${locale.id} seo-geo ${check.id}`).toContain(check.id);
       }
 
@@ -294,15 +299,19 @@ describe('Inquest and Remand parity across EN/ZH-CN built HTML and LLM corpora',
         expect(troubleHtml, `${locale.id} errorCode ${code}`).toContain(code);
       }
 
-      for (const cap of UPSTREAM_INQUEST_MCP.protocol.capabilities) {
-        expect(troubleHtml, `${locale.id} capability ${cap}`).toContain(cap);
-      }
-
       for (const symbol of [
-        '4002',
-        'MCP_WS_CLOSE_PAIRING_LOCKED',
-        'Protocol v2',
-        ...CONTRACTS.protocolExports,
+        'Protocol v3',
+        '0.5.0+',
+        UPSTREAM_INQUEST_MCP.relay.transport,
+        String(UPSTREAM_INQUEST_MCP.relay.defaultBridgePort),
+        String(UPSTREAM_INQUEST_MCP.relay.wsCloseCodes.authFailed),
+        String(UPSTREAM_INQUEST_MCP.relay.wsCloseCodes.pairingLocked),
+        String(UPSTREAM_INQUEST_MCP.relay.wsCloseCodes.protocolMismatch),
+        '~/.inquest/tools-cache.json',
+        String(UPSTREAM_INQUEST_MCP.relay.toolsCacheMaxBytes),
+        'tools/list',
+        'tools/call',
+        'notifications/tools/list_changed',
       ]) {
         expect(troubleHtml, `${locale.id} troubleshooting ${symbol}`).toContain(symbol);
       }
@@ -447,7 +456,7 @@ describe('Inquest and Remand parity across EN/ZH-CN built HTML and LLM corpora',
       expect(inquestFull).toContain(ruleId);
     }
 
-    for (const check of UPSTREAM_INQUEST_MCP.seoGeoChecks) {
+    for (const check of UPSTREAM_INQUEST_EXTENSION.seoGeoChecks) {
       expect(inquestFull).toContain(check.id);
     }
 

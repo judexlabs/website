@@ -64,8 +64,8 @@ const REMAND_LINT_RULE_NAMES = UPSTREAM_REMAND.rules.flatMap((rule) =>
   rule.lintRule === null ? [] : [rule.lintRule],
 );
 
-const RULE_PAGES = UPSTREAM_INQUEST_MCP.ruleGroups.map((group) => {
-  const groupRules = UPSTREAM_INQUEST_MCP.rules.filter((rule) => rule.group === group);
+const RULE_PAGES = UPSTREAM_INQUEST_EXTENSION.ruleGroups.map((group) => {
+  const groupRules = UPSTREAM_INQUEST_EXTENSION.rules.filter((rule) => rule.group === group);
   const rawSeverity = groupRules[0]?.defaultSeverity ?? 'warn';
 
   return {
@@ -105,30 +105,9 @@ export const CONTRACTS = {
   allRuleIds: RULE_PAGES.flatMap((group) => group.rules.map((rule) => rule.id)),
   themePresets: UPSTREAM_INQUEST_EXTENSION.themePresets,
   requiredPermissions: UPSTREAM_INQUEST_EXTENSION.permissions.map((entry) => entry.permission),
-  mcpTools: UPSTREAM_INQUEST_MCP.mcpTools.map((tool) => tool.name),
-  mcpErrorCodes: UPSTREAM_INQUEST_MCP.protocol.errorCodes,
-  protocolExports: [
-    'Verdict',
-    'ElementProbe',
-    'ElementDistance',
-    'PageDossier',
-    'ThemePatch',
-    'AiCritiqueResult',
-    'PageJudgeState',
-    'KNOWN_RULE_IDS',
-    'RULE_CATALOG',
-    'getRuleCatalogEntry',
-    'ALL_RULE_GROUPS',
-    'MCP_BRIDGE_PROTOCOL_VERSION',
-    'DEFAULT_MCP_BRIDGE_PORT',
-    'McpWireFrame',
-    'McpRpcMethod',
-    'McpErrorCode',
-    'serializeThemePatchCss',
-    'formatDossierForAgent',
-    'formatAiCritiqueForAgent',
-    'formatProbeForAgent',
-  ],
+  mcpTools: UPSTREAM_INQUEST_EXTENSION.mcpTools.map((tool) => tool.name),
+  mcpErrorCodes: UPSTREAM_INQUEST_EXTENSION.errorCodes,
+  relay: UPSTREAM_INQUEST_MCP.relay,
   universalInstallUrl: UPSTREAM_INQUEST_MCP.install.universalInstallUrl,
   fallbackInstallUrl: UPSTREAM_INQUEST_MCP.install.fallbackInstallUrl,
   sharedRootEndpoints: new Set([

@@ -67,9 +67,6 @@ describe('fetchLiveVersions', () => {
       if (url.includes('inquest-mcp')) {
         return jsonResponse({ version: '1.2.3' });
       }
-      if (url.includes('inquest-protocol')) {
-        return jsonResponse({ version: '1.2.0' });
-      }
       if (url.includes('remand-lint')) {
         return jsonResponse({ version: '0.4.1' });
       }
@@ -83,7 +80,8 @@ describe('fetchLiveVersions', () => {
 
     const result = await fetchLiveVersions(fetcher);
 
-    expect(calls).toHaveLength(4);
+    expect(calls).toHaveLength(3);
+    expect(calls.some((call) => call.url.includes('inquest-protocol'))).toBe(false);
     const cratesCall = calls.find((call) => call.url.includes('crates.io'));
     expect(cratesCall?.headers.get('user-agent')).toBe('judexlabs-website (https://judexlabs.com)');
 
@@ -93,7 +91,7 @@ describe('fetchLiveVersions', () => {
         remand: { cli: '0.5.0', lint: '0.4.1' },
         inquest: {
           mcp: '1.2.3',
-          protocol: '1.2.0',
+          protocol: '0.3.0',
           extension: STATIC_LIVE_VERSIONS.inquest.extension,
           liveChrome: STATIC_LIVE_VERSIONS.inquest.liveChrome,
         },
@@ -106,11 +104,8 @@ describe('fetchLiveVersions', () => {
       if (url.includes('inquest-mcp')) {
         return jsonResponse({ version: '2.0.0' });
       }
-      if (url.includes('inquest-protocol')) {
-        return jsonResponse({ version: 'not-a-semver' });
-      }
       if (url.includes('remand-lint')) {
-        return jsonResponse({ error: 'down' }, 503);
+        return jsonResponse({ version: 'not-a-semver' });
       }
       throw new Error('network error');
     });
@@ -119,7 +114,7 @@ describe('fetchLiveVersions', () => {
 
     expect(result.source).toBe('partial');
     expect(result.versions.inquest.mcp).toBe('2.0.0');
-    expect(result.versions.inquest.protocol).toBe(STATIC_LIVE_VERSIONS.inquest.protocol);
+    expect(result.versions.inquest.protocol).toBe('0.3.0');
     expect(result.versions.remand.lint).toBe(STATIC_LIVE_VERSIONS.remand.lint);
     expect(result.versions.remand.cli).toBe(STATIC_LIVE_VERSIONS.remand.cli);
   });
@@ -180,7 +175,7 @@ describe('handleVersionsRequest', () => {
     expect(pending).toHaveLength(1);
     await Promise.all(pending);
     expect(store.has('https://judexlabs.com/api/versions')).toBe(true);
-    expect(calls).toHaveLength(4);
+    expect(calls).toHaveLength(3);
 
     const second = await handleVersionsRequest(
       new Request('https://judexlabs.com/api/versions?other=2'),
@@ -189,7 +184,7 @@ describe('handleVersionsRequest', () => {
     );
 
     expect(second.status).toBe(200);
-    expect(calls).toHaveLength(4);
+    expect(calls).toHaveLength(3);
     const body = (await second.json()) as LiveVersionsResponse;
     expect(body.versions.remand.cli).toBe('0.8.0');
   });

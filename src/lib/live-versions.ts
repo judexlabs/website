@@ -12,7 +12,7 @@ export interface LiveVersions {
   };
   readonly inquest: {
     readonly mcp: string;
-    readonly protocol: string;
+    readonly protocol?: string;
     readonly extension: string;
     readonly liveChrome: string | null;
   };
@@ -25,6 +25,7 @@ export interface LiveVersionsResponse {
 
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const MAX_SEMVER_LENGTH = 64;
+const TRANSITIONAL_PROTOCOL_VERSION = '0.3.0';
 
 export const STATIC_LIVE_VERSIONS: LiveVersions = {
   remand: {
@@ -33,7 +34,7 @@ export const STATIC_LIVE_VERSIONS: LiveVersions = {
   },
   inquest: {
     mcp: UPSTREAM_INQUEST_MCP.artifacts.mcp.version,
-    protocol: UPSTREAM_INQUEST_MCP.artifacts.protocol.version,
+    protocol: TRANSITIONAL_PROTOCOL_VERSION,
     extension: UPSTREAM_INQUEST_EXTENSION.version,
     liveChrome: SITE_CONFIG.stores.chrome.liveVersion,
   },
@@ -74,7 +75,7 @@ export function parseLiveVersionsResponse(payload: unknown): LiveVersions | null
     !isValidSemver(remandCli) ||
     !isValidSemver(remandLint) ||
     !isValidSemver(inquestMcp) ||
-    !isValidSemver(inquestProtocol) ||
+    !(inquestProtocol === undefined || isValidSemver(inquestProtocol)) ||
     !isValidSemver(inquestExtension) ||
     !(inquestLiveChrome === null || isValidSemver(inquestLiveChrome))
   ) {
@@ -88,7 +89,7 @@ export function parseLiveVersionsResponse(payload: unknown): LiveVersions | null
     },
     inquest: {
       mcp: inquestMcp,
-      protocol: inquestProtocol,
+      ...(inquestProtocol !== undefined ? { protocol: inquestProtocol } : {}),
       extension: inquestExtension,
       liveChrome: inquestLiveChrome,
     },

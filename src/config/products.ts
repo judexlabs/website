@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from './site.ts';
-import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '../data/upstream/index.ts';
+import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_REMAND } from '../data/upstream/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 
 export type DocsProductId = 'remand' | 'inquest';
@@ -99,8 +99,8 @@ export const DOCS_PRODUCTS: readonly DocsProductDefinition[] = [
       {
         slug: 'inquest/rules',
         label: {
-          en: `${UPSTREAM_INQUEST_MCP.rules.length} Rules`,
-          'zh-cn': `${UPSTREAM_INQUEST_MCP.rules.length} 条规则`,
+          en: `${UPSTREAM_INQUEST_EXTENSION.rules.length} Rules`,
+          'zh-cn': `${UPSTREAM_INQUEST_EXTENSION.rules.length} 条规则`,
         },
       },
       {

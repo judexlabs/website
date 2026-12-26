@@ -26,46 +26,23 @@ export interface InquestMcpManifest {
       readonly status: 'published' | 'unpublished';
       readonly version: string;
     };
-    readonly protocol: {
-      readonly name: string;
-      readonly registry: 'npm';
-      readonly version: string;
-    };
   };
   readonly install: {
     readonly pluginPath: string;
     readonly universalInstallUrl: string;
     readonly fallbackInstallUrl: string;
   };
-  readonly mcpTools: readonly McpToolEntry[];
-  readonly protocol: {
+  readonly relay: {
     readonly bridgeProtocolVersion: number;
     readonly defaultBridgePort: number;
-    readonly capabilities: readonly string[];
-    readonly errorCodes: readonly string[];
-    readonly runtimeExports: readonly string[];
-    readonly typeExports: readonly string[];
+    readonly toolsCacheMaxBytes: number;
+    readonly transport: 'jsonrpc-2.0';
     readonly wsCloseCodes: {
       readonly authFailed: number;
       readonly pairingLocked: number;
+      readonly protocolMismatch: number;
     };
   };
-  readonly ruleGroups: readonly string[];
-  readonly rules: readonly {
-    readonly id: string;
-    readonly category: string;
-    readonly defaultSeverity: 'veto' | 'warn';
-    readonly group: string;
-    readonly scope: 'inquest-and-probe' | 'inquest-only' | 'probe-only';
-    readonly standards: readonly RuleStandardRef[];
-  }[];
-  readonly seoGeoChecks: readonly {
-    readonly id: string;
-    readonly dimension: string;
-    readonly requiresNetwork: boolean;
-    readonly targets: readonly string[];
-    readonly standards: readonly RuleStandardRef[];
-  }[];
 }
 
 export interface InquestExtensionManifest {
@@ -83,6 +60,24 @@ export interface InquestExtensionManifest {
     };
   };
   readonly themePresets: readonly string[];
+  readonly errorCodes: readonly string[];
+  readonly mcpTools: readonly McpToolEntry[];
+  readonly ruleGroups: readonly string[];
+  readonly rules: readonly {
+    readonly id: string;
+    readonly category: string;
+    readonly defaultSeverity: 'veto' | 'warn';
+    readonly group: string;
+    readonly scope: 'inquest-and-probe' | 'inquest-only' | 'probe-only';
+    readonly standards: readonly RuleStandardRef[];
+  }[];
+  readonly seoGeoChecks: readonly {
+    readonly id: string;
+    readonly dimension: string;
+    readonly requiresNetwork: boolean;
+    readonly targets: readonly string[];
+    readonly standards: readonly RuleStandardRef[];
+  }[];
   readonly dataDisclosures: readonly {
     readonly featureMode: string;
     readonly dataProcessed: string;

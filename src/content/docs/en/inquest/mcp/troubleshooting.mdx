@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting & Protocol
-description: Complete remediation table for all 16 McpErrorCode values plus Protocol v2 capabilities, constants, and @judexlabs/inquest-protocol public exports.
+description: Complete remediation table for all 16 McpErrorCode values plus Protocol v3 transparent relay architecture, JSON-RPC 2.0 transport, tools cache, and WebSocket close codes.
 ---
 
 When any `inquest_*` MCP tool fails, the server returns `isError: true` with a structured `[McpErrorCode]` prefix and inline guidance. Use the table below to diagnose connection, pairing, origin, tab, entitlement, and execution errors.
@@ -17,8 +17,8 @@ All **<UpstreamCount source="inquest-mcp" metric="errorCodes" />** protocol erro
 | --- | --- | --- |
 | `EXTENSION_NOT_CONNECTED` | Google Chrome or the Inquest MCP Bridge is offline | Open Google Chrome with Inquest loaded and toggle **MCP Bridge** on in the Popup, Side Panel, or Options `#mcp` to auto-pair, then wait for Connected status. |
 | `AUTH_FAILED` | Missing, rotated, or mismatched bridge token | Click **Re-pair** in Options `#mcp` (or run `npx -y @judexlabs/inquest-mcp --reset-pairing` and re-enable **MCP Bridge**). Active MCP hubs pick up resets automatically without restarting your agent. |
-| `PAIRING_LOCKED` | Another extension or Chrome profile already holds the strict first-pair lock (WS close code `4002` / `MCP_WS_CLOSE_PAIRING_LOCKED`) | Click **Unpair** in the paired browser's Options `#mcp`, or run `npx -y @judexlabs/inquest-mcp --reset-pairing` to unlock and rotate the token immediately, then pair the intended browser. |
-| `PROTOCOL_MISMATCH` | `@judexlabs/inquest-mcp` and extension protocol versions differ | Update or rebuild both `@judexlabs/inquest-mcp` and the Inquest extension to matching versions. |
+| `PAIRING_LOCKED` | Another extension or Chrome profile already holds the strict first-pair lock (WS close code `4002`) | Click **Unpair** in the paired browser's Options `#mcp`, or run `npx -y @judexlabs/inquest-mcp --reset-pairing` to unlock and rotate the token immediately, then pair the intended browser. |
+| `PROTOCOL_MISMATCH` | `@judexlabs/inquest-mcp` (Protocol v3) and extension protocol versions differ (WS close code `4003`) | Update the Inquest Chrome extension to `0.5.0+` and `@judexlabs/inquest-mcp` to matching Protocol v3 releases. |
 | `ORIGIN_NOT_ALLOWED` | Target tab origin is not allowlisted | Use `localhost`, `127.0.0.1`, or `[::1]`, or enable **Allow Agent on this site** in the Inquest Popup/Side Panel (or add the exact origin in Options `#mcp`). |
 | `RESTRICTED_PAGE` | Tab uses a browser-internal or restricted URL (`chrome://`, `chrome-extension://`, `about:`, or Chrome Web Store) | Switch to a standard `http://` or `https://` page. |
 | `NO_AUTHORIZED_TAB` | No open tab is authorized for inspection | Open a `localhost` tab or allowlist the target origin in Inquest Popup, Side Panel, or Options `#mcp`. |
@@ -42,22 +42,20 @@ All **<UpstreamCount source="inquest-mcp" metric="errorCodes" />** protocol erro
 
 ---
 
-## `@judexlabs/inquest-protocol` Public Exports
+## Protocol v3 Transparent Relay Architecture
 
-[`@judexlabs/inquest-protocol`](https://github.com/judexlabs/inquest/tree/release/packages/protocol) is the zero-dependency, MIT-licensed TypeScript contract package shared between the Inquest extension and `@judexlabs/inquest-mcp`.
+`@judexlabs/inquest-mcp` acts as a thin, zero-business-logic loopback relay between coding agents and Chrome extension `0.5.0+`. Tool schemas, rule catalogs, and Markdown/JSON formatters live in the extension itself while the relay handles loopback binding, token auth, failover, and tool-descriptor caching.
 
-| Category | Exports |
+| Component | Behavior |
 | --- | --- |
-| Schema & state types | `Verdict`, `ElementProbe`, `ElementDistance`, `PageDossier`, `ThemePatch`, `AiCritiqueResult`, `PageJudgeState`, `DesignSpec`, `ReviewNote`, `SeoGeoReport` |
-| Rule & SEO/GEO catalogs | `KNOWN_RULE_IDS`, `RULE_CATALOG`, `getRuleCatalogEntry`, `ALL_RULE_GROUPS`, `SEO_GEO_CHECK_CATALOG`, `getSeoGeoCheckCatalogEntry` |
-| MCP bridge protocol | `MCP_BRIDGE_PROTOCOL_VERSION`, `DEFAULT_MCP_BRIDGE_PORT`, `MCP_CAPABILITIES`, `MCP_ERROR_CODES`, `McpWireFrame`, `McpRpcMethod`, `McpErrorCode` |
-| Pure agent formatters | `serializeThemePatchCss`, `formatDossierForAgent`, `formatAiCritiqueForAgent`, `formatProbeForAgent`, `formatDesignSpecForAgent`, `formatReviewNotesForAgent`, `formatSeoGeoReportMarkdown`, `formatSeoGeoAiAdviceMarkdown` |
+| Wire handshake & keepalive | Control frames (`auth`, `auth_ok`, `auth_error`, `pair`, `pair_ok`, `pair_error`, `unpair`, `unpair_ok`, `ping`, `pong`) establish authenticated sessions on `ws://127.0.0.1:<port>` (`17395` default) |
+| Post-auth MCP transport | Standard `jsonrpc-2.0` frames (`tools/list`, `tools/call`, and `notifications/tools/list_changed`) relayed transparently between `stdio` and the paired extension |
+| Persistent tool cache | `~/.inquest/tools-cache.json` (`0600` permissions inside `0700` `~/.inquest/`, max `262144` bytes) caches extension descriptors over a bundled bootstrap fallback across all <UpstreamCount source="inquest-mcp" metric="mcpTools" /> tools in [Tools Reference](/docs/inquest/mcp/tools) |
 
-### Wire Protocol Constants (Protocol v2)
+### Wire Protocol Constants (Protocol v3)
 
-- `MCP_BRIDGE_PROTOCOL_VERSION`: `2` (Protocol v2)
-- `DEFAULT_MCP_BRIDGE_PORT`: `17395`
-- Advertised capabilities (`MCP_CAPABILITIES`): `design-spec`, `review-notes`, `verdict-diff`, `shadow-dom`, `seo-geo`
-- WebSocket close codes: `4001` (`MCP_WS_CLOSE_AUTH_FAILED` / `AUTH_FAILED`), `4002` (`MCP_WS_CLOSE_PAIRING_LOCKED` / `PAIRING_LOCKED`), and `4003` (`MCP_WS_CLOSE_PROTOCOL_MISMATCH` / `PROTOCOL_MISMATCH`)
-- Authenticated RPC surface (`McpRpcMethod`): `list_tabs`, `get_page_state`, `run_inquest`, `get_dossier`, `probe_element`, `capture_viewport`, `focus_target`, `clear_overlay`, `preview_theme`, `restore_theme`, plus DesignSpec, Review Notes, and SEO/GEO methods matching the <UpstreamCount source="inquest-mcp" metric="mcpTools" /> tools in [Tools Reference](/docs/inquest/mcp/tools)
-- Wire frame types (`McpWireFrame`): `auth`, `auth_ok`, `auth_error`, `pair`, `pair_ok`, `pair_error`, `unpair`, `unpair_ok`, `ping`, `pong`, `request`, `response`
+- **Bridge protocol version:** `3` (**Protocol v3**, requiring Chrome extension `0.5.0+`)
+- **Default loopback port:** `17395` (`127.0.0.1` only)
+- **Post-auth transport:** `jsonrpc-2.0` (`tools/list`, `tools/call`, `notifications/tools/list_changed`)
+- **Tools cache limit:** `262144` bytes (`~/.inquest/tools-cache.json`)
+- **WebSocket close codes:** `4001` (`AUTH_FAILED`), `4002` (`PAIRING_LOCKED`), and `4003` (`PROTOCOL_MISMATCH`)

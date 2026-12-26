@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { DOCS_PRODUCTS } from '@/config/products';
 import { ALL_CANONICAL_ROUTES } from '@/config/routes';
 import { SITE_CONFIG } from '@/config/site';
-import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
+import { UPSTREAM_INQUEST_EXTENSION, UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 import { ALL_DOC_SLUGS, getSidebarGroups } from '@/i18n/sidebar';
 import { getCanonicalUrl, toDocsPath } from '@/i18n/urls';
 import {
@@ -79,8 +79,8 @@ describe('normalizeMdxToMarkdown', () => {
       'Intro paragraph.',
       '',
       '```ts',
-      "import { formatProbeForAgent } from '@judexlabs/inquest-protocol';",
-      'console.log(formatProbeForAgent);',
+      "import { createBridge } from '@judexlabs/inquest-mcp';",
+      'console.log(createBridge);',
       '```',
       '',
       '~~~js',
@@ -93,7 +93,7 @@ describe('normalizeMdxToMarkdown', () => {
 
     expect(outside).not.toContain('import Aside');
     expect(outside).not.toContain('CardGrid');
-    expect(output).toContain("import { formatProbeForAgent } from '@judexlabs/inquest-protocol';");
+    expect(output).toContain("import { createBridge } from '@judexlabs/inquest-mcp';");
     expect(output).toContain("import Aside from './keep-me';");
   });
 
@@ -181,10 +181,10 @@ describe('normalizeMdxToMarkdown', () => {
     expect(outside).not.toMatch(/<\/?(ProductVersion|UpstreamCount|RuleIndexTable)\b/);
     expect(outside).toContain(`MCP: ${UPSTREAM_INQUEST_MCP.artifacts.mcp.version}`);
     expect(outside).toContain(`Remand CLI: ${UPSTREAM_REMAND.artifacts.cli.version}`);
-    expect(outside).toContain(`Inquest Rules: ${UPSTREAM_INQUEST_MCP.rules.length}`);
-    expect(outside).toContain(`SEO/GEO Checks: ${UPSTREAM_INQUEST_MCP.seoGeoChecks.length}`);
-    expect(outside).toContain(`MCP Tools: ${UPSTREAM_INQUEST_MCP.mcpTools.length}`);
-    expect(outside).toContain(`Error Codes: ${UPSTREAM_INQUEST_MCP.protocol.errorCodes.length}`);
+    expect(outside).toContain(`Inquest Rules: ${UPSTREAM_INQUEST_EXTENSION.rules.length}`);
+    expect(outside).toContain(`SEO/GEO Checks: ${UPSTREAM_INQUEST_EXTENSION.seoGeoChecks.length}`);
+    expect(outside).toContain(`MCP Tools: ${UPSTREAM_INQUEST_EXTENSION.mcpTools.length}`);
+    expect(outside).toContain(`Error Codes: ${UPSTREAM_INQUEST_EXTENSION.errorCodes.length}`);
     expect(outside).toContain('/docs/inquest/rules/hard-defects#layouthorizontal-overflow');
     expect(outside).toContain('/docs/remand/rules/built-in#rmd-cfg-001');
     expect(output).toContain('```mdx\n<ProductVersion product="inquest" artifact="mcp" />\n```');

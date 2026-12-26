@@ -165,7 +165,7 @@ export const INQUEST_DICTIONARY: Readonly<Record<Locale, InquestDictionary>> = {
         {
           index: '03',
           title: 'Open Bridge, Private Craft',
-          body: 'The protocol, inquest-mcp server, and agent skill are MIT-licensed and auditable on GitHub; the core rule engine and extension remain focused, zero-telemetry tools.',
+          body: 'The Protocol v3 transparent relay, inquest-mcp server, and agent skill are MIT-licensed and auditable on GitHub; the core rule engine and extension remain focused, zero-telemetry tools.',
         },
       ],
     },

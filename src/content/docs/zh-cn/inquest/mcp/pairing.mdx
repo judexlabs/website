@@ -6,7 +6,7 @@ description: "在 Popup、Side Panel 或 Options #mcp 中启用 Inquest 回环 M
 `@judexlabs/inquest-mcp` 会在首次启动时自动创建 `~/.inquest/`（`0700` 权限）与 `~/.inquest/mcp-bridge.json`（`0600` 权限），初始内容形如 `{ "port": 17395, "token": "...", "pairedExtensionOrigin": null }`。全程无需手动复制文件、无需手动设置权限，任何插件清单、MCP 客户端配置或 Git 仓库中都不应出现密钥。
 
 <Aside type="note" title="浏览器兼容性">
-  Inquest 扩展与本地回环 MCP Bridge 面向 **Google Chrome（Manifest V3）** 构建。
+  Inquest 扩展（Protocol v3 需 `0.5.0+`）与本地回环 MCP Bridge 面向 **Google Chrome（Manifest V3）** 构建。
 </Aside>
 
 ## 首次配对检查清单
@@ -58,7 +58,7 @@ Inquest 将本地回环开发来源与外部网站隔离，确保 Agent 只能�
 
 ## 取消配对、切换配置文件与令牌轮换
 
-由于 Protocol v2 强制执行严格首次配对锁，如需切换 Chrome 配置文件、在重装扩展后恢复连接，或怀疑令牌泄露需要轮换，请任选以下方式：
+由于 Protocol v3 强制执行严格首次配对锁，如需切换 Chrome 配置文件、在重装扩展后恢复连接，或怀疑令牌泄露需要轮换，请任选以下方式：
 
 1. **在已配对浏览器中取消配对：** 打开 **Inquest Options → `#mcp`**，点击 **Unpair** 以解除 Hub 上的配对锁。
 2. **或通过 CLI 重置（立即轮换令牌并解除锁定）：**
