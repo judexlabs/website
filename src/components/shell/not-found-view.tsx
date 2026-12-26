@@ -15,6 +15,7 @@ export function NotFoundView({ locale }: NotFoundViewProps) {
   const remandHref = locale === 'zh-cn' ? `${SITE_CONFIG.remandUrl}/zh-cn` : SITE_CONFIG.remandUrl;
   const inquestHref =
     locale === 'zh-cn' ? `${SITE_CONFIG.inquestUrl}/zh-cn` : SITE_CONFIG.inquestUrl;
+  const miterHref = locale === 'zh-cn' ? `${SITE_CONFIG.miterUrl}/zh-cn` : SITE_CONFIG.miterUrl;
 
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-20 sm:px-6 sm:py-28">
@@ -78,6 +79,16 @@ export function NotFoundView({ locale }: NotFoundViewProps) {
           className="inline-flex min-h-8 items-center gap-1 text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <span>{dict.nav.rubric}</span>
+          <ArrowUpRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only"> {dict.nav.externalHint}</span>
+        </a>
+        <a
+          href={miterHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-8 items-center gap-1 text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <span>{dict.nav.miter}</span>
           <ArrowUpRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
           <span className="sr-only"> {dict.nav.externalHint}</span>
         </a>

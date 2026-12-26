@@ -13,12 +13,14 @@ export function SiteFooter({ locale }: SiteFooterProps) {
   const remandHref = locale === 'zh-cn' ? `${SITE_CONFIG.remandUrl}/zh-cn` : SITE_CONFIG.remandUrl;
   const inquestHref =
     locale === 'zh-cn' ? `${SITE_CONFIG.inquestUrl}/zh-cn` : SITE_CONFIG.inquestUrl;
+  const miterHref = locale === 'zh-cn' ? `${SITE_CONFIG.miterUrl}/zh-cn` : SITE_CONFIG.miterUrl;
 
   const footerLinks = [
     { label: dict.nav.docket, href: SITE_CONFIG.docketUrl, external: true },
     { label: dict.nav.remand, href: remandHref, external: true },
     { label: dict.nav.inquest, href: inquestHref, external: true },
     { label: dict.nav.rubric, href: SITE_CONFIG.rubricUrl, external: true },
+    { label: dict.nav.miter, href: miterHref, external: true },
     { label: dict.nav.docs, href: toDocsPath('', locale), external: false },
     { label: dict.nav.llmsTxt, href: '/llms.txt', external: false },
     { label: dict.nav.github, href: SITE_CONFIG.githubOrgUrl, external: true },

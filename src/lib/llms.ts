@@ -17,6 +17,11 @@ const PER_PRODUCT_LLMS: Readonly<Record<string, readonly string[]>> = {
     `llms.txt: ${SITE_CONFIG.inquestUrl}/llms.txt`,
     `llms-full.txt: ${SITE_CONFIG.inquestUrl}/llms-full.txt`,
   ],
+  miter: [
+    `docs: ${SITE_CONFIG.miterDocsUrl}`,
+    `llms.txt: ${SITE_CONFIG.miterUrl}/llms.txt`,
+    `llms-full.txt: ${SITE_CONFIG.miterUrl}/llms-full.txt`,
+  ],
   rubric: [`docs: ${SITE_CONFIG.rubricUrl}/docs`, `llms.txt: ${SITE_CONFIG.rubricUrl}/llms.txt`],
   rostra: [
     `docs: ${SITE_CONFIG.rostraDocsUrl}`,
@@ -58,6 +63,7 @@ export function buildLlmsIndex(): string {
       `- [Ecosystem Catalog JSON](${SITE_CONFIG.siteUrl}/ecosystem.json): Canonical 7-product registry powering cross-site navigation.`,
       `- [Remand llms.txt](${SITE_CONFIG.remandUrl}/llms.txt) / [llms-full.txt](${SITE_CONFIG.remandUrl}/llms-full.txt): Standalone Remand documentation and rules.`,
       `- [Inquest llms.txt](${SITE_CONFIG.inquestUrl}/llms.txt) / [llms-full.txt](${SITE_CONFIG.inquestUrl}/llms-full.txt): Standalone Inquest documentation and rules.`,
+      `- [Miter llms.txt](${SITE_CONFIG.miterUrl}/llms.txt) / [llms-full.txt](${SITE_CONFIG.miterUrl}/llms-full.txt): Standalone Miter documentation and SVG geometry rules.`,
       `- [Rubric llms.txt](${SITE_CONFIG.rubricUrl}/llms.txt): Neutral OKLCH React UI registry index.`,
       `- [Docket llms.txt](${SITE_CONFIG.docketUrl}/llms.txt): Open evidence docket index.`,
       `- [Rostra llms.txt](${SITE_CONFIG.rostraUrl}/llms.txt) / [llms-full.txt](${SITE_CONFIG.rostraUrl}/llms-full.txt): Standalone Rostra documentation, Scene IR v1, and continuity gate rules.`,

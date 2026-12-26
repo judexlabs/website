@@ -9,6 +9,7 @@ export interface CommonDictionary {
     readonly docs: string;
     readonly remand: string;
     readonly inquest: string;
+    readonly miter: string;
     readonly rubric: string;
     readonly docket: string;
     readonly github: string;
@@ -55,6 +56,7 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       docs: 'Docs',
       remand: 'Remand',
       inquest: 'Inquest',
+      miter: 'Miter',
       rubric: 'Rubric',
       docket: 'Docket',
       github: 'GitHub',
@@ -99,6 +101,7 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       docs: '文档',
       remand: 'Remand',
       inquest: 'Inquest',
+      miter: 'Miter',
       rubric: 'Rubric',
       docket: 'Docket',
       github: 'GitHub',

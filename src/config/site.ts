@@ -5,6 +5,7 @@ const DOCS_URL = `${SITE_URL}/docs`;
 const REMAND_URL = 'https://remand.judexlabs.com';
 const INQUEST_URL = 'https://inquest.judexlabs.com';
 const RUBRIC_URL = 'https://rubric.judexlabs.com';
+const MITER_URL = 'https://miter.judexlabs.com';
 const ROSTRA_URL = 'https://rostra.judexlabs.com';
 const MCP_REPO_URL = 'https://github.com/judexlabs/inquest';
 
@@ -20,6 +21,8 @@ export const SITE_CONFIG = {
   inquestDocsUrl: `${INQUEST_URL}/docs`,
   rubricUrl: RUBRIC_URL,
   rubricRepoUrl: 'https://github.com/judexlabs/rubric',
+  miterUrl: MITER_URL,
+  miterDocsUrl: `${MITER_URL}/docs`,
   miterRepoUrl: 'https://github.com/judexlabs/miter',
   assizeRepoUrl: 'https://github.com/judexlabs/assize',
   rostraUrl: ROSTRA_URL,

@@ -1,7 +1,7 @@
 import { SITE_CONFIG } from './site.ts';
 import type { Locale } from '../i18n/locales.ts';
 
-export type DocsProductId = 'remand' | 'inquest' | 'rubric' | 'docket' | 'rostra';
+export type DocsProductId = 'remand' | 'inquest' | 'miter' | 'rubric' | 'docket' | 'rostra';
 
 export interface DocsProductQuickLink {
   readonly path: Record<Locale, string>;
@@ -125,6 +125,59 @@ export const DOCS_PRODUCTS: readonly DocsProductDefinition[] = [
     cta: {
       en: 'Open Inquest Documentation',
       'zh-cn': '进入 Inquest 文档',
+    },
+  },
+  {
+    id: 'miter',
+    name: 'Miter',
+    docsUrl: {
+      en: `${SITE_CONFIG.miterUrl}/docs`,
+      'zh-cn': `${SITE_CONFIG.miterUrl}/zh-cn/docs`,
+    },
+    llmsUrl: `${SITE_CONFIG.miterUrl}/llms-full.txt`,
+    repoUrl: SITE_CONFIG.miterRepoUrl,
+    stage: {
+      en: 'Craft & Foundation',
+      'zh-cn': '工艺与基础设施',
+    },
+    summary: {
+      en: 'SVG and motion geometry linter documentation — zero-browser AST checks, local Chrome bbox probes, spec-compiled rule catalog, profiles, and MCP server integration.',
+      'zh-cn':
+        'SVG 与动效几何校验器文档——涵盖零浏览器 AST 检查、本地 Chrome 包围盒探针、规范编译规则目录、场景预设与 MCP 服务集成。',
+    },
+    quickLinks: [
+      {
+        path: {
+          en: `${SITE_CONFIG.miterUrl}/docs/quick-start`,
+          'zh-cn': `${SITE_CONFIG.miterUrl}/zh-cn/docs/quick-start`,
+        },
+        label: { en: 'Quick Start', 'zh-cn': '快速开始' },
+      },
+      {
+        path: {
+          en: `${SITE_CONFIG.miterUrl}/docs/rules`,
+          'zh-cn': `${SITE_CONFIG.miterUrl}/zh-cn/docs/rules`,
+        },
+        label: { en: 'Rules', 'zh-cn': '规则参考' },
+      },
+      {
+        path: {
+          en: `${SITE_CONFIG.miterUrl}/docs/profiles-and-config`,
+          'zh-cn': `${SITE_CONFIG.miterUrl}/zh-cn/docs/profiles-and-config`,
+        },
+        label: { en: 'Profiles & Config', 'zh-cn': '场景预设与配置' },
+      },
+      {
+        path: {
+          en: `${SITE_CONFIG.miterUrl}/docs/mcp-and-skills`,
+          'zh-cn': `${SITE_CONFIG.miterUrl}/zh-cn/docs/mcp-and-skills`,
+        },
+        label: { en: 'MCP & Skills', 'zh-cn': 'MCP 与技能' },
+      },
+    ],
+    cta: {
+      en: 'Open Miter Documentation',
+      'zh-cn': '进入 Miter 文档',
     },
   },
   {

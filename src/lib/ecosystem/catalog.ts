@@ -94,9 +94,10 @@ export const STATIC_ECOSYSTEM_CATALOG: EcosystemCatalog = {
         en: 'SVG & motion geometry linter',
         'zh-cn': 'SVG 与动效几何校验器',
       },
-      status: 'dev',
-      href: 'https://github.com/judexlabs/miter',
-      supportsLocalePrefix: false,
+      status: 'live',
+      href: 'https://miter.judexlabs.com',
+      supportsLocalePrefix: true,
+      docsHref: 'https://miter.judexlabs.com/docs',
       repoUrl: 'https://github.com/judexlabs/miter',
     },
     {

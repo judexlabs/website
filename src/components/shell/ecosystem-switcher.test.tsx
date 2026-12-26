@@ -38,15 +38,15 @@ function createThrowingStorage(): EcosystemStorage {
   };
 }
 
-function createLiveCatalogWithMiterLive(): EcosystemCatalog {
+function createLiveCatalogWithAssizeLive(): EcosystemCatalog {
   return {
     ...STATIC_ECOSYSTEM_CATALOG,
     items: STATIC_ECOSYSTEM_CATALOG.items.map((item) =>
-      item.id === 'miter'
+      item.id === 'assize'
         ? {
             ...item,
             status: 'live',
-            href: 'https://miter.judexlabs.com',
+            href: 'https://assize.judexlabs.com',
             supportsLocalePrefix: true,
           }
         : item,
@@ -115,14 +115,14 @@ describe('EcosystemSwitcher', () => {
     expect(inquestLink).toHaveAttribute('aria-current', 'page');
     expect(inquestLink.getAttribute('target')).toBeNull();
     expect(rubricLink).toHaveAttribute('href', 'https://rubric.judexlabs.com');
-    expect(miterLink).toHaveAttribute('href', 'https://github.com/judexlabs/miter');
+    expect(miterLink).toHaveAttribute('href', 'https://miter.judexlabs.com');
     expect(miterLink).toHaveAttribute('target', '_blank');
     expect(miterLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(assizeLink).toHaveAttribute('href', 'https://github.com/judexlabs/assize');
     expect(rostraLink).toHaveAttribute('href', 'https://rostra.judexlabs.com');
 
-    expect(screen.getAllByText('In Dev')).toHaveLength(2);
-    expect(miterLink).toHaveTextContent('In Dev');
+    expect(screen.getAllByText('In Dev')).toHaveLength(1);
+    expect(miterLink).not.toHaveTextContent('In Dev');
     expect(assizeLink).toHaveTextContent('In Dev');
     expect(rostraLink).not.toHaveTextContent('In Dev');
   });
@@ -158,13 +158,17 @@ describe('EcosystemSwitcher', () => {
       'href',
       'https://inquest.judexlabs.com/zh-cn',
     );
-    expect(screen.getAllByText('开发中')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Miter/i })).toHaveAttribute(
+      'href',
+      'https://miter.judexlabs.com/zh-cn',
+    );
+    expect(screen.getAllByText('开发中')).toHaveLength(1);
   });
 
   it('fetches live catalog with credentials omit, updates status, and keeps hrefOverrides winning', async () => {
     const requests: Array<{ url: string; credentials: RequestCredentials | undefined }> = [];
     const storage = createMemoryStorage();
-    const liveCatalog = createLiveCatalogWithMiterLive();
+    const liveCatalog = createLiveCatalogWithAssizeLive();
 
     const fetcher: EcosystemFetcher = async (url, init) => {
       requests.push({ url, credentials: init?.credentials });
@@ -195,13 +199,13 @@ describe('EcosystemSwitcher', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '产品' }));
 
-    const miterLink = await screen.findByRole('link', { name: /Miter/i });
+    const assizeLink = await screen.findByRole('link', { name: /Assize/i });
     await waitFor(() => {
-      expect(miterLink).toHaveAttribute('href', 'https://miter.judexlabs.com/zh-cn');
+      expect(assizeLink).toHaveAttribute('href', 'https://assize.judexlabs.com/zh-cn');
     });
 
-    expect(screen.getAllByText('开发中')).toHaveLength(1);
-    expect(miterLink).not.toHaveTextContent('开发中');
+    expect(screen.queryAllByText('开发中')).toHaveLength(0);
+    expect(assizeLink).not.toHaveTextContent('开发中');
 
     const inquestLink = screen.getByRole('link', { name: /Inquest/i });
     const remandLink = screen.getByRole('link', { name: /Remand/i });
@@ -214,7 +218,7 @@ describe('EcosystemSwitcher', () => {
   });
 
   it('uses fresh sessionStorage cache without refetching and ignores expired cache', async () => {
-    const liveCatalog = createLiveCatalogWithMiterLive();
+    const liveCatalog = createLiveCatalogWithAssizeLive();
     let fetchCalls = 0;
     const fetcher: EcosystemFetcher = async () => {
       fetchCalls += 1;
@@ -239,8 +243,8 @@ describe('EcosystemSwitcher', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Products' }));
-    const cachedMiter = await screen.findByRole('link', { name: /Miter/i });
-    expect(cachedMiter).toHaveAttribute('href', 'https://miter.judexlabs.com');
+    const cachedAssize = await screen.findByRole('link', { name: /Assize/i });
+    expect(cachedAssize).toHaveAttribute('href', 'https://assize.judexlabs.com');
     expect(fetchCalls).toBe(0);
     unmount();
 
@@ -267,7 +271,7 @@ describe('EcosystemSwitcher', () => {
   });
 
   it('ignores cached entries missing url or with non-string url and refetches', async () => {
-    const liveCatalog = createLiveCatalogWithMiterLive();
+    const liveCatalog = createLiveCatalogWithAssizeLive();
     let fetchCalls = 0;
     const fetcher: EcosystemFetcher = async () => {
       fetchCalls += 1;
@@ -382,7 +386,7 @@ describe('EcosystemSwitcher', () => {
       'href',
       'https://docket.judexlabs.com',
     );
-    expect(screen.getAllByText('In Dev')).toHaveLength(2);
+    expect(screen.getAllByText('In Dev')).toHaveLength(1);
   });
 
   it('survives throwing SecurityError storage and rejected fetch without crashing', async () => {
@@ -414,13 +418,13 @@ describe('EcosystemSwitcher', () => {
       'href',
       'https://inquest.judexlabs.com',
     );
-    expect(screen.getAllByText('In Dev')).toHaveLength(2);
+    expect(screen.getAllByText('In Dev')).toHaveLength(1);
   });
 
   it('invokes default globalThis.fetch with globalThis as receiver when fetcher prop is omitted', async () => {
     const originalFetch = globalThis.fetch;
     const receivers: unknown[] = [];
-    const liveCatalog = createLiveCatalogWithMiterLive();
+    const liveCatalog = createLiveCatalogWithAssizeLive();
 
     const receiverCheckingFetch = function (
       this: unknown,
@@ -449,11 +453,11 @@ describe('EcosystemSwitcher', () => {
       expect(receivers[0]).toBe(globalThis);
 
       fireEvent.click(screen.getByRole('button', { name: 'Products' }));
-      expect(await screen.findByRole('link', { name: /Miter/i })).toHaveAttribute(
+      expect(await screen.findByRole('link', { name: /Assize/i })).toHaveAttribute(
         'href',
-        'https://miter.judexlabs.com',
+        'https://assize.judexlabs.com',
       );
-      expect(screen.getAllByText('In Dev')).toHaveLength(1);
+      expect(screen.queryAllByText('In Dev')).toHaveLength(0);
     } finally {
       globalThis.fetch = originalFetch;
     }

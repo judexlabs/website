@@ -275,7 +275,7 @@ describe('SiteHeader', () => {
       'https://rubric.judexlabs.com',
     );
     expect(panel.getByRole('link', { name: /Miter/i }).getAttribute('href')).toBe(
-      'https://github.com/judexlabs/miter',
+      'https://miter.judexlabs.com',
     );
     expect(panel.getByRole('link', { name: /Assize/i }).getAttribute('href')).toBe(
       'https://github.com/judexlabs/assize',
@@ -283,7 +283,7 @@ describe('SiteHeader', () => {
     expect(panel.getByRole('link', { name: /Rostra/i }).getAttribute('href')).toBe(
       'https://rostra.judexlabs.com',
     );
-    expect(panel.getAllByText('In Dev')).toHaveLength(2);
+    expect(panel.getAllByText('In Dev')).toHaveLength(1);
   });
 });
 
@@ -302,6 +302,9 @@ describe('SiteFooter', () => {
     );
     expect(screen.getByRole('link', { name: /Rubric/i }).getAttribute('href')).toBe(
       'https://rubric.judexlabs.com',
+    );
+    expect(screen.getByRole('link', { name: /Miter/i }).getAttribute('href')).toBe(
+      'https://miter.judexlabs.com/zh-cn',
     );
     expect(screen.getByRole('link', { name: '文档' }).getAttribute('href')).toBe('/zh-cn/docs');
     expect(screen.getByRole('link', { name: 'llms.txt' }).getAttribute('href')).toBe('/llms.txt');
@@ -326,6 +329,9 @@ describe('NotFoundView', () => {
     expect(screen.getByRole('link', { name: /Rubric/i }).getAttribute('href')).toBe(
       'https://rubric.judexlabs.com',
     );
+    expect(screen.getByRole('link', { name: /Miter/i }).getAttribute('href')).toBe(
+      'https://miter.judexlabs.com',
+    );
     expect(screen.getByRole('link', { name: 'Docs' }).getAttribute('href')).toBe('/docs');
 
     rerender(<NotFoundView locale="zh-cn" />);
@@ -336,6 +342,9 @@ describe('NotFoundView', () => {
     );
     expect(screen.getByRole('link', { name: /^Inquest\s*（/ }).getAttribute('href')).toBe(
       'https://inquest.judexlabs.com/zh-cn',
+    );
+    expect(screen.getByRole('link', { name: /Miter/i }).getAttribute('href')).toBe(
+      'https://miter.judexlabs.com/zh-cn',
     );
     expect(screen.getByRole('link', { name: '文档' }).getAttribute('href')).toBe('/zh-cn/docs');
   });

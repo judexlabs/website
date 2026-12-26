@@ -147,7 +147,7 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
       ['remand', 'live'],
       ['inquest', 'live'],
       ['rubric', 'live'],
-      ['miter', 'dev'],
+      ['miter', 'live'],
       ['assize', 'dev'],
       ['rostra', 'live'],
     ]);
@@ -294,7 +294,7 @@ describe('HTML metadata, portal routes, and 404 hygiene', () => {
     expect(home).toContain('href="https://remand.judexlabs.com"');
     expect(home).toContain('href="https://inquest.judexlabs.com"');
     expect(home).toContain('href="https://rubric.judexlabs.com"');
-    expect(home).toContain('href="https://github.com/judexlabs/miter"');
+    expect(home).toContain('href="https://miter.judexlabs.com"');
     expect(home).toContain('href="https://github.com/judexlabs/assize"');
     expect(home).toContain('href="https://rostra.judexlabs.com"');
     expect(home).toContain('href="/docs"');
@@ -309,6 +309,8 @@ describe('HTML metadata, portal routes, and 404 hygiene', () => {
       expect(titles).toEqual([locale.docsHubTitle]);
       expect(hub).toContain('https://remand.judexlabs.com/llms-full.txt');
       expect(hub).toContain('https://inquest.judexlabs.com/llms-full.txt');
+      expect(hub).toContain('Miter');
+      expect(hub).toContain('https://miter.judexlabs.com/llms-full.txt');
       expect(hub).toContain('https://rubric.judexlabs.com/llms.txt');
       expect(hub).toContain('https://docket.judexlabs.com/llms.txt');
       expect(hub).toContain('https://rostra.judexlabs.com/llms-full.txt');

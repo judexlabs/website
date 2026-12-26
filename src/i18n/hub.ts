@@ -92,7 +92,7 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
     return {
       title: 'Judex Labs 文档目录',
       description:
-        'Judex Labs 生态统一文档目录，直达 Remand、Inquest、Rubric、Docket 与 Rostra 的独立文档站点与机器可读 llms.txt 索引。',
+        'Judex Labs 生态统一文档目录，直达 Remand、Inquest、Miter、Rubric、Docket 与 Rostra 的独立文档站点与机器可读 llms.txt 索引。',
       tagline:
         '各产品文档现已随各自仓库独立托管于专属子域名。从这里直达中英双语文档站点与机器可读 Agent 语料。',
       primaryAction: {
@@ -140,6 +140,12 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
             description: 'Inquest 独立完整纯文本语料',
           },
           {
+            label: 'miter.judexlabs.com/llms-full.txt',
+            href: `${SITE_CONFIG.miterUrl}/llms-full.txt`,
+            external: true,
+            description: 'Miter 独立完整纯文本语料',
+          },
+          {
             label: 'rubric.judexlabs.com/llms.txt',
             href: `${SITE_CONFIG.rubricUrl}/llms.txt`,
             external: true,
@@ -165,7 +171,7 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
   return {
     title: 'Judex Labs Docs',
     description:
-      'Organization documentation directory linking directly to standalone docs sites and machine-readable llms.txt corpora for Remand, Inquest, Rubric, Docket, and Rostra.',
+      'Organization documentation directory linking directly to standalone docs sites and machine-readable llms.txt corpora for Remand, Inquest, Miter, Rubric, Docket, and Rostra.',
     tagline:
       'Product documentation now lives alongside each product on its own subdomain. Jump directly to live bilingual docs and machine-readable agent corpora.',
     primaryAction: {
@@ -214,6 +220,12 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
           href: `${SITE_CONFIG.inquestUrl}/llms-full.txt`,
           external: true,
           description: 'Standalone Inquest plain-text documentation corpus',
+        },
+        {
+          label: 'miter.judexlabs.com/llms-full.txt',
+          href: `${SITE_CONFIG.miterUrl}/llms-full.txt`,
+          external: true,
+          description: 'Standalone Miter plain-text documentation corpus',
         },
         {
           label: 'rubric.judexlabs.com/llms.txt',

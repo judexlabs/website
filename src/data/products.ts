@@ -146,7 +146,7 @@ export function getPortalProducts(
       stageNumber: null,
       stageLabel: null,
       name: 'Miter',
-      status: 'dev',
+      status: 'live',
       statusLabel: 'MIT / CC BY 4.0',
       summary: isZh
         ? '面向 SVG 图形、动效与图示的几何静态校验器，结合零浏览器 AST 解析与本地 Chrome 几何探针验证路径、包围盒与可视结构。'
@@ -155,8 +155,8 @@ export function getPortalProducts(
         ? ['AST 与路径几何检查', '真实浏览器包围盒探针', '规范驱动规则目录']
         : ['AST & path geometry checks', 'Real browser bbox probes', 'Spec-compiled rule catalog'],
       href: resolveCatalogHref('miter', locale),
-      primaryCtaLabel: isZh ? '查看仓库' : 'View Repository',
-      docsUrl: null,
+      primaryCtaLabel: isZh ? '探索 Miter' : 'Explore Miter',
+      docsUrl: localizedSubdomainDocs(SITE_CONFIG.miterUrl, locale),
       repoUrl: SITE_CONFIG.miterRepoUrl,
       repoLabel: 'GitHub',
     },

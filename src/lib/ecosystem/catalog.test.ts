@@ -81,9 +81,9 @@ describe('ecosystem catalog', () => {
         id: 'miter',
         group: 'foundation',
         stage: undefined,
-        status: 'dev',
-        href: 'https://github.com/judexlabs/miter',
-        supportsLocalePrefix: false,
+        status: 'live',
+        href: 'https://miter.judexlabs.com',
+        supportsLocalePrefix: true,
       },
       {
         id: 'assize',
@@ -105,9 +105,11 @@ describe('ecosystem catalog', () => {
 
     const remand = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'remand');
     const inquest = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'inquest');
+    const miter = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'miter');
     const rostra = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'rostra');
     expect(remand?.docsHref).toBe('https://remand.judexlabs.com/docs');
     expect(inquest?.docsHref).toBe('https://inquest.judexlabs.com/docs');
+    expect(miter?.docsHref).toBe('https://miter.judexlabs.com/docs');
     expect(rostra?.docsHref).toBe('https://rostra.judexlabs.com/docs');
 
     expect(validateEcosystemCatalog(STATIC_ECOSYSTEM_CATALOG)).toEqual(STATIC_ECOSYSTEM_CATALOG);
@@ -250,10 +252,8 @@ describe('ecosystem catalog', () => {
     expect(rubric && resolveEcosystemHref(rubric, 'en')).toBe('https://rubric.judexlabs.com');
     expect(rubric && resolveEcosystemHref(rubric, 'zh-cn')).toBe('https://rubric.judexlabs.com');
 
-    expect(miter && resolveEcosystemHref(miter, 'en')).toBe('https://github.com/judexlabs/miter');
-    expect(miter && resolveEcosystemHref(miter, 'zh-cn')).toBe(
-      'https://github.com/judexlabs/miter',
-    );
+    expect(miter && resolveEcosystemHref(miter, 'en')).toBe('https://miter.judexlabs.com');
+    expect(miter && resolveEcosystemHref(miter, 'zh-cn')).toBe('https://miter.judexlabs.com/zh-cn');
 
     expect(assize && resolveEcosystemHref(assize, 'en')).toBe(
       'https://github.com/judexlabs/assize',
