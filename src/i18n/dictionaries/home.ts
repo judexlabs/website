@@ -36,16 +36,16 @@ export const HOME_DICTIONARY: Readonly<Record<Locale, HomeDictionary>> = {
   en: {
     metaTitle: 'Judex Labs — Quality and taste infrastructure for the AI era',
     metaDescription:
-      'Codifying master-craft standards and engineering rigor across Docket, Remand, and Inquest — quality and taste infrastructure for serious builders and AI coding agents.',
+      'Codifying master-craft standards and engineering rigor across Docket, Remand, Inquest, and Assize — quality and taste infrastructure for serious builders and AI coding agents.',
     hero: {
       heading: 'Quality and taste infrastructure for the AI era.',
-      lead: 'AI collapsed the cost of generating ideas, code, and interfaces — while pulling outputs toward mean-reversion slop. Judex Labs codifies master-craft standards into executable infrastructure across idea falsification, verification gates, and live-DOM inspection so serious builders ship extraordinary work on the first pass.',
+      lead: 'AI collapsed the cost of generating ideas, code, and interfaces — while pulling outputs toward mean-reversion slop. Judex Labs codifies master-craft standards into executable infrastructure across idea falsification, verification gates, live-DOM inspection, and controlled evals so serious builders ship extraordinary work on the first pass.',
       exploreProducts: 'Explore Products',
       readDocs: 'Read Documentation',
-      metaLine: `Docket · Remand ${SITE_CONFIG.remandVersion} · Inquest ${SITE_CONFIG.version} · Open standards · Zero tracking`,
+      metaLine: `Docket · Remand ${SITE_CONFIG.remandVersion} · Inquest ${SITE_CONFIG.version} · Assize · Open standards · Zero tracking`,
     },
     products: {
-      heading: 'Three standards across the builder loop.',
+      heading: 'Four standards across the builder loop.',
       lead: 'Software and digital products are our first proving ground — pairing deterministic hard evidence with open, machine-readable contracts for serious builders and coding agents.',
       docsLabel: 'Docs',
     },
@@ -67,16 +67,16 @@ export const HOME_DICTIONARY: Readonly<Record<Locale, HomeDictionary>> = {
   'zh-cn': {
     metaTitle: 'Judex Labs — AI 时代的质量与品味基础设施',
     metaDescription:
-      '横跨 Docket、Remand 与 Inquest 将大师级标准与工程纪律编码为可执行系统——面向严肃建造者与 AI 编码 Agent 的质量与品味基础设施。',
+      '横跨 Docket、Remand、Inquest 与 Assize 将大师级标准与工程纪律编码为可执行系统——面向严肃建造者与 AI 编码 Agent 的质量与品味基础设施。',
     hero: {
       heading: 'AI 时代的质量与品味基础设施。',
-      lead: 'AI 把生成创意、代码与界面的成本压到了地板，却天然把产出拉向均值平庸。Judex Labs 将大师级的标准、品味与工程纪律编码为可执行基础设施，贯通想法证伪、交付门禁与浏览器实景，帮助严肃的建造者与精干团队借助 AI 一次性交付经得起世界检验的作品。',
+      lead: 'AI 把生成创意、代码与界面的成本压到了地板，却天然把产出拉向均值平庸。Judex Labs 将大师级的标准、品味与工程纪律编码为可执行基础设施，贯通想法证伪、交付门禁、浏览器实景与持续评测，帮助严肃的建造者与精干团队借助 AI 一次性交付经得起世界检验的作品。',
       exploreProducts: '探索产品',
       readDocs: '阅读文档',
-      metaLine: `Docket · Remand ${SITE_CONFIG.remandVersion} · Inquest ${SITE_CONFIG.version} · 开放标准 · 零追踪`,
+      metaLine: `Docket · Remand ${SITE_CONFIG.remandVersion} · Inquest ${SITE_CONFIG.version} · Assize · 开放标准 · 零追踪`,
     },
     products: {
-      heading: '贯穿造物闭环的三道精密标尺。',
+      heading: '贯穿造物闭环的四道精密标尺。',
       lead: '软件与数字产品是我们的第一战场——每一环都将确定性硬证据与开放、机器可读的契约结合，同时服务严肃建造者与编码 Agent。',
       docsLabel: '文档',
     },
@@ -107,8 +107,8 @@ export function getHomeDictionary(
 
   const metaLine =
     locale === 'zh-cn'
-      ? `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · 开放标准 · 零追踪`
-      : `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · Open standards · Zero tracking`;
+      ? `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · Assize · 开放标准 · 零追踪`
+      : `Docket · Remand ${versions.remand.cli} · Inquest ${SITE_CONFIG.version} · Assize · Open standards · Zero tracking`;
 
   return {
     ...base,

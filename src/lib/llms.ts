@@ -80,7 +80,7 @@ export function buildLlmsIndex(records: readonly LlmsDocRecord[]) {
 
   const sections: string[] = [
     '# Judex Labs',
-    `> Official portal and bilingual documentation for Judex Labs products: Docket, Remand (${SITE_CONFIG.remandVersion}), and Inquest (${SITE_CONFIG.mcpVersion}) Google Chrome (MV3) browser extension, rule references, MCP servers, and agent plugins.`,
+    `> Official portal and bilingual documentation for Judex Labs products: Docket, Remand (${SITE_CONFIG.remandVersion}), Inquest (${SITE_CONFIG.mcpVersion}) Google Chrome (MV3) browser extension, and Assize controlled ablation evaluation engine, with rule references, MCP servers, and agent plugins.`,
     [
       `For the complete single-file plain-text documentation corpus, see [llms-full.txt](${SITE_CONFIG.siteUrl}/llms-full.txt).`,
       '',
@@ -93,9 +93,10 @@ export function buildLlmsIndex(records: readonly LlmsDocRecord[]) {
     [
       '## Portal & Product Pages',
       '',
-      `- [Judex Labs](${SITE_CONFIG.siteUrl}/): Product overview across Docket, Remand, and Inquest.`,
+      `- [Judex Labs](${SITE_CONFIG.siteUrl}/): Product overview across Docket, Remand, Inquest, and Assize.`,
       `- [Remand](${SITE_CONFIG.remandUrl}): Agent-first verification gate, CLI installation, rule overview, and MCP server.`,
       `- [Inquest](${SITE_CONFIG.inquestUrl}): Live-DOM auditing Chrome (MV3) extension, Element Probe, Theme Sandbox, and loopback MCP bridge.`,
+      `- [Assize](${SITE_CONFIG.assizeUrl}): Controlled (Driver × SUT) ablation evaluation engine for AI agents, skills, MCP servers, CLIs, and libraries.`,
       `- [Documentation Hub](${SITE_CONFIG.docsUrl}): Bilingual documentation index for Remand and Inquest.`,
       `- [Website Privacy Policy](${SITE_CONFIG.privacyUrl}): Privacy commitments for judexlabs.com.`,
       `- [Inquest Privacy Policy](${SITE_CONFIG.privacyExtensionUrl}): Chrome Web Store data disclosure, permissions breakdown, and local-first privacy guarantees.`,

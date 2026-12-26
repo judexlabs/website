@@ -48,6 +48,8 @@ describe('SITE_CONFIG contract', () => {
     expect(SITE_CONFIG.siteUrl).toBe('https://judexlabs.com');
     expect(SITE_CONFIG.docketUrl).toBe('https://docket.judexlabs.com');
     expect(SITE_CONFIG.docketRepoUrl).toBe('https://github.com/judexlabs/docket');
+    expect(SITE_CONFIG.assizeUrl).toBe('https://assize.judexlabs.com');
+    expect(SITE_CONFIG.assizeRepoUrl).toBe('https://github.com/judexlabs/assize');
     expect(SITE_CONFIG.remandUrl).toBe('https://judexlabs.com/remand');
     expect(SITE_CONFIG.remandRepoUrl).toBe('https://github.com/judexlabs/remand');
     expect(SITE_CONFIG.remandDocsUrl).toBe('https://judexlabs.com/docs/remand');
@@ -79,6 +81,8 @@ describe('SITE_CONFIG contract', () => {
       SITE_CONFIG.siteUrl,
       SITE_CONFIG.docketUrl,
       SITE_CONFIG.docketRepoUrl,
+      SITE_CONFIG.assizeUrl,
+      SITE_CONFIG.assizeRepoUrl,
       SITE_CONFIG.remandUrl,
       SITE_CONFIG.remandRepoUrl,
       SITE_CONFIG.remandDocsUrl,
@@ -124,8 +128,13 @@ describe('SITE_CONFIG contract', () => {
     );
   });
 
-  it('registers Docket, Remand, and Inquest in pipeline order', () => {
-    expect(PRODUCTS.map((product) => product.id)).toEqual(['docket', 'remand', 'inquest']);
+  it('registers Docket, Remand, Inquest, and Assize in pipeline order', () => {
+    expect(PRODUCTS.map((product) => product.id)).toEqual([
+      'docket',
+      'remand',
+      'inquest',
+      'assize',
+    ]);
     expect(getProductForPath('/remand')?.id).toBe('remand');
     expect(getProductForPath('/inquest')?.id).toBe('inquest');
     expect(getProductForPath('/')).toBeNull();

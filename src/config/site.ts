@@ -45,6 +45,8 @@ export const SITE_CONFIG = {
   websiteRepoUrl: 'https://github.com/judexlabs/website',
   docketUrl: 'https://docket.judexlabs.com',
   docketRepoUrl: 'https://github.com/judexlabs/docket',
+  assizeUrl: 'https://assize.judexlabs.com',
+  assizeRepoUrl: 'https://github.com/judexlabs/assize',
   remandUrl: `${SITE_URL}/remand`,
   remandRepoUrl: REMAND_REPO_URL,
   remandDocsUrl: REMAND_DOCS_URL,

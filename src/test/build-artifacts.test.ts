@@ -260,6 +260,7 @@ describe('HTML metadata, portal entry routes, and 404 hygiene', () => {
     expect(home).toContain('Quality and taste infrastructure for the AI era.');
     expect(home).toContain(`href="${SITE_CONFIG.charterUrl}"`);
     expect(home).toContain('href="https://docket.judexlabs.com"');
+    expect(home).toContain('href="https://assize.judexlabs.com"');
     expect(home).toContain('href="/remand"');
     expect(home).toContain('href="/inquest"');
     expect(home).toContain('href="/docs"');

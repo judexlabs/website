@@ -4,7 +4,7 @@ import type { Locale } from '@/i18n/locales';
 import { toDocsPath, toSitePath } from '@/i18n/urls';
 import { STATIC_LIVE_VERSIONS, type LiveVersions } from '@/lib/live-versions';
 
-export type ProductId = 'docket' | 'remand' | 'inquest';
+export type ProductId = 'docket' | 'remand' | 'inquest' | 'assize';
 
 export interface ProductEntry {
   readonly id: ProductId;
@@ -144,6 +144,29 @@ export function getPortalProducts(
       repoUrl: SITE_CONFIG.mcpRepoUrl,
       repoLabel: 'GitHub',
       menuSubtitle: isZh ? '浏览器实景 · 实时 DOM 审查' : 'In the Browser · Live-DOM judge',
+    },
+    {
+      id: 'assize',
+      stageNumber: '04',
+      stageLabel: isZh ? '持续评测' : 'Continuous Evals',
+      name: 'Assize',
+      statusLabel: isZh ? '在线 Web · Apache-2.0 / CC BY 4.0' : 'Live Web · Apache-2.0 / CC BY 4.0',
+      tagline: isZh
+        ? '面向 Agent 与工具的受控消融评测引擎。'
+        : 'Controlled (Driver × SUT) ablation engine.',
+      summary: isZh
+        ? '针对 Agent、Skill、MCP、CLI 与 SDK 运行受控 (Driver × SUT) 对照消融，输出 SHA-256 不可变评测包、三阶防奉承裁判阶梯、统计置信区间，并提供 CLI、MCP 与 Cloudflare Sandbox 1.0 运行时。'
+        : 'Run controlled (Driver × SUT) ablations across Agents, Skills, MCP servers, CLIs, and SDKs with SHA-256 immutable trace bundles, the Three-Tier Judgment Ladder, confidence intervals, CLI, MCP, and Cloudflare Sandbox 1.0.',
+      facts: isZh
+        ? ['(Driver × SUT) 对照消融', '三阶防奉承裁判阶梯', 'SHA-256 不可变评测包']
+        : ['(Driver × SUT) Ablation', 'Three-Tier Judgment Ladder', 'SHA-256 Trace Bundles'],
+      href: SITE_CONFIG.assizeUrl,
+      external: true,
+      primaryCtaLabel: isZh ? '打开 Assize' : 'Open Assize',
+      docsUrl: null,
+      repoUrl: SITE_CONFIG.assizeRepoUrl,
+      repoLabel: 'GitHub',
+      menuSubtitle: isZh ? '持续评测 · 消融基准引擎' : 'Continuous Evals · Ablation engine',
     },
   ];
 }

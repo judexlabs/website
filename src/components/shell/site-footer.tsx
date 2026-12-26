@@ -15,6 +15,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
     { label: dict.nav.docket, href: SITE_CONFIG.docketUrl, external: true },
     { label: dict.nav.remand, href: toSitePath('/remand', locale), external: false },
     { label: dict.nav.inquest, href: toSitePath('/inquest', locale), external: false },
+    { label: dict.nav.assize, href: SITE_CONFIG.assizeUrl, external: true },
     { label: dict.nav.docs, href: toDocsPath('', locale), external: false },
     { label: dict.nav.llmsTxt, href: '/llms.txt', external: false },
     { label: dict.nav.github, href: SITE_CONFIG.githubOrgUrl, external: true },

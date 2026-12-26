@@ -72,33 +72,47 @@ describe('bilingual marketing dictionary parity', () => {
     );
   });
 
-  it('orders products as docket, remand, inquest with locale-scoped internal links', () => {
+  it('orders products as docket, remand, inquest, assize with locale-scoped internal links', () => {
     const enProducts = getPortalProducts('en');
     const zhProducts = getPortalProducts('zh-cn');
 
-    expect(enProducts.map((product) => product.id)).toEqual(['docket', 'remand', 'inquest']);
-    expect(zhProducts.map((product) => product.id)).toEqual(['docket', 'remand', 'inquest']);
+    expect(enProducts.map((product) => product.id)).toEqual([
+      'docket',
+      'remand',
+      'inquest',
+      'assize',
+    ]);
+    expect(zhProducts.map((product) => product.id)).toEqual([
+      'docket',
+      'remand',
+      'inquest',
+      'assize',
+    ]);
 
     expect(enProducts.map((product) => product.href)).toEqual([
       SITE_CONFIG.docketUrl,
       '/remand',
       '/inquest',
+      SITE_CONFIG.assizeUrl,
     ]);
     expect(zhProducts.map((product) => product.href)).toEqual([
       SITE_CONFIG.docketUrl,
       '/zh-cn/remand',
       '/zh-cn/inquest',
+      SITE_CONFIG.assizeUrl,
     ]);
 
     expect(enProducts.map((product) => product.docsUrl)).toEqual([
       null,
       '/docs/remand',
       '/docs/inquest',
+      null,
     ]);
     expect(zhProducts.map((product) => product.docsUrl)).toEqual([
       null,
       '/zh-cn/docs/remand',
       '/zh-cn/docs/inquest',
+      null,
     ]);
 
     expect(getPhilosophyPillars('en').map((pillar) => pillar.index)).toEqual(['01', '02', '03']);

@@ -9,6 +9,7 @@ export interface CommonDictionary {
     readonly docs: string;
     readonly remand: string;
     readonly inquest: string;
+    readonly assize: string;
     readonly docket: string;
     readonly github: string;
     readonly privacy: string;
@@ -23,6 +24,7 @@ export interface CommonDictionary {
       readonly docket: string;
       readonly remand: string;
       readonly inquest: string;
+      readonly assize: string;
     };
   };
   readonly search: {
@@ -70,6 +72,7 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       docs: 'Docs',
       remand: 'Remand',
       inquest: 'Inquest',
+      assize: 'Assize',
       docket: 'Docket',
       github: 'GitHub',
       privacy: 'Privacy',
@@ -84,6 +87,7 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
         docket: 'Before Code · Evidence docket',
         remand: 'At the Gate · Verification gate',
         inquest: 'In the Browser · Live-DOM judge',
+        assize: 'Continuous Evals · Ablation engine',
       },
     },
     search: {
@@ -129,6 +133,7 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
       docs: '文档',
       remand: 'Remand',
       inquest: 'Inquest',
+      assize: 'Assize',
       docket: 'Docket',
       github: 'GitHub',
       privacy: '隐私政策',
@@ -143,6 +148,7 @@ export const COMMON_DICTIONARY: Readonly<Record<Locale, CommonDictionary>> = {
         docket: '编码之前 · 证据案卷',
         remand: '交付门禁 · 确定性验证',
         inquest: '浏览器实景 · 实时 DOM 审查',
+        assize: '持续评测 · 消融基准引擎',
       },
     },
     search: {
