@@ -29,7 +29,7 @@ description: 全部 16 个 McpErrorCode 错误码的完整排查方案，以及 
 | `NO_PINNED_PROBE` | 当前没有固定任何元素，或 HMR 替换了原固定节点 | 向 `inquest_probe_element` 传入显式 `selector`，或请用户在 Probe 中重新固定该元素。 |
 | `INJECTION_FAILED` | 内容脚本无法注入目标标签页 | 在 Google Chrome 中刷新目标标签页后重试。 |
 | `EXECUTION_FAILED` | 未预期的运行时异常或参数校验失败 | 检查工具入参与当前页面状态后重试。 |
-| `TIMEOUT` | 扩展在 RPC 超时窗口（快速调用 `15s` / 重型调用 `30s`）内未响应 | 确认 Google Chrome 响应正常，且目标标签页未停留在 DevTools 调试断点上。 |
+| `TIMEOUT` | 扩展在 RPC 超时窗口（`tools/list` 为 `10s`，`tools/call` 统一默认 `30s`，可通过 `INQUEST_MCP_TOOL_TIMEOUT_MS` 覆盖）内未响应 | 确认 Google Chrome 响应正常，且目标标签页未停留在 DevTools 调试断点上。 |
 | `PRO_REQUIRED` | 所调用的能力需要有效的试用或 Pro 权益 | 在扩展账户面板中登录（`https://id.judexlabs.com`）以开启试用或激活 Pro，随后重试；免费确定性功能无需登录即可继续使用。 |
 
 ## 提交 Issue 前的快速核查

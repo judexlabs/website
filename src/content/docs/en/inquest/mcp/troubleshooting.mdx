@@ -29,7 +29,7 @@ All **<UpstreamCount source="inquest-mcp" metric="errorCodes" />** protocol erro
 | `NO_PINNED_PROBE` | No element is pinned, or HMR detached the pinned node | Pass an explicit `selector` to `inquest_probe_element`, or ask the user to re-pin the element in Probe. |
 | `INJECTION_FAILED` | Content script could not attach to the tab | Reload the target tab in Google Chrome and retry. |
 | `EXECUTION_FAILED` | Unexpected runtime or argument validation error | Check tool parameters and current page state, then retry. |
-| `TIMEOUT` | Extension did not respond within the RPC timeout window (`15s` fast / `30s` heavy) | Confirm Google Chrome is responsive and the tab is not paused at a DevTools debugger breakpoint. |
+| `TIMEOUT` | Extension did not respond within the RPC timeout window (`10s` for `tools/list`, unified `30s` default for `tools/call`, overridable via `INQUEST_MCP_TOOL_TIMEOUT_MS`) | Confirm Google Chrome is responsive and the tab is not paused at a DevTools debugger breakpoint. |
 | `PRO_REQUIRED` | Invoked capability requires an active trial or Pro entitlement | Sign in via the extension's Account panel (`https://id.judexlabs.com`) to start a trial or activate Pro, then retry. Free deterministic features remain available without signing in. |
 
 ## Quick Checks Before Filing an Issue
