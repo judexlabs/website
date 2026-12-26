@@ -249,8 +249,8 @@ describe('Inquest and Remand parity across EN/ZH-CN built HTML and LLM corpora',
     expect(zhSecText).toMatch(/信用|贷款/);
   });
 
-  it('documents 17 SEO/GEO checks, 16 MCP tools, 16 error codes (incl. PRO_REQUIRED), and 5 harnesses', () => {
-    expect(UPSTREAM_INQUEST_EXTENSION.seoGeoChecks).toHaveLength(17);
+  it('documents 19 SEO/GEO checks, 16 MCP tools, 16 error codes (incl. PRO_REQUIRED), and 5 harnesses', () => {
+    expect(UPSTREAM_INQUEST_EXTENSION.seoGeoChecks).toHaveLength(19);
     expect(UPSTREAM_INQUEST_EXTENSION.mcpTools).toHaveLength(16);
     expect(UPSTREAM_INQUEST_EXTENSION.errorCodes).toHaveLength(16);
     expect(UPSTREAM_INQUEST_EXTENSION.errorCodes).toContain('PRO_REQUIRED');

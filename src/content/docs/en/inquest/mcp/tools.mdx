@@ -250,6 +250,7 @@ Run the deterministic [SEO / GEO Audit](/docs/inquest/workflows/seo-geo) on a ta
 - **Parameters:**
   - `tabId` (`number`, optional)
   - `environmentMode` (`'auto' | 'dev' | 'prod'`, optional) — Control development vs. production crawlability expectations.
+  - `pageType` (`'auto' | 'article' | 'landing' | 'product'`, default `'auto'`) — Choose the page-type audit profile (`auto` infers it from the active page's metadata and structure).
   - `includeNetworkProbes` (`boolean`, optional) — When enabled, performs anonymous same-origin fetches (`credentials: 'omit'`, `cache: 'no-store'`).
   - `includeSourceHints` (`boolean`, optional) — Include detected component/framework hints where available.
   - `resetBaseline` (`boolean`, optional) — Reset the saved SEO/GEO baseline before computing diff.

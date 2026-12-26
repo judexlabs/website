@@ -102,7 +102,7 @@ Use this workflow to test palette adjustments, light/dark modes, and WCAG contra
 
 - **`design-spec`:** Call `inquest_get_design_spec` to see whether the active origin uses a bound `DesignSpec` contract or automatic `:root` baseline mode. Use `inquest_set_design_spec` (with exactly one of `spec`, `rawText`, `lockCurrentPage`, or `clear`) to keep `design-drift/*` checks aligned with project tokens.
 - **`review-notes`:** Call `inquest_get_review_notes({ status: 'open' })` to list user-pinned route feedback, apply fixes in source code, re-verify silently, and mark handled notes with `inquest_resolve_review_notes`.
-- **`seo-geo`:** Call `inquest_run_seo_geo` (with `environmentMode: 'auto' | 'dev' | 'prod'` and optional `includeNetworkProbes`) to verify all <UpstreamCount source="inquest-mcp" metric="seoGeoChecks" /> deterministic checks in [SEO / GEO Audit](/docs/inquest/workflows/seo-geo). Use `inquest_get_seo_geo_report` afterward to inspect cached results without repeating network probes.
+- **`seo-geo`:** Call `inquest_run_seo_geo` (with `environmentMode: 'auto' | 'dev' | 'prod'`, `pageType: 'auto' | 'article' | 'landing' | 'product'`, and optional `includeNetworkProbes`) to verify all <UpstreamCount source="inquest-mcp" metric="seoGeoChecks" /> deterministic checks in [SEO / GEO Audit](/docs/inquest/workflows/seo-geo). Use `inquest_get_seo_geo_report` afterward to inspect cached results without repeating network probes.
 
 ## Mandatory Agent Guardrails
 

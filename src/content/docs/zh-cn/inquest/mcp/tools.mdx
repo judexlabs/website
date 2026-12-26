@@ -250,6 +250,7 @@ description: "@judexlabs/inquest-mcp 暴露的全部 16 个 inquest_* MCP 工具
 - **参数：**
   - `tabId`（`number`，可选）
   - `environmentMode`（`'auto' | 'dev' | 'prod'`，可选）— 控制本地开发或生产环境的抓取预期。
+  - `pageType`（`'auto' | 'article' | 'landing' | 'product'`，默认 `'auto'`）— 选择与页面定位匹配的审计模式（`auto` 会根据页面公开元数据与结构自动推断）。
   - `includeNetworkProbes`（`boolean`，可选）— 启用时仅向当前活动页面同源发起匿名请求（`credentials: 'omit'`、`cache: 'no-store'`）。
   - `includeSourceHints`（`boolean`，可选）— 附带检测到的组件或框架线索。
   - `resetBaseline`（`boolean`，可选）— 在计算差异前重置已保存的 SEO/GEO 基线。

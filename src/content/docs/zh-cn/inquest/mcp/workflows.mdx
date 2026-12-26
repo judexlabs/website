@@ -102,7 +102,7 @@ description: 面向静默 UI 验证、实时 Element Probe 交接、DesignSpec �
 
 - **`design-spec`：** 调用 `inquest_get_design_spec` 查看当前来源是否绑定了 `DesignSpec` 契约，或处于自动 `:root` 基线模式。使用 `inquest_set_design_spec`（从 `spec`、`rawText`、`lockCurrentPage`、`clear` 中四选一）保持 `design-drift/*` 检查与项目令牌一致。
 - **`review-notes`：** 调用 `inquest_get_review_notes({ status: 'open' })` 读取用户在当前路由上固定的批注，在源码中修复并静默复验后，使用 `inquest_resolve_review_notes` 更新处理状态。
-- **`seo-geo`：** 调用 `inquest_run_seo_geo`（配合 `environmentMode: 'auto' | 'dev' | 'prod'` 与可选 `includeNetworkProbes`）核验 [SEO / GEO 审计](/zh-cn/docs/inquest/workflows/seo-geo)中的全部 <UpstreamCount source="inquest-mcp" metric="seoGeoChecks" /> 项确定性检查；后续可调用 `inquest_get_seo_geo_report` 读取缓存结果而无需重复发起网络探测。
+- **`seo-geo`：** 调用 `inquest_run_seo_geo`（配合 `environmentMode: 'auto' | 'dev' | 'prod'`、`pageType: 'auto' | 'article' | 'landing' | 'product'` 与可选 `includeNetworkProbes`）核验 [SEO / GEO 审计](/zh-cn/docs/inquest/workflows/seo-geo)中的全部 <UpstreamCount source="inquest-mcp" metric="seoGeoChecks" /> 项确定性检查；后续可调用 `inquest_get_seo_geo_report` 读取缓存结果而无需重复发起网络探测。
 
 ## 强制 Agent 护栏
 

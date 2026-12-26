@@ -195,12 +195,13 @@
       "name": "inquest_run"
     },
     {
-      "description": "Run deterministic SEO/GEO audit on a tab with optional same-origin anonymous network probes, environment mode (auto/dev/prod), baseline diff, and source hints.",
+      "description": "Run deterministic 19-check SEO/GEO audit on a tab with optional same-origin anonymous network probes, environment mode (auto/dev/prod), pageType (auto/article/landing/product), baseline diff, and source hints.",
       "inputKeys": [
         "environmentMode",
         "format",
         "includeNetworkProbes",
         "includeSourceHints",
+        "pageType",
         "resetBaseline",
         "tabId"
       ],
@@ -800,9 +801,36 @@
           "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
         },
         {
+          "code": "RFC 8288",
+          "source": "IETF",
+          "title": "Web Linking",
+          "url": "https://www.rfc-editor.org/rfc/rfc8288.html"
+        },
+        {
           "source": "Google Search Central",
           "title": "HTTP status codes and network errors",
           "url": "https://developers.google.com/search/docs/crawling-indexing/http-network-errors"
+        }
+      ],
+      "targets": [
+        "seo",
+        "geo"
+      ]
+    },
+    {
+      "dimension": "crawlability",
+      "id": "crawl/https-and-render-resources",
+      "requiresNetwork": false,
+      "standards": [
+        {
+          "source": "Google Search Central",
+          "title": "Secure your site with HTTPS",
+          "url": "https://developers.google.com/search/docs/crawling-indexing/https"
+        },
+        {
+          "source": "Google Search Central",
+          "title": "Understand the JavaScript SEO basics",
+          "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics"
         }
       ],
       "targets": [
@@ -906,6 +934,27 @@
     },
     {
       "dimension": "ai-access",
+      "id": "ai/content-usage-signals",
+      "requiresNetwork": true,
+      "standards": [
+        {
+          "source": "Content-Signal",
+          "title": "Content Signals Policy",
+          "url": "https://contentsignals.org/"
+        },
+        {
+          "code": "draft-ietf-aipref-vocab",
+          "source": "IETF aipref",
+          "title": "A Vocabulary For Expressing AI Usage Preferences",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-aipref-vocab/"
+        }
+      ],
+      "targets": [
+        "geo"
+      ]
+    },
+    {
+      "dimension": "ai-access",
       "id": "ai/llms-txt",
       "requiresNetwork": true,
       "standards": [
@@ -913,6 +962,12 @@
           "source": "llms.txt",
           "title": "The /llms.txt file proposal",
           "url": "https://llmstxt.org/"
+        },
+        {
+          "code": "RFC 9110 §12.5.1",
+          "source": "IETF",
+          "title": "HTTP Semantics — Accept Content Negotiation (Markdown discovery)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.1"
         }
       ],
       "targets": [
