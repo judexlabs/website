@@ -3,7 +3,10 @@ import inquestLegal from '../data/inquest-legal.json' with { type: 'json' };
 import { STATIC_ECOSYSTEM_CATALOG } from './ecosystem/catalog.ts';
 
 const PER_PRODUCT_LLMS: Readonly<Record<string, readonly string[]>> = {
-  docket: [`llms.txt: ${SITE_CONFIG.docketUrl}/llms.txt`],
+  docket: [
+    `docs: ${SITE_CONFIG.docketUrl}/how-it-works`,
+    `llms.txt: ${SITE_CONFIG.docketUrl}/llms.txt`,
+  ],
   remand: [
     `docs: ${SITE_CONFIG.remandDocsUrl}`,
     `llms.txt: ${SITE_CONFIG.remandUrl}/llms.txt`,
@@ -61,6 +64,7 @@ export function buildLlmsIndex(): string {
       `- [Documentation Directory](${SITE_CONFIG.docsUrl}): Cross-product docs hub linking to standalone subdomains (Simplified Chinese: ${SITE_CONFIG.siteUrl}/zh-cn/docs).`,
       `- [Website Privacy Policy](${SITE_CONFIG.privacyUrl}): Zero-tracking privacy commitments for judexlabs.com.`,
       `- [Inquest Browser Extension Privacy Policy](${SITE_CONFIG.privacyExtensionUrl}): Authoritative Chrome Web Store data disclosures, permissions table, and Limited Use certifications.`,
+      `- [Docket Privacy Policy](${SITE_CONFIG.privacyDocketUrl}): Data handling for docket.judexlabs.com, accounts, OAuth tokens, API keys, BYOK keys, exhibit fetches, and CC BY-SA 4.0 contributions.`,
       `- [Organization Charter (EN)](${SITE_CONFIG.charterUrl}) / [(ZH-CN)](${SITE_CONFIG.charterZhUrl})`,
     ].join('\n'),
   ];

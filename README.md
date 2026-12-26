@@ -23,18 +23,18 @@
 
 ## What Lives Here (Site Map)
 
-| Surface                    | Routes                                                           | Notes                                                                                                            |
-| :------------------------- | :--------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
-| **Organization Portal**    | `/`, `/zh-cn`                                                    | 7-product directory across Core Pipeline and Craft & Foundation.                                                 |
-| **Docs Directory**         | `/docs`, `/zh-cn/docs`                                           | Links directly to standalone product docs (`remand`, `inquest`, `rubric`, `docket`).                             |
-| **Legal & Privacy**        | `/privacy`, `/privacy/inquest` (+ `/zh-cn/*`)                    | Chrome Web Store disclosures sourced from `src/data/inquest-legal.json` with SHA-256 parity lock.                |
-| **Machine-Readable Index** | `/ecosystem.json`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml` | Static org directory, 7-product catalog, compact corpus, and hreflang sitemap.                                   |
-| **Live Versions API**      | `GET /api/versions`                                              | Edge-cached live npm (`@judexlabs/inquest-mcp`, `@judexlabs/remand-lint`) and crates.io (`remand-cli`) versions. |
-| **Fallback Error Page**    | `/404.html`                                                      | Flat `noindex` recovery page with links to live product subdomains.                                              |
+| Surface                    | Routes                                                           | Notes                                                                                                                                                        |
+| :------------------------- | :--------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Organization Portal**    | `/`, `/zh-cn`                                                    | 7-product directory across Core Pipeline and Craft & Foundation.                                                                                             |
+| **Docs Directory**         | `/docs`, `/zh-cn/docs`                                           | Links directly to standalone product docs (`remand`, `inquest`, `rubric`, `docket`).                                                                         |
+| **Legal & Privacy**        | `/privacy`, `/privacy/inquest`, `/privacy/docket` (+ `/zh-cn/*`) | Chrome Web Store disclosures sourced from `src/data/inquest-legal.json` and Docket policy from `src/data/privacy-docket.ts`, both with SHA-256 parity locks. |
+| **Machine-Readable Index** | `/ecosystem.json`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml` | Static org directory, 7-product catalog, compact corpus, and hreflang sitemap.                                                                               |
+| **Live Versions API**      | `GET /api/versions`                                              | Edge-cached live npm (`@judexlabs/inquest-mcp`, `@judexlabs/remand-lint`) and crates.io (`remand-cli`) versions.                                             |
+| **Fallback Error Page**    | `/404.html`                                                      | Flat `noindex` recovery page with links to live product subdomains.                                                                                          |
 
 ## Architecture & Stack
 
-- **App & Prerendering:** TanStack Start + TanStack Router + React 19 prerendering **9 HTML files** (4 English routes, 4 Simplified Chinese routes, and flat `404.html`). Slashless routing is enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`.
+- **App & Prerendering:** TanStack Start + TanStack Router + React 19 prerendering **11 HTML files** (5 English routes, 5 Simplified Chinese routes, and flat `404.html`). Slashless routing is enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`.
 - **UI & Styling:** Tailwind CSS v4 + Rubric (`@base-ui/react` primitives, `motion`, pure neutral OKLCH tokens, Lucide icons, zero Paper/Vermilion overrides on UI chrome).
 - **Static Endpoints:** `scripts/build-static-endpoints.mjs` emits `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, and `/ecosystem.json` (7-product catalog including `rostra` in `dev`).
 - **Hosting & Redirects:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `run_worker_first: ["/api/*"]`, `src/server.ts`, deduplicated `public/_headers`), 26 ordered Layer 2 `301` rules in `public/_redirects`, and 9 Cloudflare Edge Free-plan Single Redirect Rules (out of 10) documented in [`docs/cloudflare-redirects.md`](./docs/cloudflare-redirects.md).

@@ -13,10 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as PrivacyIndexRouteImport } from './routes/privacy/index'
+import { Route as PrivacyDocketRouteImport } from './routes/privacy/docket'
 import { Route as PrivacyInquestRouteImport } from './routes/privacy/inquest'
 import { Route as ZhCnIndexRouteImport } from './routes/zh-cn/index'
 import { Route as ZhCnDocsIndexRouteImport } from './routes/zh-cn/docs/index'
 import { Route as ZhCnPrivacyIndexRouteImport } from './routes/zh-cn/privacy/index'
+import { Route as ZhCnPrivacyDocketRouteImport } from './routes/zh-cn/privacy/docket'
 import { Route as ZhCnPrivacyInquestRouteImport } from './routes/zh-cn/privacy/inquest'
 
 const IndexRoute = IndexRouteImport.update({
@@ -39,6 +41,11 @@ const PrivacyIndexRoute = PrivacyIndexRouteImport.update({
   path: '/privacy/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyDocketRoute = PrivacyDocketRouteImport.update({
+  id: '/privacy/docket',
+  path: '/privacy/docket',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyInquestRoute = PrivacyInquestRouteImport.update({
   id: '/privacy/inquest',
   path: '/privacy/inquest',
@@ -59,6 +66,11 @@ const ZhCnPrivacyIndexRoute = ZhCnPrivacyIndexRouteImport.update({
   path: '/zh-cn/privacy/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZhCnPrivacyDocketRoute = ZhCnPrivacyDocketRouteImport.update({
+  id: '/zh-cn/privacy/docket',
+  path: '/zh-cn/privacy/docket',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ZhCnPrivacyInquestRoute = ZhCnPrivacyInquestRouteImport.update({
   id: '/zh-cn/privacy/inquest',
   path: '/zh-cn/privacy/inquest',
@@ -68,10 +80,12 @@ const ZhCnPrivacyInquestRoute = ZhCnPrivacyInquestRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/privacy/docket': typeof PrivacyDocketRoute
   '/privacy/inquest': typeof PrivacyInquestRoute
   '/docs/': typeof DocsIndexRoute
   '/privacy/': typeof PrivacyIndexRoute
   '/zh-cn/': typeof ZhCnIndexRoute
+  '/zh-cn/privacy/docket': typeof ZhCnPrivacyDocketRoute
   '/zh-cn/privacy/inquest': typeof ZhCnPrivacyInquestRoute
   '/zh-cn/docs/': typeof ZhCnDocsIndexRoute
   '/zh-cn/privacy/': typeof ZhCnPrivacyIndexRoute
@@ -79,10 +93,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/privacy/docket': typeof PrivacyDocketRoute
   '/privacy/inquest': typeof PrivacyInquestRoute
   '/docs': typeof DocsIndexRoute
   '/privacy': typeof PrivacyIndexRoute
   '/zh-cn': typeof ZhCnIndexRoute
+  '/zh-cn/privacy/docket': typeof ZhCnPrivacyDocketRoute
   '/zh-cn/privacy/inquest': typeof ZhCnPrivacyInquestRoute
   '/zh-cn/docs': typeof ZhCnDocsIndexRoute
   '/zh-cn/privacy': typeof ZhCnPrivacyIndexRoute
@@ -91,10 +107,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/privacy/docket': typeof PrivacyDocketRoute
   '/privacy/inquest': typeof PrivacyInquestRoute
   '/docs/': typeof DocsIndexRoute
   '/privacy/': typeof PrivacyIndexRoute
   '/zh-cn/': typeof ZhCnIndexRoute
+  '/zh-cn/privacy/docket': typeof ZhCnPrivacyDocketRoute
   '/zh-cn/privacy/inquest': typeof ZhCnPrivacyInquestRoute
   '/zh-cn/docs/': typeof ZhCnDocsIndexRoute
   '/zh-cn/privacy/': typeof ZhCnPrivacyIndexRoute
@@ -104,10 +122,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/404'
+    | '/privacy/docket'
     | '/privacy/inquest'
     | '/docs/'
     | '/privacy/'
     | '/zh-cn/'
+    | '/zh-cn/privacy/docket'
     | '/zh-cn/privacy/inquest'
     | '/zh-cn/docs/'
     | '/zh-cn/privacy/'
@@ -115,10 +135,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/404'
+    | '/privacy/docket'
     | '/privacy/inquest'
     | '/docs'
     | '/privacy'
     | '/zh-cn'
+    | '/zh-cn/privacy/docket'
     | '/zh-cn/privacy/inquest'
     | '/zh-cn/docs'
     | '/zh-cn/privacy'
@@ -126,10 +148,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/404'
+    | '/privacy/docket'
     | '/privacy/inquest'
     | '/docs/'
     | '/privacy/'
     | '/zh-cn/'
+    | '/zh-cn/privacy/docket'
     | '/zh-cn/privacy/inquest'
     | '/zh-cn/docs/'
     | '/zh-cn/privacy/'
@@ -138,10 +162,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
+  PrivacyDocketRoute: typeof PrivacyDocketRoute
   PrivacyInquestRoute: typeof PrivacyInquestRoute
   DocsIndexRoute: typeof DocsIndexRoute
   PrivacyIndexRoute: typeof PrivacyIndexRoute
   ZhCnIndexRoute: typeof ZhCnIndexRoute
+  ZhCnPrivacyDocketRoute: typeof ZhCnPrivacyDocketRoute
   ZhCnPrivacyInquestRoute: typeof ZhCnPrivacyInquestRoute
   ZhCnDocsIndexRoute: typeof ZhCnDocsIndexRoute
   ZhCnPrivacyIndexRoute: typeof ZhCnPrivacyIndexRoute
@@ -177,6 +203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy/docket': {
+      id: '/privacy/docket'
+      path: '/privacy/docket'
+      fullPath: '/privacy/docket'
+      preLoaderRoute: typeof PrivacyDocketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy/inquest': {
       id: '/privacy/inquest'
       path: '/privacy/inquest'
@@ -205,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZhCnPrivacyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zh-cn/privacy/docket': {
+      id: '/zh-cn/privacy/docket'
+      path: '/zh-cn/privacy/docket'
+      fullPath: '/zh-cn/privacy/docket'
+      preLoaderRoute: typeof ZhCnPrivacyDocketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/zh-cn/privacy/inquest': {
       id: '/zh-cn/privacy/inquest'
       path: '/zh-cn/privacy/inquest'
@@ -218,10 +258,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
+  PrivacyDocketRoute: PrivacyDocketRoute,
   PrivacyInquestRoute: PrivacyInquestRoute,
   DocsIndexRoute: DocsIndexRoute,
   PrivacyIndexRoute: PrivacyIndexRoute,
   ZhCnIndexRoute: ZhCnIndexRoute,
+  ZhCnPrivacyDocketRoute: ZhCnPrivacyDocketRoute,
   ZhCnPrivacyInquestRoute: ZhCnPrivacyInquestRoute,
   ZhCnDocsIndexRoute: ZhCnDocsIndexRoute,
   ZhCnPrivacyIndexRoute: ZhCnPrivacyIndexRoute,

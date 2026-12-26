@@ -26,6 +26,7 @@ describe('organization llms endpoints and sitemap', () => {
       `${SITE_CONFIG.siteUrl}/docs`,
       `${SITE_CONFIG.siteUrl}/privacy`,
       `${SITE_CONFIG.siteUrl}/privacy/inquest`,
+      `${SITE_CONFIG.siteUrl}/privacy/docket`,
       'https://github.com/judexlabs/miter',
       'https://github.com/judexlabs/assize',
       'https://github.com/judexlabs/rostra',
@@ -58,13 +59,13 @@ describe('organization llms endpoints and sitemap', () => {
     expect(full).not.toContain('0.4.0');
   });
 
-  it('builds sitemap.xml with all 8 canonical slashless URLs and bilingual hreflang alternates', () => {
+  it('builds sitemap.xml with all 10 canonical slashless URLs and bilingual hreflang alternates', () => {
     const xml = buildSitemapXml();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect(locs).toHaveLength(ALL_CANONICAL_ROUTES.length);
-    expect(locs).toHaveLength(8);
+    expect(locs).toHaveLength(10);
 
     for (const route of ALL_CANONICAL_ROUTES) {
       const expected = getCanonicalUrl(route);
@@ -76,6 +77,9 @@ describe('organization llms endpoints and sitemap', () => {
     expect(xml).toContain('hreflang="en" href="https://judexlabs.com/privacy/inquest"');
     expect(xml).toContain('hreflang="zh-Hans" href="https://judexlabs.com/zh-cn/privacy/inquest"');
     expect(xml).toContain('hreflang="x-default" href="https://judexlabs.com/privacy/inquest"');
+    expect(xml).toContain('hreflang="en" href="https://judexlabs.com/privacy/docket"');
+    expect(xml).toContain('hreflang="zh-Hans" href="https://judexlabs.com/zh-cn/privacy/docket"');
+    expect(xml).toContain('hreflang="x-default" href="https://judexlabs.com/privacy/docket"');
     expect(xml).not.toContain('/404');
   });
 });

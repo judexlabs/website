@@ -18,6 +18,7 @@ const inlineMonoLinkClass =
 export function PrivacyIndexPage({ locale }: PrivacyIndexPageProps) {
   const dict = getPrivacyDictionary(locale).index;
   const inquestPrivacyHref = toSitePath('/privacy/inquest', locale);
+  const docketPrivacyHref = toSitePath('/privacy/docket', locale);
 
   return (
     <div className="flex flex-col">
@@ -69,6 +70,25 @@ export function PrivacyIndexPage({ locale }: PrivacyIndexPageProps) {
                   <p className="text-base font-semibold text-foreground">{dict.inquestCardTitle}</p>
                   <p className="mt-1 font-mono text-xs text-muted-foreground">
                     {dict.inquestCardMeta}
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium whitespace-nowrap text-foreground">
+                  <span>{dict.readPolicy}</span>
+                  <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+                </span>
+              </CardContent>
+            </Card>
+          </a>
+          <a
+            href={docketPrivacyHref}
+            className="mt-3 block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Card className="transition-colors hover:bg-muted/40">
+              <CardContent className="flex flex-col gap-2 py-1 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-base font-semibold text-foreground">{dict.docketCardTitle}</p>
+                  <p className="mt-1 font-mono text-xs text-muted-foreground">
+                    {dict.docketCardMeta}
                   </p>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium whitespace-nowrap text-foreground">

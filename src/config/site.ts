@@ -26,6 +26,7 @@ export const SITE_CONFIG = {
   docsLlmsUrl: `${SITE_URL}/llms.txt`,
   privacyUrl: `${SITE_URL}/privacy`,
   privacyExtensionUrl: `${SITE_URL}/privacy/inquest`,
+  privacyDocketUrl: `${SITE_URL}/privacy/docket`,
   charterUrl: 'https://github.com/judexlabs/.github/blob/release/CHARTER.md',
   charterZhUrl: 'https://github.com/judexlabs/.github/blob/release/CHARTER.zh-CN.md',
   githubOrgUrl: 'https://github.com/judexlabs',

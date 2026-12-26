@@ -11,9 +11,9 @@
 
 ## Stack & Architecture
 
-- **Framework & routing:** TanStack Start + TanStack Router + React 19 with full static prerendering (`ALL_PRERENDER_ROUTES`: **9 HTML files** — 4 English canonical routes `/`, `/docs`, `/privacy`, `/privacy/inquest`, 4 Simplified Chinese mirrors under `/zh-cn/*`, and flat `/404.html`). Product documentation lives on standalone subdomains (`remand.judexlabs.com`, `inquest.judexlabs.com`, `rubric.judexlabs.com`, `docket.judexlabs.com`); there is no local MDX or Pagefind bundle in this repository.
+- **Framework & routing:** TanStack Start + TanStack Router + React 19 with full static prerendering (`ALL_PRERENDER_ROUTES`: **11 HTML files** — 5 English canonical routes `/`, `/docs`, `/privacy`, `/privacy/inquest`, `/privacy/docket`, 5 Simplified Chinese mirrors under `/zh-cn/*`, and flat `/404.html`). Product documentation lives on standalone subdomains (`remand.judexlabs.com`, `inquest.judexlabs.com`, `rubric.judexlabs.com`, `docket.judexlabs.com`); there is no local MDX or Pagefind bundle in this repository.
 - **UI & styling:** Tailwind CSS v4 + Rubric (`@base-ui/react` primitives, `motion`, pure neutral OKLCH tokens in `src/styles/global.css`, `lucide-react` icons, and zero Paper/Vermilion overrides on UI chrome).
-- **Static endpoints:** `scripts/build-static-endpoints.mjs` emits `/llms.txt` (org directory across all 7 products), compact `/llms-full.txt` (mission, pillars, 7-product overview, website privacy summary, and Inquest Chrome Web Store disclosure summary from `src/data/inquest-legal.json`), `/sitemap.xml` (8 slashless canonical URLs with `hreflang`), and `/ecosystem.json` (canonical 7-product catalog including `rostra` in `dev`).
+- **Static endpoints:** `scripts/build-static-endpoints.mjs` emits `/llms.txt` (org directory across all 7 products), compact `/llms-full.txt` (mission, pillars, 7-product overview, website privacy summary, and Inquest Chrome Web Store disclosure summary from `src/data/inquest-legal.json`), `/sitemap.xml` (10 slashless canonical URLs with `hreflang`), and `/ecosystem.json` (canonical 7-product catalog including `rostra` in `dev`).
 - **Edge & hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `html_handling: "drop-trailing-slash"`, `not_found_handling: "404-page"`, and `run_worker_first: ["/api/*"]`), `src/server.ts` (security headers, `resolveRedirect`, and edge-cached `GET /api/versions` returning live-only `remand.cli`, `remand.lint`, and `inquest.mcp` versions with static fallbacks), deduplicated `public/_headers`, 26 ordered Layer 2 `301` rules in `public/_redirects`, and 9 of 10 Cloudflare Edge Free-plan Single Redirect Rules documented in `docs/cloudflare-redirects.md`.
 
 ## Strict Self-Containment & Public Hygiene
@@ -27,6 +27,7 @@
 
 - Keep `/privacy/inquest` and `src/data/privacy-extension.ts` (sourced from minimal `src/data/inquest-legal.json`) strictly aligned with the Chrome Web Store listing: `effectiveDate`, 7-row data disclosure table, 8-row ordered permissions table, and 3 Chrome Data Use certifications. Do not render volatile extension version numbers on the legal page.
 - Keep `/zh-cn/privacy/inquest` (`src/data/privacy-extension-zh.ts`) locked by `sourceSha256` (`hashLegalSource` / `verifyChineseLegalParity`) against the English legal source and retain the controlling-English notice.
+- Keep `/zh-cn/privacy/docket` (`src/data/privacy-docket-zh.ts`) locked by `sourceSha256` (`hashLegalSource` / `verifyDocketChineseParity`) against `src/data/privacy-docket.ts` and retain the controlling-English notice.
 - Operator is **Judex Labs** (independent developer project; do not invent corporate registrations).
 - Contact emails: `privacy@judexlabs.com`, `support@judexlabs.com`, `social@judexlabs.com`.
 - Support email retention: max 3 months after resolution (or deleted earlier on request). Global user-rights response: within 30 days.

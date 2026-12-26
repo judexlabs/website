@@ -70,10 +70,10 @@ function parseSitemapUrlBlocks(xml: string) {
 }
 
 describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () => {
-  it('emits exactly 9 HTML files (4 EN + 4 ZH-CN + flat 404.html) and required static endpoints', () => {
-    expect(EXPECTED_PER_LOCALE).toBe(4);
-    expect(EXPECTED_CANONICAL).toBe(8);
-    expect(EXPECTED_HTML).toBe(9);
+  it('emits exactly 11 HTML files (5 EN + 5 ZH-CN + flat 404.html) and required static endpoints', () => {
+    expect(EXPECTED_PER_LOCALE).toBe(5);
+    expect(EXPECTED_CANONICAL).toBe(10);
+    expect(EXPECTED_HTML).toBe(11);
     expect(fs.existsSync(path.join(distDir, '404'))).toBe(false);
 
     const requiredFiles = [
@@ -81,10 +81,12 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
       'docs/index.html',
       'privacy/index.html',
       'privacy/inquest/index.html',
+      'privacy/docket/index.html',
       'zh-cn/index.html',
       'zh-cn/docs/index.html',
       'zh-cn/privacy/index.html',
       'zh-cn/privacy/inquest/index.html',
+      'zh-cn/privacy/docket/index.html',
       '404.html',
       'llms.txt',
       'llms-full.txt',
@@ -220,7 +222,7 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
     expect(wranglerConfig.assets?.run_worker_first).toEqual(['/api/*']);
   });
 
-  it('emits 8 slashless sitemap.xml URLs with en/zh-Hans/x-default hreflang alternates on every entry', () => {
+  it('emits 10 slashless sitemap.xml URLs with en/zh-Hans/x-default hreflang alternates on every entry', () => {
     const xml = readDistFile('sitemap.xml');
 
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
@@ -254,7 +256,7 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
 });
 
 describe('HTML metadata, portal routes, and 404 hygiene', () => {
-  it('emits matching lang, single title, slashless canonical, hreflang, OG, JSON-LD, and theme script on all 8 canonical pages', () => {
+  it('emits matching lang, single title, slashless canonical, hreflang, OG, JSON-LD, and theme script on all 10 canonical pages', () => {
     for (const route of EN_CANONICAL_ROUTES) {
       const alternates = getAlternateUrls(route);
 
@@ -335,10 +337,14 @@ describe('HTML metadata, portal routes, and 404 hygiene', () => {
 
     const privacy = readRouteHtml('/privacy');
     const privacyInquest = readRouteHtml('/privacy/inquest');
+    const privacyDocket = readRouteHtml('/privacy/docket');
 
     expect(privacy).toContain('privacy@judexlabs.com');
+    expect(privacy).toContain('href="/privacy/docket"');
     expect(privacyInquest).toContain('https://id.judexlabs.com');
     expect(privacyInquest).not.toContain('0.4.0');
+    expect(privacyDocket).toContain('docket.judexlabs.com');
+    expect(privacyDocket).toContain('BYOK');
   });
 });
 

@@ -5,6 +5,7 @@ export const STATIC_PAGE_PATHS: readonly string[] = [
   '/docs',
   '/privacy',
   '/privacy/inquest',
+  '/privacy/docket',
 ] as const;
 
 export const EN_CANONICAL_ROUTES: readonly string[] = [...STATIC_PAGE_PATHS];

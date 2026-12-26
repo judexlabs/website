@@ -69,7 +69,7 @@ describe('dual licensing and governance files', () => {
       expect(doc).toContain('All Rights Reserved');
       expect(doc).toContain('TanStack Start');
       expect(doc).toContain('Rubric');
-      expect(doc).toContain('9 HTML files');
+      expect(doc).toContain('11 HTML files');
       expect(doc).toContain('inquest-legal.json');
       expect(doc).toContain('ecosystem.json');
       expect(doc).toContain('docs/cloudflare-redirects.md');

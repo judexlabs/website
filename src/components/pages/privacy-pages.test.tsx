@@ -3,9 +3,12 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { PrivacyDocketPage } from '@/components/pages/privacy-docket-page';
 import { PrivacyIndexPage } from '@/components/pages/privacy-index-page';
 import { PrivacyInquestPage } from '@/components/pages/privacy-inquest-page';
 import { SITE_CONFIG } from '@/config/site';
+import { DOCKET_PRIVACY_EN } from '@/data/privacy-docket';
+import { DOCKET_PRIVACY_ZH } from '@/data/privacy-docket-zh';
 import {
   CHROME_DATA_USE_CERTIFICATIONS,
   EXTENSION_DATA_DISCLOSURES,
@@ -17,6 +20,7 @@ import {
   EXTENSION_PERMISSIONS_ZH,
 } from '@/data/privacy-extension-zh';
 import { PRIVACY_DICTIONARY } from '@/i18n/dictionaries/privacy';
+import { PRIVACY_DOCKET_DICTIONARY } from '@/i18n/dictionaries/privacy-docket';
 import { routeTree } from '@/routeTree.gen';
 
 afterEach(() => {
@@ -227,12 +231,61 @@ describe('PrivacyInquestPage', () => {
   });
 });
 
+describe('PrivacyDocketPage', () => {
+  it('renders English data categories, sections, and terms link on /privacy/docket', () => {
+    const { container } = render(createElement(PrivacyDocketPage, { locale: 'en' }));
+
+    expect(container.querySelector('main')).toBeNull();
+    expect(container.querySelectorAll('select')).toHaveLength(0);
+
+    const text = container.textContent ?? '';
+
+    for (const row of DOCKET_PRIVACY_EN.dataRows) {
+      expect(text).toContain(row.dataCategory);
+    }
+
+    for (const section of DOCKET_PRIVACY_EN.sections) {
+      expect(text).toContain(section.heading);
+    }
+
+    expect(screen.getByRole('link', { name: 'Docket Terms of Service' }).getAttribute('href')).toBe(
+      'https://docket.judexlabs.com/terms',
+    );
+  });
+
+  it('renders Chinese translation, controlling-English Alert, and scoped links on /zh-cn/privacy/docket', () => {
+    const { container } = render(createElement(PrivacyDocketPage, { locale: 'zh-cn' }));
+
+    expect(container.querySelector('main')).toBeNull();
+    expect(container.querySelectorAll('select')).toHaveLength(0);
+
+    const controllingLink = screen.getByRole('link', { name: '/privacy/docket' });
+
+    expect(controllingLink.getAttribute('href')).toBe('/privacy/docket');
+    expect(controllingLink.getAttribute('hreflang')).toBe('en');
+
+    const text = container.textContent ?? '';
+
+    for (const row of DOCKET_PRIVACY_ZH.dataRows) {
+      expect(text).toContain(row.dataCategoryZh);
+    }
+
+    expect(screen.getByRole('link', { name: 'Docket 服务条款' }).getAttribute('href')).toBe(
+      'https://docket.judexlabs.com/zh-cn/terms',
+    );
+
+    assertZhPrivacyLinksScoped(container, ['/privacy/docket']);
+  });
+});
+
 describe('TanStack Router privacy SSR routes', () => {
-  it('renders EN and ZH-CN /privacy and /privacy/inquest routes with localized metadata', async () => {
+  it('renders EN and ZH-CN /privacy, /privacy/inquest, and /privacy/docket routes with localized metadata', async () => {
     const enPrivacy = await renderRouteHtml('/privacy');
     const zhPrivacy = await renderRouteHtml('/zh-cn/privacy');
     const enInquestPrivacy = await renderRouteHtml('/privacy/inquest');
     const zhInquestPrivacy = await renderRouteHtml('/zh-cn/privacy/inquest');
+    const enDocketPrivacy = await renderRouteHtml('/privacy/docket');
+    const zhDocketPrivacy = await renderRouteHtml('/zh-cn/privacy/docket');
 
     expect(enPrivacy).toContain(`<title>${PRIVACY_DICTIONARY.en.index.metaTitle}</title>`);
     expect(enPrivacy).toContain('<link rel="canonical" href="https://judexlabs.com/privacy"/>');
@@ -258,6 +311,18 @@ describe('TanStack Router privacy SSR routes', () => {
     );
     expect(zhInquestPrivacy).toContain(
       '<link rel="canonical" href="https://judexlabs.com/zh-cn/privacy/inquest"/>',
+    );
+
+    expect(enDocketPrivacy).toContain(`<title>${PRIVACY_DOCKET_DICTIONARY.en.metaTitle}</title>`);
+    expect(enDocketPrivacy).toContain(
+      '<link rel="canonical" href="https://judexlabs.com/privacy/docket"/>',
+    );
+
+    expect(zhDocketPrivacy).toContain(
+      `<title>${PRIVACY_DOCKET_DICTIONARY['zh-cn'].metaTitle}</title>`,
+    );
+    expect(zhDocketPrivacy).toContain(
+      '<link rel="canonical" href="https://judexlabs.com/zh-cn/privacy/docket"/>',
     );
   });
 });

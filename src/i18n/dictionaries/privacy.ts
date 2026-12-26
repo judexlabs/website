@@ -17,6 +17,8 @@ export interface PrivacyDictionary {
     readonly productPoliciesLead: string;
     readonly inquestCardTitle: string;
     readonly inquestCardMeta: string;
+    readonly docketCardTitle: string;
+    readonly docketCardMeta: string;
     readonly readPolicy: string;
     readonly scopeHeading: string;
     readonly scopeBeforeDomain: string;
@@ -127,6 +129,8 @@ export const PRIVACY_DICTIONARY: Readonly<Record<Locale, PrivacyDictionary>> = {
         'Products with distinct local or browser data-handling models publish dedicated disclosures that take precedence over this general policy.',
       inquestCardTitle: 'Inquest Browser Extension',
       inquestCardMeta: 'Zero Inquest telemetry · Local-first browser extension',
+      docketCardTitle: 'Docket',
+      docketCardMeta: 'Accounts, OAuth tokens, API keys, BYOK, and public CC BY-SA 4.0 archive',
       readPolicy: 'Read policy',
       scopeHeading: '1. Scope',
       scopeBeforeDomain: 'This policy covers ',
@@ -246,6 +250,8 @@ export const PRIVACY_DICTIONARY: Readonly<Record<Locale, PrivacyDictionary>> = {
         '具有独立本地或浏览器数据处理模型的产品会发布专门的隐私披露，且该专门披露优先于本通用政策适用。',
       inquestCardTitle: 'Inquest 浏览器扩展',
       inquestCardMeta: '零 Inquest 遥测 · 本地优先浏览器扩展',
+      docketCardTitle: 'Docket',
+      docketCardMeta: '账号、OAuth 令牌、API Key、BYOK 与 CC BY-SA 4.0 公开档案',
       readPolicy: '阅读政策',
       scopeHeading: '1. 适用范围',
       scopeBeforeDomain: '本政策适用于 ',
