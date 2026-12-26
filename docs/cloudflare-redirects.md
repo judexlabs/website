@@ -264,3 +264,50 @@ curl -I "https://judexlabs.com/"
 ```
 
 After removing the `docs.judexlabs.com` custom domain binding and verifying the `301` checks above, delete the legacy `judexlabs-docs` Worker so no retired deployment remains active.
+
+---
+
+## 5. Alias Domain: `judexlabs.dev` Temporary Redirect (302)
+
+`judexlabs.dev` is configured as a temporary `302` redirect to `https://judexlabs.com` so the domain remains reserved for future developer services or API endpoints without locking visitors and caches into a permanent `301`.
+
+### DNS Records (`judexlabs.dev` zone)
+
+| Type   | Name     | Content                                             | Proxy Status | TTL  |
+| :----- | :------- | :-------------------------------------------------- | :----------- | :--- |
+| `AAAA` | `@`      | `100::`                                             | Proxied      | Auto |
+| `AAAA` | `www`    | `100::`                                             | Proxied      | Auto |
+| `TXT`  | `@`      | `"v=spf1 -all"`                                     | DNS only     | Auto |
+| `TXT`  | `_dmarc` | `"v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;"` | DNS only     | Auto |
+
+- Enable **SSL/TLS -> Edge Certificates -> Always Use HTTPS: `on`**.
+- The defensive `SPF` and `DMARC` records reject spoofed mail sent from `@judexlabs.dev`.
+
+### Single Redirect Rule (`judexlabs-dev-to-com`)
+
+Configure under **judexlabs.dev -> Rules -> Redirect Rules -> Single Redirects**:
+
+- **Description:** Temporarily redirect `judexlabs.dev` and `www.judexlabs.dev` to `judexlabs.com` preserving path and query
+- **When incoming requests match (Custom filter expression):**
+  ```text
+  http.host eq "judexlabs.dev" or http.host eq "www.judexlabs.dev"
+  ```
+- **Target URL (`Dynamic` expression):**
+  ```text
+  concat("https://judexlabs.com", http.request.uri.path)
+  ```
+- **Status code:** `302`
+- **Preserve query string:** `true`
+
+### Smoke Checks
+
+```bash
+curl -I "https://judexlabs.dev/"
+# Expect: HTTP/2 302, location: https://judexlabs.com/
+
+curl -I "https://judexlabs.dev/remand?ref=dev"
+# Expect: HTTP/2 302, location: https://judexlabs.com/remand?ref=dev
+
+curl -I "https://www.judexlabs.dev/docs/inquest"
+# Expect: HTTP/2 302, location: https://judexlabs.com/docs/inquest
+```
