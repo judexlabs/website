@@ -1,12 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseConfigFileTextToJson } from 'typescript';
 import { describe, expect, it } from 'vite-plus/test';
 import { ALL_CANONICAL_ROUTES, EN_CANONICAL_ROUTES } from '@/config/routes';
 import { SITE_CONFIG } from '@/config/site';
 import { getAlternateUrls, getCanonicalUrl, toSitePath } from '@/i18n/urls';
+import { validateEcosystemCatalog } from '@/lib/ecosystem/catalog';
 import { SAME_HOST_REDIRECTS } from '@/lib/redirects';
 import { renderRuleIndexRows } from '@/lib/upstream-markdown';
-import { CONTRACTS, readDistFile, readRouteHtml, walkFiles } from './contracts.fixture';
+import {
+  CONTRACTS,
+  readDistFile,
+  readRepoFile,
+  readRouteHtml,
+  walkFiles,
+} from './contracts.fixture';
 
 const { distDir, repoRoot } = CONTRACTS;
 const EXPECTED_PER_LOCALE = EN_CANONICAL_ROUTES.length;
@@ -81,6 +89,7 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
       'robots.txt',
       '_redirects',
       '_headers',
+      'ecosystem.json',
     ];
 
     for (const rel of requiredFiles) {
@@ -147,6 +156,70 @@ describe('built artifacts, sitemap, redirects, headers, and Pagefind', () => {
 
     expect(robots).toContain('Sitemap: https://judexlabs.com/sitemap.xml');
     expect(robots).not.toContain('sitemap-index.xml');
+  });
+
+  it('emits valid static /ecosystem.json with /ecosystem.json _headers CORS and zero Worker invocations', () => {
+    const rawCatalog = JSON.parse(readDistFile('ecosystem.json')) as unknown;
+    const validated = validateEcosystemCatalog(rawCatalog);
+
+    expect(validated).not.toBeNull();
+    expect(validated?.items.map((item) => [item.id, item.status])).toEqual([
+      ['docket', 'live'],
+      ['remand', 'live'],
+      ['inquest', 'live'],
+      ['rubric', 'live'],
+      ['miter', 'dev'],
+      ['assize', 'dev'],
+    ]);
+
+    const headersRaw = readDistFile('_headers');
+    const blocks: Array<{ route: string; headers: string[] }> = [];
+
+    for (const line of headersRaw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+
+      if (trimmed === '' || trimmed.startsWith('#')) {
+        continue;
+      }
+
+      if (/^\S/.test(line)) {
+        blocks.push({ route: trimmed, headers: [] });
+      } else {
+        blocks.at(-1)?.headers.push(trimmed);
+      }
+    }
+
+    expect(blocks).toEqual([
+      {
+        route: '/*',
+        headers: [
+          'X-Content-Type-Options: nosniff',
+          'Referrer-Policy: strict-origin-when-cross-origin',
+          'X-Frame-Options: DENY',
+        ],
+      },
+      {
+        route: '/ecosystem.json',
+        headers: [
+          'Access-Control-Allow-Origin: *',
+          'Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+          'X-Content-Type-Options: nosniff',
+          'Referrer-Policy: strict-origin-when-cross-origin',
+        ],
+      },
+    ]);
+
+    const parsedWrangler = parseConfigFileTextToJson(
+      'wrangler.jsonc',
+      readRepoFile('wrangler.jsonc'),
+    );
+
+    expect(parsedWrangler.error).toBeUndefined();
+    const wranglerConfig = parsedWrangler.config as {
+      assets?: { run_worker_first?: unknown };
+    };
+
+    expect(wranglerConfig.assets?.run_worker_first).toEqual(['/api/*']);
   });
 
   it('emits 78 slashless sitemap.xml URLs with en/zh-Hans/x-default hreflang alternates on every entry', () => {

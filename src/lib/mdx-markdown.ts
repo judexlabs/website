@@ -318,7 +318,9 @@ function formatAside(attrs: string, inner: string) {
   }
 
   const firstLine = lines[0] ?? '';
-  const startsWithBlock = /^(?:[-*+]\s|\d+\.\s|>|#)/.test(firstLine);
+  const startsWithBlock =
+    /^(?:[-*+]\s|\d+\.\s|>|#)/.test(firstLine) ||
+    firstLine.trimStart().startsWith(FENCE_TOKEN_PREFIX);
 
   if (lines.length === 1 && !startsWithBlock) {
     return `> **${title}:** ${firstLine}`;

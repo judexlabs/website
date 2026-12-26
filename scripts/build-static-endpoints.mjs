@@ -2,6 +2,10 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
+  STATIC_ECOSYSTEM_CATALOG,
+  validateEcosystemCatalog,
+} from '../src/lib/ecosystem/catalog.ts';
+import {
   buildLlmsFull,
   buildLlmsIndex,
   buildProductLlmsFull,
@@ -41,12 +45,18 @@ async function buildStaticEndpoints() {
   await normalizeNotFoundPage();
 
   const records = loadEnglishLlmsRecords();
+  const validatedCatalog = validateEcosystemCatalog(STATIC_ECOSYSTEM_CATALOG);
+
+  if (validatedCatalog === null) {
+    throw new Error('STATIC_ECOSYSTEM_CATALOG failed validateEcosystemCatalog()');
+  }
 
   await writeStaticFile('llms.txt', buildLlmsIndex(records));
   await writeStaticFile('llms-full.txt', buildLlmsFull(records));
   await writeStaticFile('docs/inquest/llms-full.txt', buildProductLlmsFull('inquest', records));
   await writeStaticFile('docs/remand/llms-full.txt', buildProductLlmsFull('remand', records));
   await writeStaticFile('sitemap.xml', buildSitemapXml());
+  await writeStaticFile('ecosystem.json', `${JSON.stringify(validatedCatalog, null, 2)}\n`);
 }
 
 await buildStaticEndpoints();

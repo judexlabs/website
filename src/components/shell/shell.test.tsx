@@ -1,5 +1,5 @@
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { SITE_CONFIG } from '@/config/site';
@@ -322,6 +322,37 @@ describe('SiteHeader', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Docs' }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('opens EcosystemSwitcher with all 6 products, local route overrides, and In Dev badges', async () => {
+    render(
+      <ThemeProvider storage={createMemoryStorage()}>
+        <SiteHeader locale="en" pathname="/inquest" />
+      </ThemeProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Inquest — Products' }));
+
+    const popup = await screen.findByLabelText('Judex Labs ecosystem');
+    const panel = within(popup);
+
+    expect(panel.getByRole('link', { name: /Judex Labs/i }).getAttribute('href')).toBe('/');
+    expect(panel.getByRole('link', { name: /Docket/i }).getAttribute('href')).toBe(
+      'https://docket.judexlabs.com',
+    );
+    expect(panel.getByRole('link', { name: /Remand/i }).getAttribute('href')).toBe('/remand');
+    expect(panel.getByRole('link', { name: /Inquest/i }).getAttribute('href')).toBe('/inquest');
+    expect(panel.getByRole('link', { name: /Inquest/i }).getAttribute('aria-current')).toBe('page');
+    expect(panel.getByRole('link', { name: /Rubric/i }).getAttribute('href')).toBe(
+      'https://rubric.judexlabs.com',
+    );
+    expect(panel.getByRole('link', { name: /Miter/i }).getAttribute('href')).toBe(
+      'https://github.com/judexlabs/miter',
+    );
+    expect(panel.getByRole('link', { name: /Assize/i }).getAttribute('href')).toBe(
+      'https://github.com/judexlabs/assize',
+    );
+    expect(panel.getAllByText('In Dev')).toHaveLength(2);
   });
 });
 

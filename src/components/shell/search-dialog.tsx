@@ -35,6 +35,7 @@ export interface SearchDialogProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly locale: Locale;
+  /** Must be referentially stable; changing identity resets cache/failure state and re-preloads when open. */
   readonly loadPagefind?: () => Promise<PagefindModule>;
   readonly onNavigate?: (url: string) => void;
 }
@@ -43,7 +44,8 @@ const MAX_RESULTS = 10;
 const SCAN_BATCH_SIZE = 12;
 
 async function loadBrowserPagefind(): Promise<PagefindModule> {
-  const pagefindUrl = '/pagefind/pagefind.js';
+  // WHY: Resolve against location.origin so bundlers do not constant-fold into a static import literal.
+  const pagefindUrl = new URL('/pagefind/pagefind.js', globalThis.location.origin).href;
   const loaded: unknown = await import(/* @vite-ignore */ pagefindUrl);
 
   if (typeof loaded !== 'object' || loaded === null || !('search' in loaded)) {
@@ -121,7 +123,7 @@ export function SearchDialog({
     }
 
     let cancelled = false;
-    const activeLoader = loaderRef.current;
+    const activeLoader = loadPagefind;
 
     void ensurePagefind().catch(() => {
       if (!cancelled && loaderRef.current === activeLoader) {
@@ -132,7 +134,7 @@ export function SearchDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, ensurePagefind]);
+  }, [open, ensurePagefind, loadPagefind]);
 
   const handleSearch = useCallback(
     async (query: string): Promise<readonly DocsSearchResult[]> => {

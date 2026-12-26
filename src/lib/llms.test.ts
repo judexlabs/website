@@ -154,6 +154,13 @@ describe('normalizeMdxToMarkdown', () => {
     expect(output).not.toMatch(/<\/?(Aside|Badge|Card|CardGrid|Steps|Tabs|TabItem)\b/);
   });
 
+  it('keeps Aside title on its own blockquote line when content starts with a fenced code block', () => {
+    const input = ['<Aside title="Example">', '```bash', 'echo hi', '```', '</Aside>'].join('\n');
+    const output = normalizeMdxToMarkdown(input);
+
+    expect(output).toBe('> **Example:**\n> ```bash\n> echo hi\n> ```');
+  });
+
   it('expands ProductVersion, UpstreamCount, and RuleIndexTable outside code fences', () => {
     const input = [
       'MCP: <ProductVersion product="inquest" artifact="mcp" />',

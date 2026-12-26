@@ -158,7 +158,7 @@ export function DocsSearchDialog({
   );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
-    if (event.nativeEvent.isComposing || results.length === 0) {
+    if (event.nativeEvent.isComposing || status !== 'results' || results.length === 0) {
       return;
     }
 

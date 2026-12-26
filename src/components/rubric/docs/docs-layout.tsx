@@ -95,11 +95,7 @@ export function DocsLayout({
                 type="button"
                 variant="outline"
                 size="sm"
-                aria-label={
-                  mobileHeaderTitle
-                    ? `${openNavigationLabel}: ${mobileHeaderTitle}`
-                    : openNavigationLabel
-                }
+                aria-label={`${openNavigationLabel}: ${mobileHeaderTitle ?? sidebarTitle}`}
                 className="gap-2"
               />
             }
