@@ -97,16 +97,18 @@ describe('ecosystem catalog', () => {
         id: 'rostra',
         group: 'foundation',
         stage: undefined,
-        status: 'dev',
-        href: 'https://github.com/judexlabs/rostra',
-        supportsLocalePrefix: false,
+        status: 'live',
+        href: 'https://rostra.judexlabs.com',
+        supportsLocalePrefix: true,
       },
     ]);
 
     const remand = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'remand');
     const inquest = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'inquest');
+    const rostra = STATIC_ECOSYSTEM_CATALOG.items.find((item) => item.id === 'rostra');
     expect(remand?.docsHref).toBe('https://remand.judexlabs.com/docs');
     expect(inquest?.docsHref).toBe('https://inquest.judexlabs.com/docs');
+    expect(rostra?.docsHref).toBe('https://rostra.judexlabs.com/docs');
 
     expect(validateEcosystemCatalog(STATIC_ECOSYSTEM_CATALOG)).toEqual(STATIC_ECOSYSTEM_CATALOG);
   });
@@ -260,11 +262,9 @@ describe('ecosystem catalog', () => {
       'https://github.com/judexlabs/assize',
     );
 
-    expect(rostra && resolveEcosystemHref(rostra, 'en')).toBe(
-      'https://github.com/judexlabs/rostra',
-    );
+    expect(rostra && resolveEcosystemHref(rostra, 'en')).toBe('https://rostra.judexlabs.com');
     expect(rostra && resolveEcosystemHref(rostra, 'zh-cn')).toBe(
-      'https://github.com/judexlabs/rostra',
+      'https://rostra.judexlabs.com/zh-cn',
     );
 
     expect(resolveOrgHomeHref(STATIC_ECOSYSTEM_CATALOG, 'en')).toBe('https://judexlabs.com');

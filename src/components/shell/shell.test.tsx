@@ -281,9 +281,9 @@ describe('SiteHeader', () => {
       'https://github.com/judexlabs/assize',
     );
     expect(panel.getByRole('link', { name: /Rostra/i }).getAttribute('href')).toBe(
-      'https://github.com/judexlabs/rostra',
+      'https://rostra.judexlabs.com',
     );
-    expect(panel.getAllByText('In Dev')).toHaveLength(3);
+    expect(panel.getAllByText('In Dev')).toHaveLength(2);
   });
 });
 

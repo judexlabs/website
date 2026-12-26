@@ -18,6 +18,11 @@ const PER_PRODUCT_LLMS: Readonly<Record<string, readonly string[]>> = {
     `llms-full.txt: ${SITE_CONFIG.inquestUrl}/llms-full.txt`,
   ],
   rubric: [`docs: ${SITE_CONFIG.rubricUrl}/docs`, `llms.txt: ${SITE_CONFIG.rubricUrl}/llms.txt`],
+  rostra: [
+    `docs: ${SITE_CONFIG.rostraDocsUrl}`,
+    `llms.txt: ${SITE_CONFIG.rostraUrl}/llms.txt`,
+    `llms-full.txt: ${SITE_CONFIG.rostraUrl}/llms-full.txt`,
+  ],
 };
 
 function formatProductDirectorySection(): string[] {
@@ -55,6 +60,7 @@ export function buildLlmsIndex(): string {
       `- [Inquest llms.txt](${SITE_CONFIG.inquestUrl}/llms.txt) / [llms-full.txt](${SITE_CONFIG.inquestUrl}/llms-full.txt): Standalone Inquest documentation and rules.`,
       `- [Rubric llms.txt](${SITE_CONFIG.rubricUrl}/llms.txt): Neutral OKLCH React UI registry index.`,
       `- [Docket llms.txt](${SITE_CONFIG.docketUrl}/llms.txt): Open evidence docket index.`,
+      `- [Rostra llms.txt](${SITE_CONFIG.rostraUrl}/llms.txt) / [llms-full.txt](${SITE_CONFIG.rostraUrl}/llms-full.txt): Standalone Rostra documentation, Scene IR v1, and continuity gate rules.`,
     ].join('\n'),
     ...formatProductDirectorySection(),
     [

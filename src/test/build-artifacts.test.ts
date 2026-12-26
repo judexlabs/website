@@ -149,7 +149,7 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
       ['rubric', 'live'],
       ['miter', 'dev'],
       ['assize', 'dev'],
-      ['rostra', 'dev'],
+      ['rostra', 'live'],
     ]);
 
     const headersRaw = readDistFile('_headers');
@@ -296,7 +296,7 @@ describe('HTML metadata, portal routes, and 404 hygiene', () => {
     expect(home).toContain('href="https://rubric.judexlabs.com"');
     expect(home).toContain('href="https://github.com/judexlabs/miter"');
     expect(home).toContain('href="https://github.com/judexlabs/assize"');
-    expect(home).toContain('href="https://github.com/judexlabs/rostra"');
+    expect(home).toContain('href="https://rostra.judexlabs.com"');
     expect(home).toContain('href="/docs"');
     expect(home).toContain('href="/llms.txt"');
     expect(home).toContain('href="/ecosystem.json"');
@@ -311,6 +311,7 @@ describe('HTML metadata, portal routes, and 404 hygiene', () => {
       expect(hub).toContain('https://inquest.judexlabs.com/llms-full.txt');
       expect(hub).toContain('https://rubric.judexlabs.com/llms.txt');
       expect(hub).toContain('https://docket.judexlabs.com/llms.txt');
+      expect(hub).toContain('https://rostra.judexlabs.com/llms-full.txt');
     }
 
     const privacy = readRouteHtml('/privacy');

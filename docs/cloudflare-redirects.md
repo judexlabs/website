@@ -9,7 +9,7 @@ The canonical source of truth for Layer 1 is [`src/lib/redirects.ts`](../src/lib
 ## 1. DNS Placeholder & Domain Ownership
 
 1. **Verify apex and product subdomain bindings:**
-   - Confirm `judexlabs-website` (`wrangler.jsonc`) owns `judexlabs.com`, `judexlabs-inquest` owns `inquest.judexlabs.com`, and `judexlabs-remand` owns `remand.judexlabs.com`.
+   - Confirm `judexlabs-website` (`wrangler.jsonc`) owns `judexlabs.com`, `judexlabs-inquest` owns `inquest.judexlabs.com`, `judexlabs-remand` owns `remand.judexlabs.com`, and `judexlabs-rostra` owns `rostra.judexlabs.com`.
 2. **Maintain the `www` Proxied placeholder DNS record on the `judexlabs.com` zone:**
    - Keep a single **Proxied (orange-cloud)** `AAAA` record pointing to the discard-prefix placeholder `100::` so `www.judexlabs.com` traffic hits Cloudflare Edge and triggers Rule 1:
 

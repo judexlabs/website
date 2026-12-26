@@ -105,7 +105,7 @@ describe('bilingual portal dictionary parity', () => {
       'https://rubric.judexlabs.com',
       'https://github.com/judexlabs/miter',
       'https://github.com/judexlabs/assize',
-      'https://github.com/judexlabs/rostra',
+      'https://rostra.judexlabs.com',
     ]);
     expect(zhProducts.map((product) => product.href)).toEqual([
       'https://docket.judexlabs.com',
@@ -114,7 +114,7 @@ describe('bilingual portal dictionary parity', () => {
       'https://rubric.judexlabs.com',
       'https://github.com/judexlabs/miter',
       'https://github.com/judexlabs/assize',
-      'https://github.com/judexlabs/rostra',
+      'https://rostra.judexlabs.com/zh-cn',
     ]);
 
     expect(enProducts.map((product) => product.docsUrl)).toEqual([
@@ -124,7 +124,7 @@ describe('bilingual portal dictionary parity', () => {
       'https://rubric.judexlabs.com/docs',
       null,
       null,
-      null,
+      'https://rostra.judexlabs.com/docs',
     ]);
     expect(zhProducts.map((product) => product.docsUrl)).toEqual([
       null,
@@ -133,7 +133,7 @@ describe('bilingual portal dictionary parity', () => {
       'https://rubric.judexlabs.com/docs',
       null,
       null,
-      null,
+      'https://rostra.judexlabs.com/zh-cn/docs',
     ]);
 
     expect(getPhilosophyPillars('en').map((pillar) => pillar.index)).toEqual(['01', '02', '03']);
@@ -149,7 +149,7 @@ describe('HomePage', () => {
     expect(container.querySelectorAll('select')).toHaveLength(0);
     expect(screen.getByText('Core Pipeline')).toBeTruthy();
     expect(screen.getByText('Craft & Foundation')).toBeTruthy();
-    expect(screen.getAllByText('In Dev')).toHaveLength(3);
+    expect(screen.getAllByText('In Dev')).toHaveLength(2);
     expect(screen.getByRole('link', { name: /Explore Remand/i }).getAttribute('href')).toBe(
       'https://remand.judexlabs.com',
     );
@@ -159,13 +159,16 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: /Open Rubric/i }).getAttribute('href')).toBe(
       'https://rubric.judexlabs.com',
     );
+    expect(screen.getByRole('link', { name: /Explore Rostra/i }).getAttribute('href')).toBe(
+      'https://rostra.judexlabs.com',
+    );
 
     rerender(createElement(HomePage, { locale: 'zh-cn' }));
 
     expect(container.querySelector('main')).toBeNull();
     expect(screen.getByText('核心闭环')).toBeTruthy();
     expect(screen.getByText('工艺与基础设施')).toBeTruthy();
-    expect(screen.getAllByText('开发中')).toHaveLength(3);
+    expect(screen.getAllByText('开发中')).toHaveLength(2);
     assertZhInternalLinksPrefixed(container);
   });
 });
@@ -187,6 +190,9 @@ describe('DocsHubPage', () => {
     expect(screen.getByRole('link', { name: /Open Docket/i }).getAttribute('href')).toBe(
       'https://docket.judexlabs.com',
     );
+    expect(
+      screen.getByRole('link', { name: /Open Rostra Documentation/i }).getAttribute('href'),
+    ).toBe('https://rostra.judexlabs.com/docs');
 
     rerender(createElement(DocsHubPage, { locale: 'zh-cn' }));
 
@@ -195,6 +201,9 @@ describe('DocsHubPage', () => {
     );
     expect(screen.getByRole('link', { name: /进入 Inquest 文档/i }).getAttribute('href')).toBe(
       'https://inquest.judexlabs.com/zh-cn/docs',
+    );
+    expect(screen.getByRole('link', { name: /进入 Rostra 文档/i }).getAttribute('href')).toBe(
+      'https://rostra.judexlabs.com/zh-cn/docs',
     );
     assertZhInternalLinksPrefixed(container);
   });

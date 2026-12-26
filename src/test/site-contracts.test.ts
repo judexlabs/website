@@ -32,6 +32,8 @@ describe('SITE_CONFIG contract', () => {
     expect(SITE_CONFIG.rubricRepoUrl).toBe('https://github.com/judexlabs/rubric');
     expect(SITE_CONFIG.miterRepoUrl).toBe('https://github.com/judexlabs/miter');
     expect(SITE_CONFIG.assizeRepoUrl).toBe('https://github.com/judexlabs/assize');
+    expect(SITE_CONFIG.rostraUrl).toBe('https://rostra.judexlabs.com');
+    expect(SITE_CONFIG.rostraDocsUrl).toBe('https://rostra.judexlabs.com/docs');
     expect(SITE_CONFIG.rostraRepoUrl).toBe('https://github.com/judexlabs/rostra');
     expect(SITE_CONFIG.docsUrl).toBe('https://judexlabs.com/docs');
     expect(SITE_CONFIG.mcpInstallUrl).toBe(
@@ -58,6 +60,8 @@ describe('SITE_CONFIG contract', () => {
       SITE_CONFIG.rubricRepoUrl,
       SITE_CONFIG.miterRepoUrl,
       SITE_CONFIG.assizeRepoUrl,
+      SITE_CONFIG.rostraUrl,
+      SITE_CONFIG.rostraDocsUrl,
       SITE_CONFIG.rostraRepoUrl,
       SITE_CONFIG.docsUrl,
       SITE_CONFIG.docsLlmsUrl,

@@ -186,17 +186,21 @@ export function getPortalProducts(
       stageNumber: null,
       stageLabel: null,
       name: 'Rostra',
-      status: 'dev',
-      statusLabel: null,
+      status: 'live',
+      statusLabel: isZh ? '源码构建 · MIT / CC BY 4.0' : 'Source-only · MIT / CC BY 4.0',
       summary: isZh
-        ? '面向可复现场景编排与输出验证的 2D/3D 确定性制片与渲染内核。'
-        : 'Deterministic 2D/3D staging and rendering kernel for reproducible scene composition and output verification.',
+        ? '面向编码 Agent 的本地 2D/2.5D/3D 确定性制片与渲染内核，结合 Scene IR v1 运动学求解、连续性门禁、无头 wgpu/Vello 渲染与 5 通道 Control Pack 导出。'
+        : 'Agent-first local 2D/2.5D/3D deterministic staging and rendering kernel combining Scene IR v1 kinematics, continuity gates, headless wgpu/Vello rendering, and 5-channel Control Pack export.',
       facts: isZh
-        ? ['2D/3D 确定性制片', '可复现场景渲染内核']
-        : ['Deterministic 2D/3D staging', 'Reproducible render kernel'],
+        ? ['Scene IR v1 与运动学约束', '无头 wgpu/Vello 与 BLAKE3 缓存', 'Control Pack 与沙箱 MCP']
+        : [
+            'Scene IR v1 & kinematics',
+            'Headless wgpu/Vello & BLAKE3 cache',
+            'Control Packs & sandboxed MCP',
+          ],
       href: resolveCatalogHref('rostra', locale),
-      primaryCtaLabel: isZh ? '查看仓库' : 'View Repository',
-      docsUrl: null,
+      primaryCtaLabel: isZh ? '探索 Rostra' : 'Explore Rostra',
+      docsUrl: localizedSubdomainDocs(SITE_CONFIG.rostraUrl, locale),
       repoUrl: SITE_CONFIG.rostraRepoUrl,
       repoLabel: 'GitHub',
     },

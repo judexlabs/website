@@ -1,7 +1,7 @@
 import { SITE_CONFIG } from './site.ts';
 import type { Locale } from '../i18n/locales.ts';
 
-export type DocsProductId = 'remand' | 'inquest' | 'rubric' | 'docket';
+export type DocsProductId = 'remand' | 'inquest' | 'rubric' | 'docket' | 'rostra';
 
 export interface DocsProductQuickLink {
   readonly path: Record<Locale, string>;
@@ -203,6 +203,59 @@ export const DOCS_PRODUCTS: readonly DocsProductDefinition[] = [
     cta: {
       en: 'Open Docket',
       'zh-cn': '打开 Docket',
+    },
+  },
+  {
+    id: 'rostra',
+    name: 'Rostra',
+    docsUrl: {
+      en: `${SITE_CONFIG.rostraUrl}/docs`,
+      'zh-cn': `${SITE_CONFIG.rostraUrl}/zh-cn/docs`,
+    },
+    llmsUrl: `${SITE_CONFIG.rostraUrl}/llms-full.txt`,
+    repoUrl: SITE_CONFIG.rostraRepoUrl,
+    stage: {
+      en: 'Craft & Foundation',
+      'zh-cn': '工艺与基础设施',
+    },
+    summary: {
+      en: 'Deterministic 2D/2.5D/3D video compiler and continuity gate documentation — Scene IR v1, CSG/VRM/SVG assets, headless wgpu/Vello rendering, Control Packs, and sandboxed stdio MCP.',
+      'zh-cn':
+        '确定性 2D/2.5D/3D 视频编译器与连续性门禁文档——涵盖 Scene IR v1、CSG/VRM/SVG 资产、无头 wgpu/Vello 渲染、Control Pack 与工作区沙箱 stdio MCP。',
+    },
+    quickLinks: [
+      {
+        path: {
+          en: `${SITE_CONFIG.rostraUrl}/docs/quick-start`,
+          'zh-cn': `${SITE_CONFIG.rostraUrl}/zh-cn/docs/quick-start`,
+        },
+        label: { en: 'Quick Start', 'zh-cn': '快速开始' },
+      },
+      {
+        path: {
+          en: `${SITE_CONFIG.rostraUrl}/docs/rules`,
+          'zh-cn': `${SITE_CONFIG.rostraUrl}/zh-cn/docs/rules`,
+        },
+        label: { en: 'Rules', 'zh-cn': '规则参考' },
+      },
+      {
+        path: {
+          en: `${SITE_CONFIG.rostraUrl}/docs/scene-ir`,
+          'zh-cn': `${SITE_CONFIG.rostraUrl}/zh-cn/docs/scene-ir`,
+        },
+        label: { en: 'Scene IR', 'zh-cn': 'Scene IR' },
+      },
+      {
+        path: {
+          en: `${SITE_CONFIG.rostraUrl}/docs/mcp-and-plugins`,
+          'zh-cn': `${SITE_CONFIG.rostraUrl}/zh-cn/docs/mcp-and-plugins`,
+        },
+        label: { en: 'MCP & Plugins', 'zh-cn': 'MCP 与插件' },
+      },
+    ],
+    cta: {
+      en: 'Open Rostra Documentation',
+      'zh-cn': '进入 Rostra 文档',
     },
   },
 ] as const;

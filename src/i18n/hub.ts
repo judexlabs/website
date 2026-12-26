@@ -58,6 +58,10 @@ function resolveBadge(id: DocsProductId, locale: Locale, versions: LiveVersions)
     return `MCP ${versions.inquest.mcp}`;
   }
 
+  if (id === 'rostra') {
+    return locale === 'zh-cn' ? '源码构建' : 'Source-only';
+  }
+
   return locale === 'zh-cn' ? '已上线' : 'Live';
 }
 
@@ -88,7 +92,7 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
     return {
       title: 'Judex Labs 文档目录',
       description:
-        'Judex Labs 生态统一文档目录，直达 Remand、Inquest、Rubric 与 Docket 的独立文档站点与机器可读 llms.txt 索引。',
+        'Judex Labs 生态统一文档目录，直达 Remand、Inquest、Rubric、Docket 与 Rostra 的独立文档站点与机器可读 llms.txt 索引。',
       tagline:
         '各产品文档现已随各自仓库独立托管于专属子域名。从这里直达中英双语文档站点与机器可读 Agent 语料。',
       primaryAction: {
@@ -147,6 +151,12 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
             external: true,
             description: 'Docket 证据案卷与公开档案索引',
           },
+          {
+            label: 'rostra.judexlabs.com/llms-full.txt',
+            href: `${SITE_CONFIG.rostraUrl}/llms-full.txt`,
+            external: true,
+            description: 'Rostra 独立完整纯文本语料',
+          },
         ],
       },
     };
@@ -155,7 +165,7 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
   return {
     title: 'Judex Labs Docs',
     description:
-      'Organization documentation directory linking directly to standalone docs sites and machine-readable llms.txt corpora for Remand, Inquest, Rubric, and Docket.',
+      'Organization documentation directory linking directly to standalone docs sites and machine-readable llms.txt corpora for Remand, Inquest, Rubric, Docket, and Rostra.',
     tagline:
       'Product documentation now lives alongside each product on its own subdomain. Jump directly to live bilingual docs and machine-readable agent corpora.',
     primaryAction: {
@@ -216,6 +226,12 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
           href: `${SITE_CONFIG.docketUrl}/llms.txt`,
           external: true,
           description: 'Docket evidence archive and portal index',
+        },
+        {
+          label: 'rostra.judexlabs.com/llms-full.txt',
+          href: `${SITE_CONFIG.rostraUrl}/llms-full.txt`,
+          external: true,
+          description: 'Standalone Rostra plain-text documentation corpus',
         },
       ],
     },

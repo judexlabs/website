@@ -23,6 +23,8 @@ describe('organization llms endpoints and sitemap', () => {
       `${SITE_CONFIG.remandUrl}/llms-full.txt`,
       `${SITE_CONFIG.rubricUrl}/llms.txt`,
       `${SITE_CONFIG.docketUrl}/llms.txt`,
+      `${SITE_CONFIG.rostraUrl}/llms.txt`,
+      `${SITE_CONFIG.rostraUrl}/llms-full.txt`,
       `${SITE_CONFIG.siteUrl}/docs`,
       `${SITE_CONFIG.siteUrl}/privacy`,
       `${SITE_CONFIG.siteUrl}/privacy/inquest`,
