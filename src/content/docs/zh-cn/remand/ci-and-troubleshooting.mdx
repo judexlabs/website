@@ -1,11 +1,11 @@
 ---
 title: CI 与故障排查
-description: 在 GitHub Actions 中集成 Remand 与 SARIF 2.1.0 上传、启用本地 Git pre-commit 钩子，并排查常见退出码与规则诊断。
+description: 配置缓存 ~/.remand/tools/ 并上传 SARIF 2.1.0 的 GitHub Actions、本地 Git pre-commit 钩子，以及常见 Remand v0.2 退出码与诊断排查指南。
 ---
 
-在 CI 中使用 `--mode ci`、`--require-evidence` 与 `--format sarif`，确保每个 Pull Request 都经过与本地完全一致的治理锁、测试凭证与棘轮校验。
+在 CI 中使用 `--mode ci`、缓存托管工具并配合 `--format sarif`，确保每个 Pull Request 都经过与本地完全一致的静态校验、格式化、配置治理与棘轮约束。
 
-## GitHub Actions（含 SARIF 上传）
+## GitHub Actions（上传 SARIF）
 
 ```yaml
 name: Verify
@@ -30,15 +30,14 @@ jobs:
       - name: Install Remand
         run: curl -fsSL https://github.com/judexlabs/remand/releases/latest/download/install.sh | sh
 
-      - name: Run tests & write receipt
-        run: remand test
+      - name: Sync managed tools
+        run: remand tools sync
 
-      - name: Run verification gate
+      - name: Run static verification gate
         run: |
           remand check \
             --mode ci \
             --base origin/${{ github.base_ref || github.ref_name }} \
-            --require-evidence \
             --format sarif > remand.sarif
 
       - name: Upload SARIF
@@ -48,13 +47,13 @@ jobs:
           sarif_file: remand.sarif
 ```
 
-<Aside type="tip" title="保留完整 Git 历史">
-  请在 `actions/checkout` 中设置 `fetch-depth: 0`，以便 `--base origin/...` 准确计算 diff，检测删除断言（`RMD-TST-002`）或新增豁免指令（`RMD-WVR-001`）。
+<Aside type="tip" title="完整 Git 历史与工具缓存">
+  请为 `actions/checkout` 保留 `fetch-depth: 0`，以便 `--base origin/...` 能准确计算变更行并拦截删断言（`RMD-TST-002`）或新增豁免（`RMD-WVR-001`）。可按 `remand.toml` 与操作系统/架构缓存 `~/.remand/tools`。
 </Aside>
 
-## 本地 Git Pre-Commit 钩子
+## 本地 Git pre-commit 钩子
 
-执行 `remand init --harness git` 会生成 `.githooks/pre-commit`：
+运行 `remand init --harness git` 会生成 `.githooks/pre-commit`：
 
 ```sh
 #!/bin/sh
@@ -62,13 +61,13 @@ set -eu
 exec remand check --staged --mode human
 ```
 
-在本地克隆仓库中激活该目录：
+在本地克隆中激活仓库托管的钩子目录：
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-在 `--staged` 模式下，Remand 会从 `:remand.toml`（回退至 `HEAD:remand.toml`）加载治理配置，防止未暂存的配置改动削弱提交前检查。
+在 `--staged` 模式下，Remand 从暂存区 `:remand.toml`（回退至 `HEAD:remand.toml`）加载配置，防止未暂存的配置改动削弱提交前检查。
 
 ## 故障排查
 
@@ -76,25 +75,23 @@ git config core.hooksPath .githooks
 
 | 诊断 | 原因与修复 |
 | --- | --- |
-| `RMD-EVD-001` | `.remand/receipt.json` 缺失或记录了失败结果。请运行 `remand test`。 |
-| `RMD-EVD-002` | 执行 `remand test` 后又修改了文件。请在最终工作树上重新运行 `remand test`。 |
-| `RMD-EVD-003` | 执行了零条测试，或跳过测试数超过 `max_skipped_tests`。请修复测试发现或移除跳过标记后重跑 `remand test`。 |
-| `RMD-EVD-004` | 变更的作用域未被凭证覆盖。请对所有变更包/Crate/模块运行 `remand test`。 |
-| `RMD-RAT-001` | 指标超过 `remand.toml` 中的基线。请重构压降技术债，禁止调高基线。 |
-| `RMD-RAT-002` | 指标低于基线。请运行 `remand ratchet sync` 向下收紧 `remand.toml`。 |
-| `RMD-TST-001`..`005` | 存在跳过/聚焦标记、恒真测试、固定睡眠或重试/膨胀超时。请修复测试或改用确定性信号同步。 |
+| `RMD-RAT-001` | 指标超出 `remand.toml` 中记录的基线。请重构压降债务，不得上调基线。 |
+| `RMD-RAT-002` | 指标已改善至基线以下。请运行 `remand ratchet sync` 将 `remand.toml` 向下收紧。 |
+| `RMD-TST-001`..`005` | 存在跳过/聚焦标记、恒真测试、固定睡眠或重试/拉高超时。请修复测试或改用确定性同步信号。 |
+| `oxfmt/format` / `rustfmt` | 运行 `remand fmt`（或 `remand check --fix`）格式化受影响文件。 |
 
 ### 退出码 `2`（`ESCALATE_TO_HUMAN`）
 
 | 诊断 | 原因与修复 |
 | --- | --- |
-| `RMD-CFG-001` | 在 `--mode agent` 下修改了锁定配置，或执行了 `remand ratchet snapshot --mode agent`。请回滚配置或交由人工处理。 |
-| `RMD-ENV-001` | 缺少原生 Linter、Formatter 或测试器二进制（`vp`、`oxlint`、`eslint`、`cargo clippy`、`ruff`、`golangci-lint`、`pytest` 等）。请在环境中安装该工具或联系人工配置。 |
-| `RMD-WVR-001` | 在 agent 模式下新增了行内豁免指令或 `WAIVER(...)`。请移除豁免并修复根本缺陷，或交由人工审核。 |
-| `RMD-TST-002` | 被修改的测试文件中测试数量或断言数净减少。请恢复校验或交由人工确认。 |
+| `RMD-CFG-001` | 在 `--mode agent` 下修改了锁定配置，或调用了 `remand ratchet snapshot --mode agent`。请回滚修改或升级交由人工处理。 |
+| `RMD-ENV-001` | 缺失托管工具、系统工具链，或在 `--offline` 模式下缓存缺失。请联网执行 `remand tools sync`、在 TS/JS 仓库确认 Node.js `>= 22.18.0`，或请人工补齐系统工具。 |
+| `RMD-WVR-001` | 在 agent 模式下新增了行内禁用指令或 `WAIVER(...)`。请移除禁用指令并修复根因，或升级交由人工确认。 |
+| `RMD-TST-002` | 修改的测试文件中测试数量或断言数净减少。请恢复校验或请人工确认有意移除。 |
 
 ### 退出码 `3`（运行错误）
 
-- **未知规则 ID**：请在[规则参考](/zh-cn/docs/remand/rules)中查找规范 `RMD-*` ID 后再调用 `remand explain <RULE_ID>`。
-- **`remand.toml` 校验失败**：Remand 采用严格解析（`deny_unknown_fields`）。请检查字段拼写、`version = 1` 以及 `adapters.ts.runner`（`"auto"`、`"vp"`、`"oxlint"` 或 `"eslint"`）。
-- **找不到 Git 基准引用**：请先拉取目标分支或显式指定 `--base <ref>`。
+- **未知规则 ID：** 请从[规则参考](/zh-cn/docs/remand/rules)中选择规范 `RMD-*` ID 并执行 `remand explain <RULE_ID>`。
+- **需要迁移配置（`version = 1`）：** 移除 `[evidence]`、将 `[adapters.*]` 重命名为 `[languages.*]`、移除 `[ratchet.skipped_tests]` 并升级至 `version = 2`（或重跑 `remand init`）。
+- **`remand.toml` 格式错误：** Remand 使用严格解析（`deny_unknown_fields`）。请检查字段拼写、`[tools.versions]` 与自定义 `npm` 工具的精确 semver 版本号，以及 `format = "regex"` 是否定义了 `file`/`message` 命名捕获组。
+- **找不到 Git 基准引用：** 请先 fetch 目标分支，或显式传入 `--base <ref>`。

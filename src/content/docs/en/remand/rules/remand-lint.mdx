@@ -3,7 +3,7 @@ title: "@judexlabs/remand-lint Rules"
 description: Setup guide for Vite+/Oxlint JSON presets and ESLint v9+ flat configs, plus full reference for all 15 JS/TS rules (RMD-TS-001 through RMD-TS-015).
 ---
 
-`@judexlabs/remand-lint` provides **15 deep JS/TS static rules** for Oxlint, Vite+, and ESLint v9+. When enabled in a JS/TS repository, `remand` automatically suppresses overlapping Tree-sitter guards to avoid duplicate diagnostics.
+`@judexlabs/remand-lint` provides **15 deep JS/TS static rules** for Oxlint, Vite+, and ESLint v9+. `remand` automatically installs and enables it inside its isolated `~/.remand/tools/` bundle via `[languages.ts].preset` and suppresses overlapping Tree-sitter guards to avoid duplicate diagnostics. Standalone installation remains supported for direct Oxlint, Vite+, or ESLint v9+ setups.
 
 ## Install & Configure Presets
 

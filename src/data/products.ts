@@ -89,16 +89,22 @@ export function getPortalProducts(
       stageLabel: isZh ? '交付门禁' : 'At the Gate',
       name: 'Remand',
       statusLabel: `${versions.remand.cli} · MIT`,
-      tagline: isZh ? 'Agent 优先的验证门禁。' : 'Agent-first verification gate.',
+      tagline: isZh
+        ? '独立运行的 Agent 优先静态校验与格式化门禁。'
+        : 'Standalone agent-first lint, format & integrity gate.',
       summary: isZh
-        ? `包裹 Oxlint、Clippy、Ruff 与 golangci-lint，叠加基于 diff 的 Tree-sitter 完整性守卫、BLAKE3 测试凭证、单向熵棘轮、@judexlabs/remand-lint 与 ${remandMcpToolCount} 工具只读 stdio MCP 服务。`
-        : `Wrap Oxlint, Clippy, Ruff, and golangci-lint with diff-aware Tree-sitter integrity guards, BLAKE3-hashed test receipts, unidirectional entropy ratchets, @judexlabs/remand-lint, and a ${remandMcpToolCount}-tool read-only stdio MCP server.`,
+        ? `通过单一 remand.toml（v2）在隔离缓存中托管 Oxlint、Oxfmt、Ruff 与 golangci-lint，叠加基于 diff 的 Tree-sitter 完整性守卫、单向熵棘轮、自定义语言扩展、@judexlabs/remand-lint 与 ${remandMcpToolCount} 工具 stdio MCP 服务。`
+        : `Manage pinned Oxlint, Oxfmt, Ruff, and golangci-lint from a single remand.toml (v2) with isolated tool caching, diff-aware Tree-sitter guards, unidirectional entropy ratchets, custom language packs, @judexlabs/remand-lint, and an ${remandMcpToolCount}-tool stdio MCP server.`,
       facts: isZh
-        ? [`${remandRuleCount} 条规范规则`, `${remandStackCount} 种语言栈`, 'BLAKE3 凭证与单向棘轮']
+        ? [
+            `${remandRuleCount} 条规范规则`,
+            `${remandStackCount} 种内置栈 + 自定义语言`,
+            '托管工具链与单向棘轮',
+          ]
         : [
             `${remandRuleCount} canonical rules`,
-            `${remandStackCount} language stacks`,
-            'BLAKE3 receipts & ratchets',
+            `${remandStackCount} stacks + custom languages`,
+            'Managed tools & ratchets',
           ],
       href: toSitePath('/remand', locale),
       external: false,
@@ -106,7 +112,9 @@ export function getPortalProducts(
       docsUrl: toDocsPath('remand', locale),
       repoUrl: SITE_CONFIG.remandRepoUrl,
       repoLabel: 'GitHub',
-      menuSubtitle: isZh ? '交付门禁 · 验证门禁' : 'At the Gate · Verification gate',
+      menuSubtitle: isZh
+        ? '交付门禁 · 静态校验与格式化门禁'
+        : 'At the Gate · Static lint & format gate',
     },
     {
       id: 'inquest',

@@ -1,12 +1,12 @@
 ---
 title: Installation
-description: Install the remand CLI via prebuilt macOS/Linux installer, Windows release archive, crates.io, or source, and optionally add @judexlabs/remand-lint for deep JS/TS rules.
+description: Install the remand CLI via prebuilt macOS/Linux installer, Windows release archive, crates.io, or source, and manage pinned engines in ~/.remand/tools/.
 ---
 
 Remand ships as two independently versioned MIT-licensed artifacts:
 
-- **`remand`** (`remand-cli` <ProductVersion product="remand" artifact="cli" /> on crates.io) — the Rust CLI binary containing core governance, BLAKE3 receipts, entropy ratchets, Tree-sitter guards, native stack adapters, and the read-only `remand mcp` server.
-- **`@judexlabs/remand-lint`** (<ProductVersion product="remand" artifact="lint" /> on npm) — optional deep JS/TS lint rules (<UpstreamCount source="remand" metric="remandLintRules" /> rules) for Vite+/Oxlint and ESLint v9+.
+- **`remand`** (`remand-cli` <ProductVersion product="remand" artifact="cli" /> on crates.io) — the standalone Rust CLI binary containing core governance, entropy ratchets, Tree-sitter guards, isolated tool provisioning, built-in and custom language adapters, and the 8-tool `remand mcp` server.
+- **`@judexlabs/remand-lint`** (<ProductVersion product="remand" artifact="lint" /> on npm) — <UpstreamCount source="remand" metric="remandLintRules" /> deep JS/TS lint rules, automatically bundled inside `~/.remand/tools/` for TypeScript/JavaScript stacks and also installable standalone for Vite+/Oxlint and ESLint v9+.
 
 ## Prebuilt Binary (macOS & Linux)
 
@@ -41,15 +41,15 @@ Download the `x86_64-pc-windows-msvc` `.zip` archive and `SHA256SUMS.txt` from t
 cargo install remand-cli
 ```
 
-## Optional: `@judexlabs/remand-lint` (JS/TS)
+## Optional: `@judexlabs/remand-lint` (Standalone JS/TS)
 
-For TypeScript and JavaScript repositories using Vite+, Oxlint, or ESLint v9+ (Node.js `>= 22.18.0`), install the deep rule plugin as a dev dependency:
+Remand automatically provisions `@judexlabs/remand-lint` inside its isolated JS/TS tool cache. If you also run Vite+, Oxlint, or ESLint v9+ directly (Node.js `>= 22.18.0`), install it as a dev dependency:
 
 ```bash
 pnpm add -D @judexlabs/remand-lint
 ```
 
-When `@judexlabs/remand-lint` is active in your lint config, Remand automatically supersedes overlapping Tree-sitter checks so diagnostics are never duplicated. See [@judexlabs/remand-lint Rules](/docs/remand/rules/remand-lint) for preset setup.
+See [@judexlabs/remand-lint Rules](/docs/remand/rules/remand-lint) for preset setup.
 
 ## From Source
 
@@ -61,18 +61,19 @@ cargo install --path crates/remand-cli
 
 ## Verify Installation
 
-Confirm the CLI binary is available and inspect a built-in rule entry:
+Confirm the CLI binary is available, inspect the managed tool cache, and view a built-in rule entry:
 
 ```bash
 remand --version
+remand tools status
 remand explain RMD-TST-004
 ```
 
-<Aside type="tip" title="Native toolchains">
-  Remand delegates linting, formatting, and test execution to your project's native tools (`vp`/`oxlint`/`eslint`, `cargo clippy`/`cargo fmt`, `ruff`, `golangci-lint`/`gofmt`). Ensure those tools are installed in your local shell and CI environment to avoid `RMD-ENV-001` fail-closed errors.
+<Aside type="tip" title="Managed tool cache & Node.js">
+  Remand provisions pinned `oxlint`, `oxfmt`, `@judexlabs/remand-lint`, `ruff`, and `golangci-lint` into `~/.remand/tools/` (override with `REMAND_TOOLS_DIR`). Use `remand tools sync` to prewarm caches for offline/CI runs, and pass `--offline` (or set `REMAND_OFFLINE=1`) to forbid network downloads. Node.js (`>= 22.18.0`) is required only when an `npm`-backed stack (`ts` or a custom `npm` tool) is active; pure Rust, Python, and Go repos never require Node.js.
 </Aside>
 
 ## Next Steps
 
-- Initialize `remand.toml`, `.gitignore`, and agent/git hooks in [Quick Start](/docs/remand/quick-start).
-- Wire the read-only MCP server into your coding agent in [MCP & Agent Plugins](/docs/remand/mcp).
+- Initialize `remand.toml` (v2), `.gitignore`, and agent/git hooks in [Quick Start](/docs/remand/quick-start).
+- Wire the 8-tool MCP server into your coding agent in [MCP & Agent Plugins](/docs/remand/mcp).

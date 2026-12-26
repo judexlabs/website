@@ -1,55 +1,56 @@
 ---
 title: Remand Verification Gate
-description: Overview of Remand — the agent-first verification gate that wraps native linters, formatters, and test runners with integrity guards, BLAKE3 test receipts, and unidirectional entropy ratchets.
+description: Overview of Remand — the standalone agent-first static lint, format, and integrity gate managing pinned engines in ~/.remand/tools/ with a single remand.toml (v2).
 ---
 
 <Badge text="MIT" variant="note" />
 
-Remand (<ProductVersion product="remand" artifact="cli" />) is the **agent-first verification gate** for software repositories. It does not replace Oxlint, Clippy, Ruff, or golangci-lint — it wraps your native linters, formatters, and test runners with diff-aware integrity guards, BLAKE3-hashed test receipts, unidirectional entropy ratchets, and a read-only stdio MCP server.
+Remand (<ProductVersion product="remand" artifact="cli" />) is the **standalone agent-first static lint, format, and integrity gate** for software repositories. It manages pinned lint and format engines (`oxlint`, `oxfmt`, `@judexlabs/remand-lint`, `ruff`, `golangci-lint`) in an isolated user-level cache (`~/.remand/tools/`), configures everything from a single `remand.toml` (v2), and layers diff-aware Tree-sitter guards, unidirectional entropy ratchets, custom language packs, and an 8-tool stdio MCP server.
 
-## Why Linters Alone Are Not Enough
+## Why Standalone Agent-First Linting
 
-Native linters excel at catching syntax, style, and local bugs inside a single file. AI coding agents fail differently — they optimize for exit code `0`:
+Traditional linters assume humans maintain dotfiles and `devDependencies` in every repository. AI coding agents fail differently — they optimize for exit code `0`:
 
 - Adding inline suppression directives (`oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `#[allow(...)]`, `# noqa`, `//nolint`) instead of fixing defects.
 - Skipping tests, deleting assertions, or masking races with fixed wall-clock sleeps, retries, and inflated timeouts.
-- Editing locked linter, compiler, or CI configuration files to weaken the gate.
-- Claiming tests pass from memory without running them against the final workspace tree.
+- Editing locked compiler, manifest, or CI configuration files to weaken the gate.
 - Growing oversized files, flat directories, and legacy escape hatches over time.
+
+Remand owns the static lint, format, and integrity loop directly — with zero pollution of the target repo's `package.json`, `node_modules`, or root dotfiles — and supports arbitrary custom languages via `[languages.<id>]` in `remand.toml`. Test execution stays with your repository scripts and agents.
 
 ## How Remand Compares
 
 | Capability | Oxlint / Clippy / Ruff / golangci-lint | Lefthook / pre-commit | Remand |
 | --- | --- | --- | --- |
-| Fast language-native lint & format rules | Yes | Orchestrates | Delegates (fail-closed if missing) |
-| Run commands on staged or changed files | No | Yes | Scoped diff/full orchestration |
+| Works out of the box with zero repo devDependencies or dotfiles | No | No | Yes (isolated `~/.remand/tools/`) |
+| Single self-contained config (`remand.toml` v2) | No | Partial | Yes |
 | Block new suppressions & `WAIVER(...)` in agent mode | Partial | No | Yes (`RMD-WVR-001`) |
 | Block config weakening (allow strict downward ratchet shrink) | No | No | Yes (`RMD-CFG-001`) |
 | Block deleted assertions, skipped/focused tests, sleeps & retries | Partial | No | Yes (`RMD-TST-001`..`005`) |
-| Verify fresh BLAKE3-hashed test receipts per changed scope | No | No | Yes (`RMD-EVD-001`..`004`) |
 | Unidirectional entropy ratchets (`sync` down, never up in agent mode) | No | No | Yes (`RMD-RAT-001`..`002`) |
+| Declarative custom language packs (`sarif` / `json` / `regex` / `exit_code`) | No | Orchestrates | Yes (`[languages.<id>]`) |
 | Deterministic `Why / Fix / Do NOT` + `ESCALATE_TO_HUMAN` contract | No | No | Yes (Compact / JSON / SARIF / MCP) |
 
 ## Core Pillars
 
 <CardGrid>
   <Card title="Diff Governance & Tree-sitter Guards" icon="warning">
-    Locks gate, linter, compiler, and CI configs against weakening in `--mode agent`, and audits JS/TS, Rust, Python, and Go diffs for suppressions, test tampering, silent errors, and non-contract comments.
+    Locks gate, compiler, manifest, and CI configs against weakening in default `--mode agent`, and audits JS/TS, Rust, Python, and Go diffs for suppressions, test tampering, silent errors, and non-contract comments.
   </Card>
-  <Card title="BLAKE3 Test Receipts" icon="approve-check">
-    `remand test` binds every passing suite run to the current workspace tree hash inside `.remand/receipt.json`. `--require-evidence` rejects missing, stale, empty, or uncovered runs.
+  <Card title="Managed Tool Cache & Custom Languages" icon="approve-check">
+    Provisions pinned `oxlint`, `oxfmt`, `@judexlabs/remand-lint`, `ruff`, and `golangci-lint` in `~/.remand/tools/` with embedded npm SRI lockfile and SHA-256 verification, plus declarative `[languages.<id>]` extensions.
   </Card>
   <Card title="Unidirectional Entropy Ratchets" icon="setting">
-    Track legacy debt (`max_file_lines`, `max_files_per_dir`, `legacy_waivers`, `rust_unwrap`, `ts_any`, `skipped_tests`) in `remand.toml`. Baselines only tighten downward via `remand ratchet sync`.
+    Track legacy debt (`max_file_lines`, `max_files_per_dir`, `legacy_waivers`, `rust_unwrap`, `ts_any`) in `remand.toml`. Baselines only tighten downward via `remand ratchet sync`.
   </Card>
-  <Card title="Read-Only MCP & @judexlabs/remand-lint" icon="puzzle">
-    Exposes 5 read-only stdio MCP tools for coding agents, plus 15 deep JS/TS rules for Vite+/Oxlint and ESLint v9+ that automatically supersede overlapping Tree-sitter checks.
+  <Card title="Stdio MCP & @judexlabs/remand-lint" icon="puzzle">
+    Exposes 8 stdio MCP tools (6 read-only, 2 idempotent mutating), plus 15 deep JS/TS rules automatically bundled in `~/.remand/tools/` and available standalone for Vite+/Oxlint and ESLint v9+.
   </Card>
 </CardGrid>
 
 ## Diagnostic Protocol & Exit Codes
 
-Every finding comes from the canonical 35-rule catalog with deterministic remediation fields (`Why`, `Fix`, `Do NOT`) and three machine-parseable output formats (`compact`, `json`, `sarif`):
+Every finding comes from the canonical <UpstreamCount source="remand" metric="rules" />-rule catalog with deterministic remediation fields (`Why`, `Fix`, `Do NOT`) and three machine-parseable output formats (`compact`, `json` schema v2, `sarif`):
 
 ```text
 FAIL (mode=agent, exit=2, 2 issues, 41ms)
@@ -66,43 +67,45 @@ RMD-TST-004 [stability] [FIX] src/worker.test.ts:18:9 — Fixed wall-clock sleep
 | Exit Code | Meaning | Expected Action |
 | --- | --- | --- |
 | `0` | `PASS` | No blocking diagnostics found. |
-| `1` | `FIX` / `LOWER_RATCHET` | Fix reported source defects, re-run `remand test`, or run `remand ratchet sync`. |
+| `1` | `FIX` / `LOWER_RATCHET` | Fix reported source defects, run `remand check --fix` / `remand fmt`, or run `remand ratchet sync`. |
 | `2` | `ESCALATE_TO_HUMAN` | Stop immediately and ask a human before touching locked files, suppressions, or missing tools. |
-| `3` | Operational error | Fix invalid CLI flags, unknown rule IDs, malformed config, git errors, or runner crashes. |
+| `3` | Operational error | Fix invalid CLI flags, unknown rule IDs, malformed/v1 config, git errors, or runner crashes. |
 
 <Aside type="note" title="No silent skips">
-  When an enabled or detected stack lacks its native linter, formatter, or test runner, Remand fails closed with `RMD-ENV-001` (exit `2`) instead of silently skipping verification.
+  When an enabled or detected stack lacks its managed tool or system toolchain (or runs with `--offline` on an uncached slot), Remand fails closed with `RMD-ENV-001` (exit `2`) instead of silently skipping verification.
 </Aside>
 
 ## Supported Stacks
 
-| Stack | Linter | Formatter | Test Runner | Deep Lint Plugin |
+| Stack | Linter | Formatter | Tool Source | Deep Guards / Plugin |
 | --- | --- | --- | --- | --- |
-| TypeScript / JavaScript | `vp lint`, `oxlint`, `eslint` | `vp fmt`, `oxfmt` | `vp test`, `vitest`, `node --test` | `@judexlabs/remand-lint` |
-| Rust | `cargo clippy` | `cargo fmt` | `cargo nextest`, `cargo test` | Tree-sitter guards |
-| Python | `ruff check` | `ruff format` | `pytest` (JUnit XML) | Tree-sitter guards |
-| Go | `golangci-lint` (optional `go vet`) | `gofmt` | `go test -json` | Tree-sitter guards |
+| TypeScript / JavaScript | `oxlint` (+ type-aware) | `oxfmt` | Isolated npm (`~/.remand/tools/`) | `@judexlabs/remand-lint` |
+| Rust | `cargo clippy` | `cargo fmt` | System toolchain | Tree-sitter guards |
+| Python | `ruff check` | `ruff format` | SHA-256 binary (`~/.remand/tools/`) | Tree-sitter guards |
+| Go | `golangci-lint` (optional `go vet`) | `gofmt` | SHA-256 binary + system `gofmt` | Tree-sitter guards |
+| Custom (`[languages.<id>]`) | `sarif` / `json` / `regex` / `exit_code` | Optional command | `system` / `binary` / `npm` | Optional entropy |
 
 ## Release Scope & Planned
 
 | Capability | Status |
 | --- | --- |
-| `remand` CLI (7 subcommands, `agent` / `human` / `ci` modes) | Shipped |
-| <UpstreamCount source="remand" metric="remandBuiltInRules" /> built-in core, evidence, governance, entropy, and Tree-sitter rules | Shipped |
+| `remand` CLI (8 subcommands, default `agent` mode + `human` / `ci`) | Shipped |
+| <UpstreamCount source="remand" metric="remandBuiltInRules" /> built-in core, governance, entropy, and Tree-sitter rules | Shipped |
 | `@judexlabs/remand-lint` (<UpstreamCount source="remand" metric="remandLintRules" /> rules for Oxlint/Vite+ and ESLint v9+) | Shipped |
-| Native adapters for TypeScript/JavaScript, Rust, Python, and Go | Shipped |
-| BLAKE3 test receipts & 6-table unidirectional entropy ratchets | Shipped |
-| Read-only stdio MCP server (5 tools) & multi-harness plugin manifests | Shipped |
-| Compact, JSON schema v1, and SARIF 2.1.0 output formats | Shipped |
+| Isolated multi-source managed tool cache (`~/.remand/tools/`) | Shipped |
+| Built-in adapters for TS/JS, Rust, Python, Go + declarative `[languages.<id>]` | Shipped |
+| 5-table unidirectional entropy ratchets & config-lock governance | Shipped |
+| Stdio MCP server (8 tools: 6 read-only, 2 idempotent mutating) & plugins | Shipped |
+| Compact, JSON schema v2, and SARIF 2.1.0 output formats | Shipped |
 | Prebuilt macOS/Linux installer (`SHA256SUMS.txt`) & Windows `x86_64` archives | Shipped |
 | Homebrew, Scoop, and Winget package distribution | Planned |
-| Expanded monorepo selective test execution and receipt caching | Planned |
+| Expanded first-party custom language recipes on `[languages.<id>]` | Planned |
 | Deeper cross-file AST guards for Rust, Python, and Go | Planned |
-| Custom org rule packs layered on top of the built-in catalog | Planned |
+| Custom org rule packs layered on top of `catalog/rules.json` | Planned |
 
 ## Next Steps
 
 - Install `remand` (and optionally `@judexlabs/remand-lint`) in [Installation](/docs/remand/installation).
-- Wire hooks and run your first gate check in [Quick Start](/docs/remand/quick-start).
-- Browse all 35 canonical rules in the [Rule Reference](/docs/remand/rules).
-- Connect coding agents to the read-only server in [MCP & Agent Plugins](/docs/remand/mcp).
+- Initialize `remand.toml` (v2), sync tools, and run your first gate check in [Quick Start](/docs/remand/quick-start).
+- Browse all <UpstreamCount source="remand" metric="rules" /> canonical rules in the [Rule Reference](/docs/remand/rules).
+- Connect coding agents to the 8-tool server in [MCP & Agent Plugins](/docs/remand/mcp).

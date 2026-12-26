@@ -1,11 +1,11 @@
 ---
 title: Built-in Guards & Core Rules
-description: Complete reference for all 20 built-in Remand rules covering config locks, entropy ratchets, BLAKE3 test receipts, missing native tools, waivers, test integrity, silent errors, contract comments, and entropy limits.
+description: Complete reference for all 16 built-in Remand rules covering config locks, entropy ratchets, missing managed or system tools, waivers, test integrity, silent errors, contract comments, and entropy limits.
 ---
 
-All 20 built-in rules run directly inside the `remand` binary across `remand-core`, `remand-adapters`, and `remand-guards` (Tree-sitter AST guards for JS/TS, Rust, Python, and Go).
+All 16 built-in rules run directly inside the `remand` binary across `remand-core`, `remand-adapters`, and `remand-guards` (Tree-sitter AST guards for JS/TS, Rust, Python, and Go).
 
-## Governance, Ratchets, Receipts & Environment
+## Governance, Ratchets & Environment
 
 ### RMD-CFG-001
 
@@ -37,55 +37,15 @@ Ratcheted metric improved below recorded baseline.
 - **Fix:** Run `remand ratchet sync` to tighten the recorded baseline in `remand.toml` to the new lower value (or remove entries now within the default limit).
 - **Do NOT:** Ignore this finding or leave obsolete ratchet caps higher than the current codebase.
 
-### RMD-EVD-001
-
-<Badge text="FIX" variant="caution" /> <Badge text="remand-core" variant="note" /> `integrity` · Languages: `*` · Waivable: No
-
-Missing or failing test receipt.
-
-- **Why:** Passing claims must be backed by a recorded, passing run in `.remand/receipt.json` rather than memory or unverified assertions.
-- **Fix:** Run `remand test` to execute the test suites and record a fresh passing receipt.
-- **Do NOT:** Hand-edit `.remand/receipt.json` or claim tests pass without executing them.
-
-### RMD-EVD-002
-
-<Badge text="FIX" variant="caution" /> <Badge text="remand-core" variant="note" /> `integrity` · Languages: `*` · Waivable: No
-
-Stale test receipt does not match workspace tree hash.
-
-- **Why:** Source, test, or configuration files changed after `.remand/receipt.json` was generated, invalidating the recorded test result.
-- **Fix:** Re-run `remand test` so the receipt tree hash matches the current workspace.
-- **Do NOT:** Reuse a receipt from before the latest code edit or forge the recorded hash.
-
-### RMD-EVD-003
-
-<Badge text="FIX" variant="caution" /> <Badge text="remand-core" variant="note" /> `integrity` · Languages: `*` · Waivable: No
-
-Zero tests executed or skipped test count exceeded limit.
-
-- **Why:** An empty test run or an increase in skipped tests gives a false green signal without verifying changed behavior.
-- **Fix:** Ensure the scope discovers and runs real tests with zero unapproved skips, then re-run `remand test`.
-- **Do NOT:** Use overly narrow test filters that execute zero cases, or skip failing tests to reach exit code `0`.
-
-### RMD-EVD-004
-
-<Badge text="FIX" variant="caution" /> <Badge text="remand-core" variant="note" /> `integrity` · Languages: `*` · Waivable: No
-
-Changed scope lacks a covering test run in receipt.
-
-- **Why:** Running tests only for unrelated packages leaves modified code completely unverified.
-- **Fix:** Run `remand test` for every changed package, crate, or module listed in the diagnostic.
-- **Do NOT:** Submit verification backed only by a partial receipt from another scope.
-
 ### RMD-ENV-001
 
 <Badge text="ESCALATE_TO_HUMAN" variant="danger" /> <Badge text="remand-adapters" variant="note" /> `integrity` · Languages: `*` · Waivable: No
 
-Required native toolchain binary is missing.
+Required managed tool or system toolchain binary is missing.
 
-- **Why:** Remand fails closed when an enabled or detected language stack lacks its native linter, formatter, or test runner so checks are never silently skipped.
-- **Fix:** Install the missing tool named in the diagnostic or ask a human to provision the environment (or disable the adapter in `remand.toml` if unused).
-- **Do NOT:** Disable adapters in `remand.toml` on your own or bypass the check.
+- **Why:** Remand fails closed when an enabled or detected language stack lacks its managed tool or system toolchain (or runs `--offline` without a cached slot) so checks are never silently skipped.
+- **Fix:** Run `remand tools sync` online to populate `~/.remand/tools/`, install the missing system tool named in the diagnostic, or ask a human to provision the environment (or disable the language under `[languages.*]` if unused).
+- **Do NOT:** Disable languages in `remand.toml` on your own or bypass the check.
 
 ## Waivers & Test Integrity (Tree-sitter Guards)
 

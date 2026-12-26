@@ -102,7 +102,7 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
           {
             label: '/docs/remand/llms-full.txt',
             href: '/docs/remand/llms-full.txt',
-            description: `Remand 独立语料：CLI、配置、${UPSTREAM_REMAND.rules.length} 条规则与只读 MCP 工具`,
+            description: `Remand 独立语料：CLI、配置、${UPSTREAM_REMAND.rules.length} 条规则与 ${UPSTREAM_REMAND.mcpTools.length} 个 MCP 工具`,
           },
           {
             label: '/docs/inquest/llms-full.txt',
@@ -148,7 +148,7 @@ export function getHubData(locale: Locale, versions: LiveVersions = STATIC_LIVE_
         {
           label: '/docs/remand/llms-full.txt',
           href: '/docs/remand/llms-full.txt',
-          description: `Remand-only corpus: CLI, configuration, ${UPSTREAM_REMAND.rules.length} rules, and read-only MCP tools`,
+          description: `Remand-only corpus: CLI, configuration, ${UPSTREAM_REMAND.rules.length} rules, and ${UPSTREAM_REMAND.mcpTools.length} MCP tools`,
         },
         {
           label: '/docs/inquest/llms-full.txt',

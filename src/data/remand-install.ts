@@ -16,7 +16,8 @@ export const REMAND_INSTALL_TABS: readonly RemandInstallTab[] = [
     command:
       'curl -fsSL https://github.com/judexlabs/remand/releases/latest/download/install.sh | sh',
     secondaryLabel: 'Initialize repository',
-    secondaryCommand: 'remand init --harness claude,cursor,codex,antigravity,git --preset standard',
+    secondaryCommand:
+      'remand init --harness claude,cursor,codex,antigravity,git --preset standard --sync-tools',
     note: 'Verifies SHA256SUMS.txt automatically. Windows x86_64 .zip archives are attached to each remand@* GitHub Release.',
   },
   {
@@ -24,8 +25,8 @@ export const REMAND_INSTALL_TABS: readonly RemandInstallTab[] = [
     label: 'Cargo',
     commandLabel: 'Install from crates.io',
     command: 'cargo install remand-cli',
-    secondaryLabel: 'Run full gate',
-    secondaryCommand: 'remand test && remand check --mode agent --require-evidence',
+    secondaryLabel: 'Sync tools & run full gate',
+    secondaryCommand: 'remand tools sync && remand check',
     note: 'Requires Rust >= 1.88.',
   },
   {
@@ -40,7 +41,7 @@ import remandLintStrict from '@judexlabs/remand-lint/oxlint/strict' with { type:
 export default defineConfig({
   lint: { extends: [remandLintStrict] },
 });`,
-    note: 'Ships 15 deep JS/TS rules for Vite+/Oxlint and ESLint v9+; overlapping Tree-sitter guards are automatically superseded.',
+    note: 'Ships 15 deep JS/TS rules for Vite+/Oxlint and ESLint v9+; remand also auto-bundles @judexlabs/remand-lint inside ~/.remand/tools/ and supersedes overlapping Tree-sitter checks.',
   },
   {
     id: 'mcp',
@@ -65,17 +66,17 @@ codex plugin add remand@remand`,
     }
   }
 }`,
-    note: 'Read-only stdio JSON-RPC 2.0 server exposing 5 tools: remand_check, remand_diff_audit, remand_ratchet_status, remand_test_receipt, remand_explain_rule.',
+    note: 'Stdio JSON-RPC 2.0 server exposing 8 tools (6 read-only: remand_check, remand_lint, remand_diff_audit, remand_ratchet_status, remand_tools_status, remand_explain_rule; 2 mutating: remand_fmt, remand_fix).',
   },
 ] as const;
 
 export const REMAND_STACKS = [
   {
     stack: 'TypeScript / JavaScript',
-    manifests: 'package.json, tsconfig.json, vite.config.*',
-    linter: 'vp lint, oxlint, eslint',
-    formatter: 'vp fmt, oxfmt',
-    tests: 'vp test, vitest, node --test',
+    manifests: 'package.json, tsconfig.json, .ts/.tsx/.js/.jsx',
+    linter: 'oxlint (+ type-aware)',
+    formatter: 'oxfmt',
+    source: 'Isolated npm (~/.remand/tools)',
     guards: '@judexlabs/remand-lint',
   },
   {
@@ -83,7 +84,7 @@ export const REMAND_STACKS = [
     manifests: 'Cargo.toml',
     linter: 'cargo clippy',
     formatter: 'cargo fmt',
-    tests: 'cargo nextest, cargo test',
+    source: 'System toolchain',
     guards: 'Tree-sitter guards',
   },
   {
@@ -91,7 +92,7 @@ export const REMAND_STACKS = [
     manifests: 'pyproject.toml, ruff.toml, requirements.txt, setup.py',
     linter: 'ruff check',
     formatter: 'ruff format',
-    tests: 'pytest (JUnit XML)',
+    source: 'SHA-256 binary (~/.remand/tools)',
     guards: 'Tree-sitter guards',
   },
   {
@@ -99,8 +100,16 @@ export const REMAND_STACKS = [
     manifests: 'go.mod',
     linter: 'golangci-lint (optional go vet)',
     formatter: 'gofmt',
-    tests: 'go test -json',
+    source: 'SHA-256 binary + system gofmt',
     guards: 'Tree-sitter guards',
+  },
+  {
+    stack: 'Custom ([languages.<id>])',
+    manifests: 'extensions / manifests in remand.toml',
+    linter: 'SARIF / JSON / Regex / Exit code',
+    formatter: 'Optional command',
+    source: 'system / binary / npm',
+    guards: 'Optional entropy',
   },
 ] as const;
 
@@ -108,22 +117,22 @@ export const REMAND_PILLARS = [
   {
     code: 'RMD-CFG-001',
     title: 'Config-Lock Governance',
-    body: 'Locks gate, linter, compiler, and CI config files against weakening in --mode agent while allowing strict downward edits inside [ratchet.*].',
+    body: 'Locks gate, compiler, manifest, and CI config files against weakening in default --mode agent while allowing strict downward edits inside [ratchet.*].',
   },
   {
-    code: 'RMD-EVD-001..004',
-    title: 'BLAKE3 Test Receipts',
-    body: 'remand test binds passing suite counts to the workspace tree hash in .remand/receipt.json. --require-evidence rejects missing, stale, empty, or uncovered runs.',
+    code: 'managed-tools',
+    title: 'Managed Tool Cache & Custom Languages',
+    body: 'Provisions pinned oxlint, oxfmt, @judexlabs/remand-lint, ruff, and golangci-lint in ~/.remand/tools/ with SRI/SHA-256 verification — plus declarative [languages.<id>] extensions.',
   },
   {
     code: 'RMD-RAT-001..002',
     title: 'Unidirectional Entropy Ratchets',
-    body: 'Tracks legacy debt across 6 baseline tables (file lines, directory size, waivers, rust unwrap, ts any, skipped tests). Baselines only tighten downward via remand ratchet sync.',
+    body: 'Tracks legacy debt across 5 baseline tables (file lines, directory size, waivers, rust unwrap, ts any). Baselines only tighten downward via remand ratchet sync.',
   },
   {
-    code: '35 rules · 5 MCP tools',
-    title: 'Tree-sitter Guards & @judexlabs/remand-lint',
-    body: 'Audits diffs for suppressions, deleted assertions, fixed sleeps, silent errors, and non-contract comments — paired with 5 read-only stdio MCP tools.',
+    code: 'catalog-and-mcp',
+    title: 'Tree-sitter Guards, @judexlabs/remand-lint & MCP',
+    body: 'Audits diffs for suppressions, deleted assertions, fixed sleeps, silent errors, and non-contract comments — paired with 8 stdio MCP tools (6 read-only, 2 idempotent mutating).',
   },
 ] as const;
 
@@ -143,7 +152,8 @@ export const REMAND_EXIT_CODES = [
     code: '1',
     label: 'FIX / LOWER_RATCHET',
     tone: 'warn',
-    meaning: 'Fix reported source defects, re-run remand test, or run remand ratchet sync.',
+    meaning:
+      'Fix reported source defects, run remand check --fix / remand fmt, or run remand ratchet sync.',
   },
   {
     code: '2',

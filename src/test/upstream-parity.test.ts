@@ -99,7 +99,7 @@ describe('upstream snapshot, protocol export, and bilingual MDX parity', () => {
       UPSTREAM_INQUEST_MCP.rules.map((rule) => rule.id),
     );
     expect(SITE_CONFIG.version).toBe('0.4.0');
-    expect(SITE_CONFIG.remandVersion).toBe('0.1.0');
+    expect(SITE_CONFIG.remandVersion).toBe('0.2.0');
     expect(SITE_CONFIG.stores.chrome.status).toBe('live');
     expect(SITE_CONFIG.stores.chrome.liveVersion).toBe('0.1.0');
     expect(SITE_CONFIG.stores.chrome.url).toBe(UPSTREAM_INQUEST_EXTENSION.stores.chrome.url);
@@ -323,11 +323,12 @@ describe('Inquest and Remand parity across EN/ZH-CN built HTML and LLM corpora',
     }
   });
 
-  it('documents all 35 Remand rules, 7 CLI subcommands, receipts/ratchets, 5 MCP tools, and Pagefind meta', () => {
-    expect(CONTRACTS.remandRuleIds).toHaveLength(35);
-    expect(CONTRACTS.remandBuiltInRuleIds).toHaveLength(20);
+  it('documents all 31 Remand rules, 8 CLI subcommands, governance/ratchets, 8 MCP tools, and Pagefind meta', () => {
+    expect(CONTRACTS.remandRuleIds).toHaveLength(31);
+    expect(CONTRACTS.remandBuiltInRuleIds).toHaveLength(16);
     expect(CONTRACTS.remandLintRuleIds).toHaveLength(15);
-    expect(CONTRACTS.remandMcpTools).toHaveLength(5);
+    expect(CONTRACTS.remandCliSubcommands).toHaveLength(8);
+    expect(CONTRACTS.remandMcpTools).toHaveLength(8);
 
     for (const locale of CONTRACTS.locales) {
       const rulesIndex = readRouteHtml(toLocalizedRoute('remand/rules', locale.id));
@@ -363,22 +364,32 @@ describe('Inquest and Remand parity across EN/ZH-CN built HTML and LLM corpora',
       }
 
       const config = readRouteHtml(toLocalizedRoute('remand/configuration', locale.id));
+      const configText = config.replace(/<[^>]+>/g, '');
 
-      for (const token of ['remand.toml', 'lock_configs', 'standard', 'strict', 'WAIVER']) {
-        expect(config, `${locale.id} config ${token}`).toContain(token);
+      for (const token of [
+        'remand.toml',
+        'version = 2',
+        'lock_configs',
+        'standard',
+        'strict',
+        'WAIVER',
+        '[tools]',
+        '[languages.ts]',
+      ]) {
+        expect(configText, `${locale.id} config ${token}`).toContain(token);
       }
 
       const receipts = readRouteHtml(toLocalizedRoute('remand/receipts-and-ratchets', locale.id));
 
       for (const token of [
-        '.remand/receipt.json',
-        'BLAKE3',
+        'RMD-CFG-001',
+        'RMD-RAT-001',
+        'RMD-RAT-002',
         'max_file_lines',
         'max_files_per_dir',
         'legacy_waivers',
         'rust_unwrap',
         'ts_any',
-        'skipped_tests',
       ]) {
         expect(receipts, `${locale.id} receipts ${token}`).toContain(token);
       }

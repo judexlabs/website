@@ -36,13 +36,13 @@ export const DOCS_PRODUCTS: readonly DocsProductDefinition[] = [
       'zh-cn': '交付门禁',
     },
     shortDescription: {
-      en: 'Agent-first verification gate',
-      'zh-cn': 'Agent 优先的验证门禁',
+      en: 'Standalone agent-first lint, format & integrity gate',
+      'zh-cn': '独立运行的 Agent 优先静态校验与格式化门禁',
     },
     summary: {
-      en: 'Wrap native linters, formatters, and test runners with diff-aware integrity guards, BLAKE3-hashed test receipts, unidirectional entropy ratchets, @judexlabs/remand-lint, and a read-only stdio MCP server.',
+      en: 'Manage pinned Oxlint, Oxfmt, Ruff, and golangci-lint in ~/.remand/tools/ from a single remand.toml (v2), layered with diff-aware Tree-sitter guards, unidirectional entropy ratchets, custom [languages.<id>] packs, @judexlabs/remand-lint, and an 8-tool stdio MCP server.',
       'zh-cn':
-        '包裹原生 Linter、Formatter 与测试器，叠加基于 diff 的完整性守卫、BLAKE3 测试凭证、单向熵棘轮、@judexlabs/remand-lint 与只读 stdio MCP 服务。',
+        '通过单一 remand.toml（v2）在 ~/.remand/tools/ 中托管 Oxlint、Oxfmt、Ruff 与 golangci-lint，叠加基于 diff 的 Tree-sitter 完整性守卫、单向熵棘轮、自定义 [languages.<id>] 扩展、@judexlabs/remand-lint 与 8 工具 stdio MCP 服务。',
     },
     quickLinks: [
       {

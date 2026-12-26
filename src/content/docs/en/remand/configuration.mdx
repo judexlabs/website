@@ -1,19 +1,27 @@
 ---
 title: Configuration
-description: Complete remand.toml version 1 reference, standard vs strict presets, default lock_configs globs, downward-only ratchet exceptions, contract comment prefixes, and waiver policy.
+description: Complete remand.toml version 2 reference, [tools] cache settings, standard vs strict presets, default lock_configs globs, [languages.*] tables, and waiver policy.
 ---
 
-Remand reads `remand.toml` from the repository root. If no file is present, built-in defaults apply. Unknown fields are rejected (`deny_unknown_fields`) so typos never silently disable enforcement.
+Remand reads `remand.toml` (version `2`) from the repository root as its sole configuration source — it never scrapes `.oxlintrc*`, `vite.config.*`, `ruff.toml`, or `.golangci.yml`. If no file is present, built-in defaults apply. Unknown fields are rejected (`deny_unknown_fields`) so typos never silently disable enforcement.
 
-## Full `remand.toml` Reference (`version = 1`)
+## Full `remand.toml` Reference (`version = 2`)
 
 ```toml
-version = 1
+version = 2
 
 [gate]
-default_mode = "human"
+default_mode = "agent"
 max_issues = 10
 fail_on_missing_tool = true
+
+[tools]
+auto_install = true
+cache_dir = ""
+npm_client = "auto" # "auto" | "npm" | "pnpm" | "bun"
+
+[tools.versions]
+# Optional exact semver pins, e.g. oxlint = "1.98.0"
 
 [ignore]
 paths = ["tests/adversarial/**", "fixtures/**"]
@@ -22,23 +30,13 @@ paths = ["tests/adversarial/**", "fixtures/**"]
 base = "HEAD"
 lock_configs = [
   "remand.toml",
-  ".oxlintrc*",
-  "eslint.config.*",
-  "vite.config.*",
-  "vitest.config.*",
   "tsconfig*.json",
   "Cargo.toml",
   "pyproject.toml",
-  "ruff.toml",
-  ".golangci.yml",
+  "go.mod",
   ".github/workflows/*",
 ]
 allow_ratchet_shrink_in_agent_mode = true
-
-[evidence]
-require_receipt = false
-receipt_path = ".remand/receipt.json"
-max_skipped_tests = 0
 
 [guards]
 contract_comments = "diff"
@@ -46,18 +44,43 @@ allowed_comment_prefixes = ["WHY", "INVARIANT", "SAFETY", "WARNING", "WAIVER"]
 max_file_lines = 500
 max_files_per_dir = 20
 
-[adapters.ts]
+[languages.ts]
+enabled = "auto" # "auto" | true | false
+preset = "strict" # "recommended" | "strict" | "all"
+type_aware = "auto" # "auto" | true | false
+type_check = "auto" # "auto" | true | false
+fmt = true
+fmt_web_assets = false
+
+[languages.ts.fmt_options]
+single_quote = true
+semi = true
+print_width = 100
+tab_width = 2
+trailing_comma = "all"
+sort_package_json = true
+
+[languages.ts.rules]
+# "no-console" = "error"
+
+# [[languages.ts.overrides]]
+# files = ["src/index.ts"]
+# rules = { "remand-lint/max-exports-per-module" = ["error", { max = 7 }] }
+
+[languages.rust]
 enabled = "auto"
-runner = "auto" # "auto" | "vp" | "oxlint" | "eslint"
+fmt = true
 
-[adapters.rust]
-enabled = "auto" # "auto" | true | false
+[languages.python]
+enabled = "auto"
+fmt = true
+select = ["E", "F", "B", "W", "S", "UP", "SIM", "PT", "RUF"]
+ignore = []
+# line_length = 100
 
-[adapters.python]
-enabled = "auto" # "auto" | true | false
-
-[adapters.go]
-enabled = "auto" # "auto" | true | false
+[languages.go]
+enabled = "auto"
+fmt = true
 allow_go_vet_fallback = false
 
 [ratchet.max_file_lines]
@@ -65,17 +88,15 @@ allow_go_vet_fallback = false
 [ratchet.legacy_waivers]
 [ratchet.rust_unwrap]
 [ratchet.ts_any]
-[ratchet.skipped_tests]
 ```
 
 ## `standard` vs `strict` Presets
 
-`remand init --preset <standard|strict>` writes the following differences:
+`remand init --preset <standard|strict>` sets `gate.default_mode = "agent"` in both presets and writes the following differences:
 
 | Key | `standard` | `strict` |
 | --- | --- | --- |
-| `gate.default_mode` | `"human"` | `"agent"` |
-| `evidence.require_receipt` | `false` | `true` |
+| `languages.ts.preset` | `"strict"` | `"all"` |
 | `guards.contract_comments` | `"diff"` | `"all"` |
 | `guards.max_file_lines` | `500` | `400` |
 | `guards.max_files_per_dir` | `20` | `16` |
@@ -84,30 +105,32 @@ allow_go_vet_fallback = false
 
 ### `[gate]`
 
-- `default_mode` — Fallback mode when neither `--mode` nor `CI=true`/`CI=1` is set (`"human"`, `"agent"`, or `"ci"`).
+- `default_mode` — Fallback mode when neither `--mode` nor `CI=true`/`CI=1` is set (`"agent"` default, `"human"`, or `"ci"`).
 - `max_issues` — Default cap on displayed issues in `compact` format (`10`).
-- `fail_on_missing_tool` — Fail closed with `RMD-ENV-001` when a required native binary is missing (`true`).
+- `fail_on_missing_tool` — Fail closed with `RMD-ENV-001` when a required managed tool or system toolchain is missing (`true`).
+
+### `[tools]`
+
+- `auto_install` — Automatically download and cache pinned managed tools on first run (`true`). Overridden by `--offline` or `REMAND_OFFLINE=1`.
+- `cache_dir` — Override cache directory (empty string defaults to `~/.remand/tools/`; `REMAND_TOOLS_DIR` takes precedence over `cache_dir`).
+- `npm_client` — Package client for isolated npm tool bundles (`"auto"`, `"npm"`, `"pnpm"`, or `"bun"`).
+- `[tools.versions]` — Optional map of tool IDs to exact semver pins (ranges are rejected).
 
 ### `[diff]` & Config Locking
 
-The 11 default `lock_configs` globs protect gate, linter, compiler, build, and CI definitions from weakening in `--mode agent`:
+The 6 default `lock_configs` globs protect gate, compiler, manifest, and CI definitions from weakening in `--mode agent`:
 
 - `remand.toml`
-- `.oxlintrc*`
-- `eslint.config.*`
-- `vite.config.*`
-- `vitest.config.*`
 - `tsconfig*.json`
 - `Cargo.toml`
 - `pyproject.toml`
-- `ruff.toml`
-- `.golangci.yml`
+- `go.mod`
 - `.github/workflows/*`
 
 When `allow_ratchet_shrink_in_agent_mode = true`, the only permitted edit to `remand.toml` in `--mode agent` is a strict downward reduction (or removal) of entries inside `[ratchet.*]`, typically applied via `remand ratchet sync`.
 
-<Aside type="note" title="Staged governance integrity">
-  Under `remand check --staged`, Remand loads governance settings from the git index (`:remand.toml`, falling back to `HEAD:remand.toml`) so unstaged edits to `remand.toml` cannot weaken a pre-commit check.
+<Aside type="note" title="Migrating from v1">
+  Passing a `version = 1` config exits `3` with migration guidance: remove `[evidence]`, rename `[adapters.*]` to `[languages.*]`, remove `skipped_tests` from `[ratchet.*]`, and bump to `version = 2` (or re-run `remand init`).
 </Aside>
 
 ### `[guards]` & Contract Comments

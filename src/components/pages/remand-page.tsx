@@ -225,7 +225,7 @@ export function RemandPage({ locale }: RemandPageProps) {
                       {dict.capabilities.stackColumns.formatter}
                     </TableHead>
                     <TableHead className="px-4 font-medium text-muted-foreground">
-                      {dict.capabilities.stackColumns.tests}
+                      {dict.capabilities.stackColumns.source}
                     </TableHead>
                     <TableHead className="px-4 font-medium text-muted-foreground">
                       {dict.capabilities.stackColumns.guards}
@@ -245,7 +245,7 @@ export function RemandPage({ locale }: RemandPageProps) {
                         {row.linter}
                       </TableCell>
                       <TableCell className="px-4 py-3.5 font-mono">{row.formatter}</TableCell>
-                      <TableCell className="px-4 py-3.5 font-mono">{row.tests}</TableCell>
+                      <TableCell className="px-4 py-3.5 font-mono">{row.source}</TableCell>
                       <TableCell className="px-4 py-3.5 font-mono text-foreground">
                         {row.guards === 'Tree-sitter guards'
                           ? dict.capabilities.treeSitterGuardsLabel

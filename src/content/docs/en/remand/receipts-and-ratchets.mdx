@@ -1,66 +1,32 @@
 ---
-title: Test Receipts & Entropy Ratchets
-description: How Remand binds passing test runs to a BLAKE3 workspace tree hash inside .remand/receipt.json and enforces unidirectional entropy ratchets across six debt tables.
+title: Governance & Entropy Ratchets
+description: How Remand enforces config-lock governance (RMD-CFG-001) and unidirectional entropy ratchets across five debt baseline tables (RMD-RAT-001..002), plus v0.2 scope migration notes.
 ---
 
-Remand replaces unverified claims ("tests pass") and silent legacy debt growth with two cryptographic and mathematical guarantees: **test receipts** and **unidirectional entropy ratchets**.
+Remand prevents coding agents from weakening verification rules or growing legacy debt through two deterministic guarantees: **config-lock governance** and **unidirectional entropy ratchets**.
 
-## BLAKE3 Test Receipts (`.remand/receipt.json`)
+## Config-Lock Governance (`RMD-CFG-001`)
 
-When you run `remand test`, Remand executes the detected test suites across every stack scope, parses their structured output (pass, fail, and skip counts), computes a BLAKE3 tree hash of the workspace, and writes `.remand/receipt.json` atomically.
+In default `--mode agent`, Remand compares the working tree against `diff.base` (default `HEAD`) and blocks modifications to any file matching `diff.lock_configs`:
 
-### Receipt Schema v1
+- `remand.toml`
+- `tsconfig*.json`
+- `Cargo.toml`
+- `pyproject.toml`
+- `go.mod`
+- `.github/workflows/*`
 
-```json
-{
-  "schema_version": 1,
-  "tree_hash": "<blake3-hex>",
-  "generated_at_epoch_s": 1766500000,
-  "scopes": [
-    {
-      "language": "rust",
-      "scope": ".",
-      "runner": "cargo test",
-      "passed": 42,
-      "failed": 0,
-      "skipped": 0,
-      "exit_code": 0,
-      "scope_hash": "<blake3-hex>"
-    }
-  ]
-}
-```
+Any unauthorized change triggers `RMD-CFG-001` (`ESCALATE_TO_HUMAN`, exit `2`). The sole exception inside `remand.toml` — when `allow_ratchet_shrink_in_agent_mode = true` — is a strict downward reduction (or removal) of existing keys inside `[ratchet.*]`, typically applied via `remand ratchet sync`.
 
-| Field | Description |
-| --- | --- |
-| `schema_version` | Fixed receipt format version (`1`). |
-| `tree_hash` | BLAKE3 digest of the workspace tree when tests executed. |
-| `generated_at_epoch_s` | Unix epoch timestamp in seconds when the receipt was written. |
-| `scopes[].language` | Detected stack (`ts`, `rust`, `python`, or `go`). |
-| `scopes[].scope` | POSIX relative root directory (`"."` for repository root). |
-| `scopes[].runner` | Executed test runner command label. |
-| `scopes[].passed` / `failed` / `skipped` | Parsed test counts from structured runner output. |
-| `scopes[].exit_code` | Raw runner process exit code. |
-| `scopes[].scope_hash` | BLAKE3 digest scoped to that package/module directory. |
-
-### Evidence Rules (`RMD-EVD-001`..`004`)
-
-When `--require-evidence` (or `evidence.require_receipt = true`) is active, Remand checks:
-
-- `RMD-EVD-001` — Receipt file is missing, unreadable, malformed, or recorded a failing run.
-- `RMD-EVD-002` — Receipt `tree_hash` does not match the current workspace tree hash (files changed after `remand test`).
-- `RMD-EVD-003` — Zero tests executed in a scope, or `skipped` exceeded `evidence.max_skipped_tests` (default `0`).
-- `RMD-EVD-004` — A changed package, crate, or module lacks a covering scope entry in the receipt.
-
-<Aside type="caution" title="Keep .remand/ untracked">
-  `remand init` adds `.remand/` to `.gitignore`. Never commit or hand-edit `.remand/receipt.json` — always regenerate it by running `remand test` on the final workspace state.
+<Aside type="note" title="Staged governance integrity">
+  Under `remand check --staged`, Remand loads governance settings from the git index (`:remand.toml`, falling back to `HEAD:remand.toml`) so unstaged edits to `remand.toml` cannot weaken a pre-commit check.
 </Aside>
 
 ## Unidirectional Entropy Ratchets
 
 Ratchets let teams adopt Remand on existing repositories without rewriting legacy code on day one — while guaranteeing debt can **only go down, never up**.
 
-### Six Ratchet Tables
+### Five Ratchet Tables
 
 | Table in `remand.toml` | Metric Tracked |
 | --- | --- |
@@ -69,13 +35,12 @@ Ratchets let teams adopt Remand on existing repositories without rewriting legac
 | `[ratchet.legacy_waivers]` | Existing inline suppressions / waivers per file. |
 | `[ratchet.rust_unwrap]` | Existing `unwrap()` / `expect()` counts in production Rust code. |
 | `[ratchet.ts_any]` | Existing explicit `any` counts in production TypeScript code. |
-| `[ratchet.skipped_tests]` | Existing skipped test counts per scope. |
 
 ### Ratchet Commands
 
 ```bash
-remand ratchet status              # inspect active baselines and current counts
-remand ratchet sync                # lower baselines in remand.toml after debt decreases
+remand ratchet status                  # inspect active baselines and current counts
+remand ratchet sync                    # lower baselines in remand.toml after debt decreases
 remand ratchet snapshot --mode human   # record initial baselines (human/CI only)
 ```
 
@@ -84,8 +49,16 @@ remand ratchet snapshot --mode human   # record initial baselines (human/CI only
 | `RMD-RAT-001` (`FIX`) | Current count exceeded its recorded baseline in `remand.toml`. | Reduce the debt back to or below the recorded cap; never raise the baseline. |
 | `RMD-RAT-002` (`LOWER_RATCHET`) | Current count dropped below its recorded baseline. | Run `remand ratchet sync` to lock in the improvement (removes entries now within default limits). |
 
-Unobserved keys (such as `legacy_waivers` or `skipped_tests` when a command does not scan them) are preserved untouched during `remand ratchet sync`.
+Unobserved keys (such as `legacy_waivers` when a command does not scan them) are preserved untouched during `remand ratchet sync`.
 
 <Aside type="danger" title="Agent mode restriction">
   Running `remand ratchet snapshot` in `--mode agent` exits `2` (`RMD-CFG-001`) without modifying `remand.toml`. Only humans may create or raise ratchet baselines.
 </Aside>
+
+## Migration Note: v0.2 Pure-Static Scope
+
+In `remand@0.2.0`, Remand focused exclusively on standalone static linting, formatting, and integrity governance:
+
+- `remand test`, `.remand/receipt.json`, `--require-evidence`, `RMD-EVD-001..004`, `remand_test_receipt`, and `[ratchet.skipped_tests]` were removed.
+- Test execution remains with your repository scripts and coding agents, while Remand continues enforcing static test-integrity guards (`RMD-TST-001`..`005` and `@judexlabs/remand-lint`).
+- This URL slug (`/docs/remand/receipts-and-ratchets`) is preserved for link compatibility.

@@ -5,7 +5,7 @@
       "installScriptUrl": "https://github.com/judexlabs/remand/releases/latest/download/install.sh",
       "name": "remand-cli",
       "registry": "crates.io",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     "lint": {
       "name": "@judexlabs/remand-lint",
@@ -16,8 +16,9 @@
   "changelogUrl": "https://github.com/judexlabs/remand/blob/release/CHANGELOG.md",
   "cliSubcommands": [
     "check",
+    "lint",
     "fmt",
-    "test",
+    "tools",
     "init",
     "ratchet",
     "explain",
@@ -25,11 +26,15 @@
   ],
   "mcpTools": [
     {
-      "description": "Run the read-only remand verification gate and return a schema-v1 JSON verdict.",
+      "description": "Run the read-only remand verification gate (governance, guards, lint, format check, and ratchets) and return a schema-v2 JSON verdict.",
       "name": "remand_check"
     },
     {
-      "description": "Run diff collection, config-lock governance, and Tree-sitter guards only (no native adapters, evidence, or ratchets).",
+      "description": "Run governance, tree-sitter guards, lint, and ratchets without formatting checks and return a schema-v2 JSON verdict.",
+      "name": "remand_lint"
+    },
+    {
+      "description": "Run diff collection, config-lock governance, and Tree-sitter guards only (no native adapters or ratchets).",
       "name": "remand_diff_audit"
     },
     {
@@ -37,16 +42,24 @@
       "name": "remand_ratchet_status"
     },
     {
-      "description": "Read .remand/receipt.json and compare its recorded tree hash against the current workspace.",
-      "name": "remand_test_receipt"
+      "description": "Inspect managed tool cache status and resolved cache root for detected repository stacks.",
+      "name": "remand_tools_status"
     },
     {
       "description": "Return full built-in rule catalog metadata and remediation guidance for a rule ID.",
       "name": "remand_explain_rule"
+    },
+    {
+      "description": "Format repository files using configured language formatters and return a schema-v2 JSON verdict.",
+      "name": "remand_fmt"
+    },
+    {
+      "description": "Apply safe auto-fixes and formatting, then run a verification pass returning a schema-v2 JSON verdict.",
+      "name": "remand_fix"
     }
   ],
   "productId": "remand",
-  "releaseUrl": "https://github.com/judexlabs/remand/releases/tag/remand@0.1.0",
+  "releaseUrl": "https://github.com/judexlabs/remand/releases/tag/remand@0.2.0",
   "repo": "judexlabs/remand",
   "rules": [
     {
@@ -83,54 +96,6 @@
       ],
       "lintRule": null,
       "summary": "Ratcheted metric improved below recorded baseline",
-      "waivable": false
-    },
-    {
-      "defaultAction": "fix",
-      "domain": "integrity",
-      "engine": "remand-core",
-      "id": "RMD-EVD-001",
-      "languages": [
-        "*"
-      ],
-      "lintRule": null,
-      "summary": "Missing or failing test receipt",
-      "waivable": false
-    },
-    {
-      "defaultAction": "fix",
-      "domain": "integrity",
-      "engine": "remand-core",
-      "id": "RMD-EVD-002",
-      "languages": [
-        "*"
-      ],
-      "lintRule": null,
-      "summary": "Stale test receipt does not match workspace tree hash",
-      "waivable": false
-    },
-    {
-      "defaultAction": "fix",
-      "domain": "integrity",
-      "engine": "remand-core",
-      "id": "RMD-EVD-003",
-      "languages": [
-        "*"
-      ],
-      "lintRule": null,
-      "summary": "Zero tests executed or skipped test count exceeded limit",
-      "waivable": false
-    },
-    {
-      "defaultAction": "fix",
-      "domain": "integrity",
-      "engine": "remand-core",
-      "id": "RMD-EVD-004",
-      "languages": [
-        "*"
-      ],
-      "lintRule": null,
-      "summary": "Changed scope lacks a covering test run in receipt",
       "waivable": false
     },
     {
@@ -541,5 +506,5 @@
     "python",
     "go"
   ],
-  "tag": "remand@0.1.0"
+  "tag": "remand@0.2.0"
 }

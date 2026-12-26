@@ -1,6 +1,6 @@
 ---
 title: 规则参考
-description: Remand 全部 35 条规范规则的完整索引——包括 20 条内置核心、凭证、治理、熵与 Tree-sitter 规则，以及 15 条 @judexlabs/remand-lint JS/TS 规则。
+description: Remand 全部 31 条规范规则的完整索引——包括 16 条内置核心、治理、熵与 Tree-sitter 规则，以及 15 条 @judexlabs/remand-lint JS/TS 规则。
 ---
 
 Remand 强制执行 **<UpstreamCount source="remand" metric="rules" /> 条规范规则**，分布在两个引擎中：`remand` 二进制内的 **<UpstreamCount source="remand" metric="remandBuiltInRules" /> 条内置规则**（`remand-core`、`remand-adapters`、`remand-guards`）以及 [`@judexlabs/remand-lint`](/zh-cn/docs/remand/rules/remand-lint) 中的 **<UpstreamCount source="remand" metric="remandLintRules" /> 条深度 JS/TS 规则**。
@@ -10,8 +10,8 @@ Remand 强制执行 **<UpstreamCount source="remand" metric="rules" /> 条规范
 ## 规则套件
 
 <CardGrid>
-  <Card title="内置守卫与核心规则（20 条）" icon="warning">
-    <Badge text="JS/TS · Rust · Python · Go" variant="note" /> 配置锁、BLAKE3 测试凭证、熵棘轮、缺工具拦截、豁免指令、测试篡改、静默吞错与契约注释。
+  <Card title="内置守卫与核心规则（16 条）" icon="warning">
+    <Badge text="JS/TS · Rust · Python · Go" variant="note" /> 配置锁、熵棘轮、缺工具拦截、豁免指令、测试篡改、静默吞错与契约注释。
 
     [浏览内置规则 →](/zh-cn/docs/remand/rules/built-in)
   </Card>
@@ -34,7 +34,7 @@ remand explain RMD-TST-004
 
 | 术语 | 含义 |
 | --- | --- |
-| `FIX`（退出码 `1`） | 修复源码缺陷、重跑 `remand test` 或调整模块边界。 |
+| `FIX`（退出码 `1`） | 修复源码缺陷、运行 `remand check --fix` / `remand fmt` 或调整模块边界。 |
 | `LOWER_RATCHET`（退出码 `1`） | 指标低于已记录基线；运行 `remand ratchet sync` 向下收紧以锁定收益。 |
 | `ESCALATE_TO_HUMAN`（退出码 `2`） | 立即停机并询问人类，不得擅自修改锁定配置、豁免指令、缺失工具或删除的测试。 |
 | `waivable: true` | 仅限在 `human` 或 `ci` 模式下使用经人工审核的 `WAIVER(reason):` 注释（agent 模式严禁）。 |
@@ -45,4 +45,4 @@ remand explain RMD-TST-004
 
 ## 覆盖关系摘要
 
-在 JS/TS 栈启用 `@judexlabs/remand-lint` 后，其更深层的 AST 规则会自动取代重叠的 Tree-sitter 检查（`RMD-TS-002` 覆盖 `RMD-TST-004`；`RMD-TS-003` 覆盖 `RMD-TST-005`；`RMD-TS-005` 覆盖 `RMD-INT-003`；`RMD-TS-006` 覆盖 `RMD-INT-001`；`RMD-TS-011` 与 `RMD-TS-012` 覆盖 `RMD-INT-002`；`RMD-TS-013` 覆盖 `RMD-CMT-001`）。
+在 JS/TS 栈启用 `@judexlabs/remand-lint`（自动打包在 `~/.remand/tools/` 中并由 `[languages.ts].preset` 配置）后，其更深层的 AST 规则会自动取代重叠的 Tree-sitter 检查（`RMD-TS-002` 覆盖 `RMD-TST-004`；`RMD-TS-003` 覆盖 `RMD-TST-005`；`RMD-TS-005` 覆盖 `RMD-INT-003`；`RMD-TS-006` 覆盖 `RMD-INT-001`；`RMD-TS-011` 与 `RMD-TS-012` 覆盖 `RMD-INT-002`；仅当 `guards.contract_comments = "all"` 且前缀为默认值时 `RMD-TS-013` 覆盖 `RMD-CMT-001`）。

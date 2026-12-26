@@ -40,7 +40,7 @@ export const PRODUCT_SIDEBARS = {
         { slug: 'remand/configuration', label: { en: 'Configuration', 'zh-cn': '配置参考' } },
         {
           slug: 'remand/receipts-and-ratchets',
-          label: { en: 'Receipts & Ratchets', 'zh-cn': '测试凭证与单向棘轮' },
+          label: { en: 'Governance & Ratchets', 'zh-cn': '治理与单向棘轮' },
         },
         {
           slug: 'remand/stacks-and-adapters',

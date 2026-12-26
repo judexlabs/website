@@ -156,8 +156,8 @@ describe('RemandPage', () => {
     expect(container.textContent).toContain(REMAND_VERDICT_SAMPLE);
     expect(container.textContent).toContain('运行错误');
     expect(container.textContent).not.toContain('Operational Error');
-    expect(container.textContent).toContain('35 条规则 · 5 个 MCP 工具');
-    expect(container.textContent).not.toContain('35 rules · 5 MCP tools');
+    expect(container.textContent).toContain('31 条规则 · 8 个 MCP 工具');
+    expect(container.textContent).not.toContain('31 rules · 8 MCP tools');
 
     const stacksRegion = screen.getByRole('region', {
       name: REMAND_DICTIONARY['zh-cn'].capabilities.stacksHeading,
@@ -187,7 +187,9 @@ describe('TanStack Router SSR routes', () => {
     const enHtml = await renderRouteHtml('/remand');
     const zhHtml = await renderRouteHtml('/zh-cn/remand');
 
-    expect(enHtml).toContain(`<title>${REMAND_DICTIONARY.en.metaTitle}</title>`);
+    expect(enHtml).toContain(
+      `<title>${REMAND_DICTIONARY.en.metaTitle.replaceAll('&', '&amp;')}</title>`,
+    );
     expect(enHtml).toContain('<link rel="canonical" href="https://judexlabs.com/remand"/>');
     expect(enHtml).toContain(
       '<link rel="alternate" hrefLang="zh-Hans" href="https://judexlabs.com/zh-cn/remand"/>',

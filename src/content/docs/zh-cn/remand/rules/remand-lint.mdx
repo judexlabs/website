@@ -3,7 +3,7 @@ title: "@judexlabs/remand-lint 规则"
 description: Vite+/Oxlint JSON 预设与 ESLint v9+ 扁平配置接入指南，以及全部 15 条 JS/TS 规则（RMD-TS-001 至 RMD-TS-015）详解。
 ---
 
-`@judexlabs/remand-lint` 为 Oxlint、Vite+ 与 ESLint v9+ 提供 **15 条深度 JS/TS 静态规则**。在 JS/TS 仓库启用后，`remand` 会自动关闭重叠的 Tree-sitter 守卫，避免重复诊断。
+`@judexlabs/remand-lint` 为 Oxlint、Vite+ 与 ESLint v9+ 提供 **15 条深度 JS/TS 静态规则**。`remand` 会自动在隔离的 `~/.remand/tools/` 工具包中安装并按 `[languages.ts].preset` 启用它，同时关闭重叠的 Tree-sitter 守卫以避免重复诊断；独立安装也完全支持直接用于 Oxlint、Vite+ 或 ESLint v9+ 项目。
 
 ## 安装与预设配置
 

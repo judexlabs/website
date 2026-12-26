@@ -40,7 +40,7 @@ export interface RemandDictionary {
         readonly title: string;
         readonly body: string;
       };
-      readonly 'RMD-EVD-001..004': {
+      readonly 'managed-tools': {
         readonly badge: string;
         readonly title: string;
         readonly body: string;
@@ -50,7 +50,7 @@ export interface RemandDictionary {
         readonly title: string;
         readonly body: string;
       };
-      readonly '35 rules · 5 MCP tools': {
+      readonly 'catalog-and-mcp': {
         readonly badge: string;
         readonly title: string;
         readonly body: string;
@@ -61,7 +61,7 @@ export interface RemandDictionary {
       readonly stack: string;
       readonly linter: string;
       readonly formatter: string;
-      readonly tests: string;
+      readonly source: string;
       readonly guards: string;
     };
     readonly treeSitterGuardsLabel: string;
@@ -120,22 +120,21 @@ export interface RemandDictionary {
 
 export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
   en: {
-    metaTitle: 'Remand — Agent-First Verification Gate | Judex Labs',
+    metaTitle: 'Remand — Standalone Agent-First Lint & Format Gate | Judex Labs',
     metaDescription:
-      'Wrap Oxlint, Clippy, Ruff, and golangci-lint with diff-aware Tree-sitter integrity guards, BLAKE3 test receipts, unidirectional entropy ratchets, and a read-only MCP server.',
+      'Manage pinned Oxlint, Oxfmt, Ruff, and golangci-lint from a single remand.toml (v2) with isolated tool caching, diff-aware Tree-sitter guards, unidirectional entropy ratchets, custom language packs, and an 8-tool stdio MCP server.',
     hero: {
-      heading: 'The agent-first verification gate.',
-      lead: 'Wrap Oxlint, Clippy, Ruff, and golangci-lint without replacing them. Remand blocks inline suppressions, weakened configs, test tampering, and stale passing claims using diff-aware guards, BLAKE3 receipts, and unidirectional entropy ratchets.',
+      heading: 'The standalone agent-first lint & format gate.',
+      lead: 'Manage pinned Oxlint, Oxfmt, Ruff, and golangci-lint in ~/.remand/tools/ with zero repo dotfiles or devDependencies. Remand blocks inline suppressions, weakened configs, test tampering, and entropy creep using diff-aware Tree-sitter guards and unidirectional ratchets.',
       installCta: 'Install Remand',
       docsCta: 'Read Remand Docs',
-      metaLine: `${SITE_CONFIG.remandVersion} · MIT · ${ruleCount} rules · ${stackCount} language stacks · BLAKE3 receipts · ${mcpToolCount} read-only MCP tools`,
+      metaLine: `${SITE_CONFIG.remandVersion} · MIT · ${ruleCount} rules · ${stackCount} stacks + custom · Managed tools · ${mcpToolCount} MCP tools`,
     },
     protocol: {
       heading: 'Deterministic verdicts. Clear stop signals.',
       leadBeforeCode: 'Every diagnostic carries canonical ',
       leadCode: 'Why / Fix / Do NOT',
-      leadAfterCode:
-        ' guidance across Compact, JSON schema v1, SARIF 2.1.0, and read-only MCP output.',
+      leadAfterCode: ' guidance across Compact, JSON schema v2, SARIF 2.1.0, and stdio MCP output.',
       terminalCommand: 'remand check --mode agent',
       terminalExit: 'exit 2',
       sampleAria: 'Sample remand check verdict output',
@@ -143,7 +142,8 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
         '0': { label: 'PASS', meaning: 'No blocking diagnostics found.' },
         '1': {
           label: 'FIX / LOWER_RATCHET',
-          meaning: 'Fix reported source defects, re-run remand test, or run remand ratchet sync.',
+          meaning:
+            'Fix reported source defects, run remand check --fix / remand fmt, or run remand ratchet sync.',
         },
         '2': {
           label: 'ESCALATE_TO_HUMAN',
@@ -162,22 +162,22 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
         'RMD-CFG-001': {
           badge: 'RMD-CFG-001',
           title: 'Config-Lock Governance',
-          body: 'Locks gate, linter, compiler, and CI config files against weakening in --mode agent while allowing strict downward edits inside [ratchet.*].',
+          body: 'Locks gate, compiler, manifest, and CI config files against weakening in default --mode agent while allowing strict downward edits inside [ratchet.*].',
         },
-        'RMD-EVD-001..004': {
-          badge: 'RMD-EVD-001..004',
-          title: 'BLAKE3 Test Receipts',
-          body: 'remand test binds passing suite counts to the workspace tree hash in .remand/receipt.json. --require-evidence rejects missing, stale, empty, or uncovered runs.',
+        'managed-tools': {
+          badge: '~/.remand/tools/',
+          title: 'Managed Tool Cache & Custom Languages',
+          body: 'Provisions pinned oxlint, oxfmt, @judexlabs/remand-lint, ruff, and golangci-lint with SRI/SHA-256 verification — plus declarative [languages.<id>] extensions.',
         },
         'RMD-RAT-001..002': {
           badge: 'RMD-RAT-001..002',
           title: 'Unidirectional Entropy Ratchets',
-          body: 'Tracks legacy debt across 6 baseline tables (file lines, directory size, waivers, rust unwrap, ts any, skipped tests). Baselines only tighten downward via remand ratchet sync.',
+          body: 'Tracks legacy debt across 5 baseline tables (file lines, directory size, waivers, rust unwrap, ts any). Baselines only tighten downward via remand ratchet sync.',
         },
-        '35 rules · 5 MCP tools': {
+        'catalog-and-mcp': {
           badge: `${ruleCount} rules · ${mcpToolCount} MCP tools`,
-          title: 'Tree-sitter Guards & @judexlabs/remand-lint',
-          body: `Audits diffs for suppressions, deleted assertions, fixed sleeps, silent errors, and non-contract comments — paired with ${mcpToolCount} read-only stdio MCP tools.`,
+          title: 'Tree-sitter Guards, @judexlabs/remand-lint & MCP',
+          body: `Audits diffs for suppressions, deleted assertions, fixed sleeps, silent errors, and non-contract comments — paired with ${mcpToolCount} stdio MCP tools (6 read-only, 2 idempotent mutating).`,
         },
       },
       stacksHeading: 'Supported Stacks',
@@ -185,7 +185,7 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
         stack: 'Stack',
         linter: 'Linter',
         formatter: 'Formatter',
-        tests: 'Tests',
+        source: 'Tool Source',
         guards: 'Guards / Plugin',
       },
       treeSitterGuardsLabel: 'Tree-sitter guards',
@@ -223,39 +223,39 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
         cargo: {
           label: 'Cargo',
           commandLabel: 'Install from crates.io',
-          secondaryLabel: 'Run full gate',
+          secondaryLabel: 'Sync tools & run full gate',
           note: 'Requires Rust >= 1.88.',
         },
         lint: {
           label: 'JS / TS Lint',
           commandLabel: 'Install deep rule plugin',
           secondaryLabel: 'Vite+ / Oxlint preset',
-          note: 'Ships 15 deep JS/TS rules for Vite+/Oxlint and ESLint v9+; overlapping Tree-sitter guards are automatically superseded.',
+          note: 'Ships 15 deep JS/TS rules for Vite+/Oxlint and ESLint v9+; remand also auto-bundles @judexlabs/remand-lint inside ~/.remand/tools/ and supersedes overlapping Tree-sitter checks.',
         },
         mcp: {
           label: 'MCP & Plugins',
           commandLabel: 'Install plugin for Antigravity, Claude Code, or Codex',
           secondaryLabel: 'Generic MCP Client (stdio)',
-          note: 'Read-only stdio JSON-RPC 2.0 server exposing 5 tools: remand_check, remand_diff_audit, remand_ratchet_status, remand_test_receipt, remand_explain_rule.',
+          note: 'Stdio JSON-RPC 2.0 server exposing 8 tools (6 read-only: remand_check, remand_lint, remand_diff_audit, remand_ratchet_status, remand_tools_status, remand_explain_rule; 2 mutating: remand_fmt, remand_fix).',
         },
       },
     },
   },
   'zh-cn': {
-    metaTitle: 'Remand — Agent 优先的验证门禁 | Judex Labs',
+    metaTitle: 'Remand — 独立运行的 Agent 优先静态校验与格式化门禁 | Judex Labs',
     metaDescription:
-      '包裹 Oxlint、Clippy、Ruff 与 golangci-lint，叠加基于 diff 的 Tree-sitter 完整性守卫、BLAKE3 测试凭证、单向熵棘轮与只读 MCP 服务。',
+      '通过单一 remand.toml（v2）在隔离缓存中托管 Oxlint、Oxfmt、Ruff 与 golangci-lint，叠加基于 diff 的 Tree-sitter 完整性守卫、单向熵棘轮、自定义语言扩展与 8 工具 stdio MCP 服务。',
     hero: {
-      heading: 'Agent 优先的验证门禁。',
-      lead: '包裹 Oxlint、Clippy、Ruff 与 golangci-lint，而非替代它们。Remand 通过基于 diff 的完整性守卫、BLAKE3 凭证与单向熵棘轮，拦截行内豁免、配置弱化、测试篡改与过期通过声明。',
+      heading: '独立运行的 Agent 优先静态校验与格式化门禁。',
+      lead: '在 ~/.remand/tools/ 中托管固定版本的 Oxlint、Oxfmt、Ruff 与 golangci-lint，无需向目标仓库写入配置文件或 devDependencies。Remand 通过基于 diff 的 Tree-sitter 完整性守卫与单向熵棘轮，拦截行内豁免、配置弱化、测试篡改与熵增。',
       installCta: '安装 Remand',
       docsCta: '阅读 Remand 文档',
-      metaLine: `${SITE_CONFIG.remandVersion} · MIT · ${ruleCount} 条规则 · ${stackCount} 种语言栈 · BLAKE3 凭证 · ${mcpToolCount} 个只读 MCP 工具`,
+      metaLine: `${SITE_CONFIG.remandVersion} · MIT · ${ruleCount} 条规则 · ${stackCount} 种栈 + 自定义 · 托管工具链 · ${mcpToolCount} 个 MCP 工具`,
     },
     protocol: {
       heading: '确定性裁决，清晰的停机信号。',
       leadBeforeCode:
-        '每条诊断均在 Compact、JSON schema v1、SARIF 2.1.0 与只读 MCP 输出中附带规范的 ',
+        '每条诊断均在 Compact、JSON schema v2、SARIF 2.1.0 与 stdio MCP 输出中附带规范的 ',
       leadCode: 'Why / Fix / Do NOT',
       leadAfterCode: ' 指引。',
       terminalCommand: 'remand check --mode agent',
@@ -265,7 +265,8 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
         '0': { label: 'PASS', meaning: '无阻断性诊断。' },
         '1': {
           label: 'FIX / LOWER_RATCHET',
-          meaning: '修复源码缺陷、重跑 remand test，或执行 remand ratchet sync。',
+          meaning:
+            '修复源码缺陷、运行 remand check --fix / remand fmt，或执行 remand ratchet sync。',
         },
         '2': {
           label: 'ESCALATE_TO_HUMAN',
@@ -283,22 +284,22 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
         'RMD-CFG-001': {
           badge: 'RMD-CFG-001',
           title: '配置锁定治理',
-          body: '在 --mode agent 下锁定门禁、Linter、编译器与 CI 配置文件，防止被削弱；仅允许对 [ratchet.*] 执行严格向下收紧。',
+          body: '在默认的 --mode agent 下锁定门禁、编译器、清单与 CI 配置文件，防止被削弱；仅允许对 [ratchet.*] 执行严格向下收紧。',
         },
-        'RMD-EVD-001..004': {
-          badge: 'RMD-EVD-001..004',
-          title: 'BLAKE3 测试凭证',
-          body: 'remand test 将通过的测试数量与工作区树哈希绑定写入 .remand/receipt.json。启用 --require-evidence 时拒绝缺失、过期、空跑或未覆盖作用域的凭证。',
+        'managed-tools': {
+          badge: '~/.remand/tools/',
+          title: '托管工具缓存与自定义语言',
+          body: '在隔离缓存中校验并安装固定版本的 oxlint、oxfmt、@judexlabs/remand-lint、ruff 与 golangci-lint（SRI / SHA-256），并支持声明式 [languages.<id>] 扩展。',
         },
         'RMD-RAT-001..002': {
           badge: 'RMD-RAT-001..002',
           title: '单向熵棘轮',
-          body: '在 6 张基线表（文件行数、目录大小、存量豁免、Rust unwrap、TS any、跳过测试）中追踪技术债，基线只能通过 remand ratchet sync 单向收紧。',
+          body: '在 5 张基线表（文件行数、目录大小、存量豁免、Rust unwrap、TS any）中追踪技术债，基线只能通过 remand ratchet sync 单向收紧。',
         },
-        '35 rules · 5 MCP tools': {
+        'catalog-and-mcp': {
           badge: `${ruleCount} 条规则 · ${mcpToolCount} 个 MCP 工具`,
-          title: 'Tree-sitter 守卫与 @judexlabs/remand-lint',
-          body: `审计 diff 中的行内豁免、删断言、固定睡眠、静默吞错与非契约注释，并配套 ${mcpToolCount} 个只读 stdio MCP 工具。`,
+          title: 'Tree-sitter 守卫、@judexlabs/remand-lint 与 MCP',
+          body: `审计 diff 中的行内豁免、删断言、固定睡眠、静默吞错与非契约注释，并配套 ${mcpToolCount} 个 stdio MCP 工具（6 个只读 + 2 个幂等写入）。`,
         },
       },
       stacksHeading: '支持的语言栈',
@@ -306,7 +307,7 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
         stack: '语言栈',
         linter: 'Linter',
         formatter: 'Formatter',
-        tests: '测试器',
+        source: '工具来源',
         guards: '守卫 / 插件',
       },
       treeSitterGuardsLabel: 'Tree-sitter 守卫',
@@ -344,20 +345,20 @@ export const REMAND_DICTIONARY: Readonly<Record<Locale, RemandDictionary>> = {
         cargo: {
           label: 'Cargo',
           commandLabel: '从 crates.io 安装',
-          secondaryLabel: '运行完整门禁',
+          secondaryLabel: '同步工具并运行完整门禁',
           note: '需要 Rust >= 1.88。',
         },
         lint: {
           label: 'JS / TS Lint',
           commandLabel: '安装深度规则插件',
           secondaryLabel: 'Vite+ / Oxlint 预设',
-          note: '提供 15 条面向 Vite+/Oxlint 与 ESLint v9+ 的深度 JS/TS 规则；启用后自动取代重叠的 Tree-sitter 守卫。',
+          note: '提供 15 条面向 Vite+/Oxlint 与 ESLint v9+ 的深度 JS/TS 规则；remand 也会在 ~/.remand/tools/ 中自动打包并启用该插件，自动取代重叠的 Tree-sitter 守卫。',
         },
         mcp: {
           label: 'MCP 与插件',
           commandLabel: '为 Antigravity、Claude Code 或 Codex 安装插件',
           secondaryLabel: '通用 MCP 客户端 (stdio)',
-          note: '只读 stdio JSON-RPC 2.0 服务，暴露 5 个工具：remand_check、remand_diff_audit、remand_ratchet_status、remand_test_receipt、remand_explain_rule。',
+          note: 'stdio JSON-RPC 2.0 服务，暴露 8 个工具（6 个只读：remand_check、remand_lint、remand_diff_audit、remand_ratchet_status、remand_tools_status、remand_explain_rule；2 个幂等写入：remand_fmt、remand_fix）。',
         },
       },
     },
@@ -375,8 +376,8 @@ export function getRemandDictionary(
 
   const metaLine =
     locale === 'zh-cn'
-      ? `${versions.remand.cli} · MIT · ${ruleCount} 条规则 · ${stackCount} 种语言栈 · BLAKE3 凭证 · ${mcpToolCount} 个只读 MCP 工具`
-      : `${versions.remand.cli} · MIT · ${ruleCount} rules · ${stackCount} language stacks · BLAKE3 receipts · ${mcpToolCount} read-only MCP tools`;
+      ? `${versions.remand.cli} · MIT · ${ruleCount} 条规则 · ${stackCount} 种栈 + 自定义 · 托管工具链 · ${mcpToolCount} 个 MCP 工具`
+      : `${versions.remand.cli} · MIT · ${ruleCount} rules · ${stackCount} stacks + custom · Managed tools · ${mcpToolCount} MCP tools`;
 
   return {
     ...base,

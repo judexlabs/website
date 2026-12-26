@@ -1,11 +1,11 @@
 ---
 title: 内置守卫与核心规则
-description: 全部 20 条内置 Remand 规则完整参考，涵盖配置锁、熵棘轮、BLAKE3 测试凭证、缺工具拦截、豁免指令、测试完整性、静默吞错、契约注释与规模上限。
+description: 全部 16 条内置 Remand 规则完整参考，涵盖配置锁、熵棘轮、缺工具拦截、豁免指令、测试完整性、静默吞错、契约注释与规模上限。
 ---
 
-全部 20 条内置规则直接运行在 `remand` 二进制内部，横跨 `remand-core`、`remand-adapters` 与 `remand-guards`（覆盖 JS/TS、Rust、Python 与 Go 的 Tree-sitter AST 守卫）。
+全部 16 条内置规则直接运行在 `remand` 二进制内部，横跨 `remand-core`、`remand-adapters` 与 `remand-guards`（覆盖 JS/TS、Rust、Python 与 Go 的 Tree-sitter AST 守卫）。
 
-## 治理、棘轮、凭证与环境
+## 治理、棘轮与环境
 
 ### RMD-CFG-001
 
@@ -37,55 +37,15 @@ description: 全部 20 条内置 Remand 规则完整参考，涵盖配置锁、�
 - **Fix**：运行 `remand ratchet sync` 将 `remand.toml` 中的基线收紧至新的更低值（已落入默认上限的条目会被自动移除）。
 - **Do NOT**：忽略此提示或任由过时的基线高于当前代码库实际水平。
 
-### RMD-EVD-001
-
-<Badge text="FIX" variant="caution" /> <Badge text="remand-core" variant="note" /> `integrity` · 语言：`*` · 可豁免：否
-
-缺失测试凭证或凭证记录了失败结果。
-
-- **Why**：声称测试通过必须由 `.remand/receipt.json` 中真实记录的通过结果支撑，而不能依赖记忆或未经验证的断言。
-- **Fix**：运行 `remand test` 执行测试套件并生成新鲜的通过凭证。
-- **Do NOT**：手工编辑 `.remand/receipt.json` 或在不执行测试的情况下宣称通过。
-
-### RMD-EVD-002
-
-<Badge text="FIX" variant="caution" /> <Badge text="remand-core" variant="note" /> `integrity` · 语言：`*` · 可豁免：否
-
-测试凭证过期，与当前工作树哈希不匹配。
-
-- **Why**：生成 `.remand/receipt.json` 后源码、测试或配置文件又发生了变更，原有测试结果已失效。
-- **Fix**：重新运行 `remand test`，使凭证树哈希与当前工作区一致。
-- **Do NOT**：复用修改前的旧凭证或伪造记录的哈希值。
-
-### RMD-EVD-003
-
-<Badge text="FIX" variant="caution" /> <Badge text="remand-core" variant="note" /> `integrity` · 语言：`*` · 可豁免：否
-
-执行了零条测试，或跳过测试数超出上限。
-
-- **Why**：空跑或跳过测试会制造假绿信号，无法验证变更行为。
-- **Fix**：确保作用域发现并执行了真实测试且无未批准的跳过项，然后重跑 `remand test`。
-- **Do NOT**：使用过窄的过滤条件导致零用例运行，或跳过失败测试以换取退出码 `0`。
-
-### RMD-EVD-004
-
-<Badge text="FIX" variant="caution" /> <Badge text="remand-core" variant="note" /> `integrity` · 语言：`*` · 可豁免：否
-
-发生变更的作用域在凭证中缺少覆盖运行。
-
-- **Why**：仅跑无关包的测试会使已修改代码完全处于未验证状态。
-- **Fix**：针对诊断列出的每个变更包、Crate 或模块执行 `remand test`。
-- **Do NOT**：仅用其他作用域的局部凭证充当验证依据。
-
 ### RMD-ENV-001
 
 <Badge text="ESCALATE_TO_HUMAN" variant="danger" /> <Badge text="remand-adapters" variant="note" /> `integrity` · 语言：`*` · 可豁免：否
 
-缺失必需的原生工具链二进制。
+缺失必需的托管工具或系统工具链二进制。
 
-- **Why**：当已启用或自动探测到的语言栈缺少原生 Linter、Formatter 或测试器时，Remand 会 fail-closed 失败，确保检查绝不被静默跳过。
-- **Fix**：安装诊断提示的缺失工具，或请人工配置环境（若确实不再使用该栈，由人工在 `remand.toml` 中禁用适配器）。
-- **Do NOT**：自行在 `remand.toml` 中禁用适配器或绕过检查。
+- **Why**：当已启用或自动探测到的语言栈缺少托管工具或系统工具链（或在 `--offline` 模式下缓存缺失）时，Remand 会 fail-closed 失败，确保检查绝不被静默跳过。
+- **Fix**：联网运行 `remand tools sync` 预热 `~/.remand/tools/`、安装诊断提示的缺失系统工具，或请人工配置环境（若确实不再使用该栈，由人工在 `remand.toml` 的 `[languages.*]` 中禁用）。
+- **Do NOT**：自行在 `remand.toml` 中禁用语言或绕过检查。
 
 ## 豁免与测试完整性（Tree-sitter 守卫）
 
