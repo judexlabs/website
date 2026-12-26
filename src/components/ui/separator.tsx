@@ -1,24 +1,31 @@
-"use client"
+'use client';
 
-import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
-import { cn } from "cn"
+import { Separator as SeparatorPrimitive } from '@base-ui/react/separator';
+import type { ReactElement } from 'react';
+import { cn } from '@/lib/utils';
 
-function Separator({
+const SEPARATOR_BASE_CLASS = [
+  'shrink-0 bg-border',
+  'data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full',
+  'data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch',
+].join(' ');
+
+export function Separator({
   className,
-  orientation = "horizontal",
+  orientation = 'horizontal',
   ...props
-}: SeparatorPrimitive.Props) {
+}: SeparatorPrimitive.Props): ReactElement {
+  const resolvedClassName: SeparatorPrimitive.Props['className'] =
+    typeof className === 'function'
+      ? (state) => cn(SEPARATOR_BASE_CLASS, className(state))
+      : cn(SEPARATOR_BASE_CLASS, className);
+
   return (
     <SeparatorPrimitive
       data-slot="separator"
       orientation={orientation}
-      className={cn(
-        "shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",
-        className
-      )}
+      className={resolvedClassName}
       {...props}
     />
-  )
+  );
 }
-
-export { Separator }

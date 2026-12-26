@@ -1,17 +1,16 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
-import { MDX_COMPONENTS } from '@/components/mdx';
-import { Aside } from '@/components/mdx/aside';
-import { Badge } from '@/components/mdx/badge';
-import { Card } from '@/components/mdx/card';
-import { CardGrid } from '@/components/mdx/card-grid';
-import { CodeBlock } from '@/components/mdx/code-block';
+import { MDX_COMPONENTS, WebsiteDocsCard } from '@/components/mdx';
 import { ProductVersion } from '@/components/mdx/product-version';
 import { RuleIndexTable } from '@/components/mdx/rule-index-table';
-import { Steps } from '@/components/mdx/steps';
-import { TabItem, Tabs } from '@/components/mdx/tabs';
 import { UpstreamCount } from '@/components/mdx/upstream-count';
+import { Callout } from '@/components/rubric/docs/callout';
+import { DocsCardGrid } from '@/components/rubric/docs/card-grid';
+import { CodeBlock } from '@/components/rubric/docs/code-block';
+import { DocsBadge } from '@/components/rubric/docs/docs-badge';
+import { DocsTabItem, DocsTabs } from '@/components/rubric/docs/docs-tabs';
+import { Steps } from '@/components/rubric/docs/steps';
 import { UPSTREAM_INQUEST_MCP, UPSTREAM_REMAND } from '@/data/upstream';
 
 afterEach(() => {
@@ -19,17 +18,17 @@ afterEach(() => {
 });
 
 describe('MDX components', () => {
-  it('renders Aside variants with default and custom titles using note role', () => {
+  it('renders Callout variants with default and custom titles using note role', () => {
     render(
       <>
-        <Aside>Default note body</Aside>
-        <Aside type="tip" title="Pro tip">
+        <Callout>Default note body</Callout>
+        <Callout type="tip" title="Pro tip">
           Tip body
-        </Aside>
-        <Aside type="caution">Caution body</Aside>
-        <Aside type="danger" title="Stop">
+        </Callout>
+        <Callout type="caution">Caution body</Callout>
+        <Callout type="danger" title="Stop">
           Danger body
-        </Aside>
+        </Callout>
       </>,
     );
 
@@ -38,20 +37,20 @@ describe('MDX components', () => {
     const caution = screen.getByRole('note', { name: 'Caution' });
     const danger = screen.getByRole('note', { name: 'Stop' });
 
-    expect(note.getAttribute('data-aside-type')).toBe('note');
-    expect(tip.getAttribute('data-aside-type')).toBe('tip');
-    expect(caution.getAttribute('data-aside-type')).toBe('caution');
-    expect(danger.getAttribute('data-aside-type')).toBe('danger');
+    expect(note.getAttribute('data-callout-type')).toBe('note');
+    expect(tip.getAttribute('data-callout-type')).toBe('tip');
+    expect(caution.getAttribute('data-callout-type')).toBe('caution');
+    expect(danger.getAttribute('data-callout-type')).toBe('danger');
   });
 
-  it('renders Badge variants with text and data attribute', () => {
+  it('renders DocsBadge variants with text and data attribute', () => {
     const { container } = render(
       <>
-        <Badge text="Default" />
-        <Badge text="Veto" variant="danger" />
-        <Badge text="Warn" variant="caution" />
-        <Badge text="Chrome Web Store" variant="tip" />
-        <Badge text="remand-core" variant="note" />
+        <DocsBadge text="Default" />
+        <DocsBadge text="Veto" variant="danger" />
+        <DocsBadge text="Warn" variant="caution" />
+        <DocsBadge text="Chrome Web Store" variant="tip" />
+        <DocsBadge text="remand-core" variant="note" />
       </>,
     );
 
@@ -64,23 +63,24 @@ describe('MDX components', () => {
     expect(container.querySelector('[data-badge-variant="note"]')?.textContent).toBe('remand-core');
   });
 
-  it('renders CardGrid and Card with valid lucide icons and ignores unknown icons', () => {
+  it('renders DocsCardGrid and WebsiteDocsCard with valid lucide icons and ignores unknown icons', () => {
     const { container } = render(
-      <CardGrid>
-        <Card title="Quick Start" icon="rocket">
+      <DocsCardGrid>
+        <WebsiteDocsCard title="Quick Start" icon="rocket">
           Start here.
-        </Card>
-        <Card title="No Icon">Plain card.</Card>
-        <Card title="Invalid Icon" icon={'not-an-icon' as 'rocket'}>
+        </WebsiteDocsCard>
+        <WebsiteDocsCard title="No Icon">Plain card.</WebsiteDocsCard>
+        <WebsiteDocsCard title="Invalid Icon" icon="not-an-icon">
           Still renders cleanly.
-        </Card>
-      </CardGrid>,
+        </WebsiteDocsCard>
+      </DocsCardGrid>,
     );
 
     expect(screen.getByRole('heading', { level: 3, name: 'Quick Start' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'No Icon' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'Invalid Icon' })).toBeInTheDocument();
     expect(container.querySelectorAll('[data-card-icon]').length).toBe(1);
+    expect(container.querySelector('[data-card-icon="rocket"]')).not.toBeNull();
   });
 
   it('renders Steps wrapper around an ordered list', () => {
@@ -93,30 +93,32 @@ describe('MDX components', () => {
       </Steps>,
     );
 
-    const steps = container.querySelector('.judex-steps');
+    const steps = container.querySelector('.rubric-steps');
 
     expect(steps).not.toBeNull();
     expect(steps?.querySelectorAll('ol > li').length).toBe(2);
   });
 
-  it('renders interactive Base UI Tabs and TabItem panels with mobile-safe wrapping', () => {
-    render(
-      <Tabs
+  it('renders interactive Rubric DocsTabs and keeps panels mounted with mobile-safe wrapping via MDX_COMPONENTS', () => {
+    const TabsComponent = MDX_COMPONENTS['Tabs'] as typeof DocsTabs;
+    const { container } = render(
+      <TabsComponent
         items={[
           { value: 'antigravity', label: 'Antigravity' },
           { value: 'claude-code', label: 'Claude Code' },
         ]}
       >
-        <TabItem value="antigravity">Install with agy</TabItem>
-        <TabItem value="claude-code">Install with Claude</TabItem>
-      </Tabs>,
+        <DocsTabItem value="antigravity">Install with agy</DocsTabItem>
+        <DocsTabItem value="claude-code">Install with Claude</DocsTabItem>
+      </TabsComponent>,
     );
 
-    const tabList = screen.getByRole('tablist');
+    const tabsRoot = container.querySelector('[data-slot="docs-tabs"]');
 
-    expect(tabList.className).toContain('flex-wrap');
+    expect(tabsRoot?.className).toContain('[&_[data-slot=tabs-list]]:flex-wrap');
     expect(screen.getByText('Install with agy')).toBeVisible();
     expect(screen.getByText('Install with Claude')).not.toBeVisible();
+    expect(screen.getByText('Install with Claude')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Claude Code' }));
 
@@ -177,11 +179,13 @@ describe('MDX components', () => {
     );
 
     expect(screen.getByText('example.ts')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'example.ts' }).getAttribute('tabindex')).toBe('0');
-    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'example.ts code block' }).getAttribute('tabindex'),
+    ).toBe('0');
+    expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument();
   });
 
-  it('exports all 10 MDX components and pre override in MDX_COMPONENTS', () => {
+  it('exports all 10 MDX components plus pre and table overrides in MDX_COMPONENTS', () => {
     expect(Object.keys(MDX_COMPONENTS).sort()).toEqual([
       'Aside',
       'Badge',

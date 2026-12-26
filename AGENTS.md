@@ -5,14 +5,14 @@
 `judexlabs/website` is a **PUBLIC, dual-licensed** repository powering `https://judexlabs.com` (including localized `/zh-cn/*` routes and unified documentation under `/docs/*` and `/zh-cn/docs/*`). Every tracked file, comment, test fixture, and commit message is publicly visible.
 
 - **Documentation prose & site copy:** Creative Commons Attribution 4.0 International (`CC BY 4.0`, see `LICENSE`).
-- **Source code, React / `shadcn` components, build scripts, & config examples:** MIT License (`MIT`, see `LICENSE-MIT`).
+- **Source code, React / Rubric components, build scripts, & config examples:** MIT License (`MIT`, see `LICENSE-MIT`).
 - **Trademarks & brand assets:** **All Rights Reserved** (see `NOTICE`). "Judex", "Judex Labs", "Inquest", "Remand", "Docket", the `06B` Meridian Split mark, favicons (`public/favicon.svg`, `public/icon-512.png`, `public/apple-touch-icon.png`), and OpenGraph images (`public/og-image.png`) are excluded from `CC BY 4.0` and `MIT`.
 - **Self-hosted variable fonts:** `Inter` and `JetBrains Mono` via `@fontsource-variable/*` under `SIL OFL-1.1`.
 
 ## Stack & Architecture
 
 - **Framework & routing:** TanStack Start + TanStack Router + React 19 with full static prerendering (`ALL_PRERENDER_ROUTES`: 39 English canonical routes + 39 Simplified Chinese canonical routes + flat `/404.html`; slashless routing enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`).
-- **UI & styling:** Tailwind CSS v4 + `shadcn@4` (`--template start --base base --preset b0`: `base-nova` style, `@base-ui/react` primitives, pure neutral `b0` tokens in `src/styles/global.css`, `lucide-react` icons, and zero Paper/Vermilion overrides on UI chrome).
+- **UI & styling:** Tailwind CSS v4 + Rubric (`@rubric` registry, `@base-ui/react` primitives, `motion`, pure neutral OKLCH tokens in `src/styles/global.css`, `lucide-react` icons, and zero Paper/Vermilion overrides on UI chrome).
 - **Docs & search:** Build-time MDX (`@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm`, `remark-mdx-frontmatter`, `rehype-slug`, `rehype-autolink-headings`, `@shikijs/rehype`, and `shiki`) across 66 bilingual MDX pages in `src/content/docs/{en,zh-cn}/`, pruned bilingual Pagefind (`scripts/build-pagefind.mjs`), and build-time `llms.txt`, `llms-full.txt`, product `llms-full.txt`, and `sitemap.xml` (`scripts/build-static-endpoints.mjs`).
 - **Edge & hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `html_handling: "drop-trailing-slash"`, `not_found_handling: "404-page"`, and `run_worker_first: ["/api/*"]`), `src/server.ts` (security headers, `resolveRedirect`, and edge-cached `GET /api/versions` querying npm + crates.io with static fallbacks), `public/_redirects` (12 ordered same-host `301` rules), and Cloudflare Edge Single Redirects documented in `docs/cloudflare-redirects.md`.
 
@@ -34,7 +34,7 @@
 
 ## Visual & Accessibility Discipline
 
-- Keep UI chrome on `shadcn@4` `base-nova` (`@base-ui/react`) and pure neutral `b0` tokens (`Light / Dark / System` theme switcher), reserving custom brand styling strictly for the `06B` Meridian Split mark.
+- Keep UI chrome on Rubric (`@rubric`, `@base-ui/react`, `motion`) and pure neutral OKLCH tokens (`Light / Dark / System` theme switcher), reserving custom brand styling strictly for the `06B` Meridian Split mark.
 - Zero OS-native `<select>` controls, zero purple/cyan/indigo glowing gradients, zero fake telemetry pulse dots, zero decorative uppercase pill eyebrows above every heading, zero fabricated metrics or testimonials, zero third-party tracking/cookies/analytics/external font CDNs, and zero dead links.
 - CSS discipline: use `overflow-x: clip` (never `overflow-x: hidden` or `100vw`), avoid `transition: all` (animate `transform` and `opacity` only), and respect `prefers-reduced-motion`.
 
@@ -43,7 +43,7 @@
 - Vite+ (`vp`) orchestrates formatting, linting, typechecking, building, and testing (`vite.config.ts`).
 - Follow `@judexlabs/remand-lint/oxlint/all` and `vite-plus/prefer-vite-plus-imports`: `max-exports-per-module <= 6`, keep modules `< 500` lines, and use zero test doubles (`vi.fn`, `vi.spyOn`, `vi.mock` — use plain injected fakes).
 - Import test helpers from `'vite-plus/test'`.
-- Both `remand.toml` and `vite.config.ts` ignore `shadcn`-managed `src/components/ui/**` and `components.json` so generated Base UI primitives stay untouched by lint/format ratchets (`vite.config.ts` also ignores generated `dist/**`, `.tanstack/**`, `.wrangler/**`, `.worktrees/**`, `src/routeTree.gen.ts`, and `src/content/docs/**/*.mdx` for lint/fmt).
+- Both `remand.toml` and `vite.config.ts` ignore `src/components/ui/**` and `components.json` so generated Base UI primitives and registry config stay untouched by lint/format ratchets, while `src/components/rubric/**` is linted strictly (`vite.config.ts` also ignores generated `dist/**`, `.tanstack/**`, `.wrangler/**`, `.worktrees/**`, `src/routeTree.gen.ts`, and `src/content/docs/**/*.mdx` for lint/fmt).
 
 ## Verification & Deployment
 

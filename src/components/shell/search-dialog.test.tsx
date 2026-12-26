@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { SearchDialog, type PagefindModule } from './search-dialog';
-import { normalizePagefindUrl } from './search-helpers';
+import { normalizeSafeDocsUrl } from '@/components/rubric/docs/search-helpers';
 
 afterEach(() => {
   cleanup();
@@ -187,9 +187,9 @@ describe('SearchDialog', () => {
     expect(attempts).toBe(1);
   });
 
-  it('collapses protocol-relative leading slashes in normalizePagefindUrl', () => {
-    expect(normalizePagefindUrl('//evil.example/foo')).toBe('/evil.example/foo');
-    expect(normalizePagefindUrl('///docs/remand/index.html#intro')).toBe('/docs/remand#intro');
+  it('collapses protocol-relative leading slashes in normalizeSafeDocsUrl', () => {
+    expect(normalizeSafeDocsUrl('//evil.example/foo')).toBe('/evil.example/foo');
+    expect(normalizeSafeDocsUrl('///docs/remand/index.html#intro')).toBe('/docs/remand#intro');
   });
 
   it('shows localized empty-results status when no documents match the active locale', async () => {
@@ -256,5 +256,127 @@ describe('SearchDialog', () => {
     expect(await screen.findByRole('option', { name: /Remand 快速开始/i })).toBeInTheDocument();
     expect(await screen.findByRole('option', { name: /Inquest 快速开始/i })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: /English Result/i })).toBeNull();
+  });
+
+  it('ignores stale loader rejection and resolution after loadPagefind swaps', async () => {
+    function createDeferred<T>() {
+      let resolve!: (value: T) => void;
+      let reject!: (reason?: unknown) => void;
+      const promise = new Promise<T>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    const firstRejectDeferred = createDeferred<PagefindModule>();
+    const secondLoaderDeferred = createDeferred<PagefindModule>();
+    let staleACalls = 0;
+    let replacementBCalls = 0;
+    const staleLoaderA = () => {
+      staleACalls += 1;
+      return firstRejectDeferred.promise;
+    };
+    const replacementLoaderB = () => {
+      replacementBCalls += 1;
+      return secondLoaderDeferred.promise;
+    };
+
+    const { rerender } = render(
+      <SearchDialog open={true} onOpenChange={() => {}} locale="en" loadPagefind={staleLoaderA} />,
+    );
+    expect(staleACalls).toBe(1);
+
+    rerender(
+      <SearchDialog
+        open={true}
+        onOpenChange={() => {}}
+        locale="en"
+        loadPagefind={replacementLoaderB}
+      />,
+    );
+
+    const input = await screen.findByRole('combobox', { name: 'Search documentation' });
+    fireEvent.change(input, { target: { value: 'fresh' } });
+    await waitFor(() => {
+      expect(replacementBCalls).toBe(1);
+    });
+
+    await act(async () => {
+      firstRejectDeferred.reject(new Error('stale failure'));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByText('Search index is unavailable in this environment.')).toBeNull();
+
+    secondLoaderDeferred.resolve(
+      createFakePagefind([
+        {
+          id: 'en-fresh',
+          url: '/docs/remand/quick-start',
+          title: 'Fresh Index Result',
+          product: 'Remand',
+          excerpt: 'Loaded from <mark>fresh</mark> loader.',
+        },
+      ]),
+    );
+
+    expect(await screen.findByRole('option', { name: /Fresh Index Result/i })).toBeInTheDocument();
+    expect(screen.queryByText('Search index is unavailable in this environment.')).toBeNull();
+
+    cleanup();
+
+    const lateResolveDeferred = createDeferred<PagefindModule>();
+    let staleCCalls = 0;
+    let freshDCalls = 0;
+    const staleLoaderC = () => {
+      staleCCalls += 1;
+      return lateResolveDeferred.promise;
+    };
+    const freshLoaderD = async () => {
+      freshDCalls += 1;
+      return createFakePagefind([
+        {
+          id: 'en-d',
+          url: '/docs/inquest',
+          title: 'Replacement D Result',
+          product: 'Inquest',
+        },
+      ]);
+    };
+
+    const secondRender = render(
+      <SearchDialog open={true} onOpenChange={() => {}} locale="en" loadPagefind={staleLoaderC} />,
+    );
+    expect(staleCCalls).toBe(1);
+
+    secondRender.rerender(
+      <SearchDialog open={true} onOpenChange={() => {}} locale="en" loadPagefind={freshLoaderD} />,
+    );
+
+    await act(async () => {
+      lateResolveDeferred.resolve(
+        createFakePagefind([
+          {
+            id: 'en-stale',
+            url: '/docs/remand/stale',
+            title: 'Stale C Result',
+            product: 'Remand',
+          },
+        ]),
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const secondInput = await screen.findByRole('combobox', { name: 'Search documentation' });
+    fireEvent.change(secondInput, { target: { value: 'replacement' } });
+
+    expect(
+      await screen.findByRole('option', { name: /Replacement D Result/i }),
+    ).toBeInTheDocument();
+    expect(freshDCalls).toBe(1);
+    expect(screen.queryByRole('option', { name: /Stale C Result/i })).toBeNull();
   });
 });

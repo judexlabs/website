@@ -70,10 +70,10 @@ describe('MDX Vite pipeline', () => {
 
     expect(h2).not.toBeNull();
     expect(h3).not.toBeNull();
-    expect(h2?.querySelector('a.judex-heading-anchor')?.getAttribute('href')).toBe(
+    expect(h2?.querySelector('a.rubric-heading-anchor')?.getAttribute('href')).toBe(
       '#layouthorizontal-overflow',
     );
-    expect(h3?.querySelector('a.judex-heading-anchor')?.getAttribute('href')).toBe('#rmd-env-001');
+    expect(h3?.querySelector('a.rubric-heading-anchor')?.getAttribute('href')).toBe('#rmd-env-001');
 
     const titledPre = container.querySelector('pre[data-title="overflow-fix.css"]');
 
@@ -82,9 +82,9 @@ describe('MDX Vite pipeline', () => {
     expect(titledPre?.innerHTML).toContain('--shiki-light');
     expect(titledPre?.innerHTML).toContain('--shiki-dark');
     expect(screen.getByText('overflow-fix.css')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Copy' }).length).toBe(2);
+    expect(screen.getAllByRole('button', { name: 'Copy code' }).length).toBe(2);
 
-    const tableRegion = screen.getByRole('region', { name: 'Table' });
+    const tableRegion = screen.getByRole('region', { name: 'Scrollable table' });
 
     expect(tableRegion.getAttribute('tabindex')).toBe('0');
     expect(tableRegion.querySelector('table')).not.toBeNull();

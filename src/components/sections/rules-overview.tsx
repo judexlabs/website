@@ -20,7 +20,7 @@ export function RulesOverview({ locale }: RulesOverviewProps) {
         const badgeLabel = `${isVeto ? copy.vetoLabel : copy.warnLabel} · ${group.rules.length}`;
 
         return (
-          <Card key={group.id} size="sm" className="h-full">
+          <Card key={group.id} className="h-full">
             <CardHeader className="gap-2">
               <div className="flex items-start justify-between gap-3">
                 <CardTitle className="text-base">{group.title}</CardTitle>

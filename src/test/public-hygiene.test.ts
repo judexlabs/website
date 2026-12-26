@@ -55,7 +55,7 @@ describe('dual licensing and governance files', () => {
     expect(notice).toContain('OFL-1.1');
   });
 
-  it('documents public dual licensing, trademark reservation, and TanStack/shadcn stack in README.md and AGENTS.md', () => {
+  it('documents public dual licensing, trademark reservation, and TanStack/Rubric stack in README.md and AGENTS.md', () => {
     const readme = readRepoFile('README.md');
     const agents = readRepoFile('AGENTS.md');
 
@@ -68,8 +68,7 @@ describe('dual licensing and governance files', () => {
       expect(doc).toContain('NOTICE');
       expect(doc).toContain('All Rights Reserved');
       expect(doc).toContain('TanStack Start');
-      expect(doc).toContain('shadcn@4');
-      expect(doc).toContain('base-nova');
+      expect(doc).toContain('Rubric');
       expect(doc).toContain('Pagefind');
       expect(doc).toContain('docs/cloudflare-redirects.md');
       expect(doc).not.toMatch(/Astro\s+7/i);
