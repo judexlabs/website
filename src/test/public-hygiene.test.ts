@@ -1,20 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
-import { EDGE_REDIRECT_RULES, SAME_HOST_REDIRECTS } from '@/lib/redirects';
+import { EDGE_REDIRECT_RULES } from '@/lib/redirects';
 import { CONTRACTS, readRepoFile, walkFiles } from './contracts.fixture';
 
 const { distDir, repoRoot } = CONTRACTS;
 
-// WHY: Legacy redirect rules and negative unit-test assertions intentionally cite retired hosts.
+// WHY: Negative unit-test assertions intentionally ensure retired hosts are not emitted.
 const PATTERN_ALLOWLIST: Readonly<Record<string, ReadonlySet<string>>> = {
-  'docs.judexlabs.com': new Set([
-    'src/lib/redirects.ts',
-    'src/lib/redirects.test.ts',
-    'src/server.test.ts',
-    'src/lib/llms.test.ts',
-    'docs/cloudflare-redirects.md',
-  ]),
+  'docs.judexlabs.com': new Set(['src/lib/llms.test.ts']),
   'litingyes/judex': new Set(['src/test/site-contracts.test.ts']),
   'inquest-mcp/blob/main/': new Set(['src/test/site-contracts.test.ts']),
   'inquest/blob/main/': new Set(['src/test/site-contracts.test.ts']),
@@ -84,13 +78,14 @@ describe('dual licensing and governance files', () => {
     expect(agents).not.toMatch(/\*\*PRIVATE\*\*/);
   });
 
-  it('keeps docs/cloudflare-redirects.md synchronized with all 9 EDGE_REDIRECT_RULES and 26 SAME_HOST_REDIRECTS', () => {
+  it('keeps docs/cloudflare-redirects.md synchronized with the single www-to-apex rule and zero public/_redirects', () => {
     const runbook = readRepoFile('docs/cloudflare-redirects.md');
 
     expect(runbook).toContain('100::');
-    expect(runbook).toContain('judexlabs-docs');
     expect(runbook).toContain('curl -I');
+    expect(runbook).toContain('judexlabs.dev');
     expect(runbook).not.toContain('20 Bulk Redirects');
+    expect(fs.existsSync(path.join(repoRoot, 'public/_redirects'))).toBe(false);
 
     let previousIndex = -1;
 
@@ -116,10 +111,6 @@ describe('dual licensing and governance files', () => {
       expect(section).toContain(
         `**Preserve query string:** \`${String(rule.preserveQueryString)}\``,
       );
-    }
-
-    for (const rule of SAME_HOST_REDIRECTS) {
-      expect(runbook).toContain(`${rule.from} ${rule.to} ${String(rule.status)}`);
     }
   });
 

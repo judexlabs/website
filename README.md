@@ -37,7 +37,7 @@
 - **App & Prerendering:** TanStack Start + TanStack Router + React 19 prerendering **11 HTML files** (5 English routes, 5 Simplified Chinese routes, and flat `404.html`). Slashless routing is enforced via `wrangler.jsonc` `html_handling: "drop-trailing-slash"` and `src/server.ts` `resolveRedirect`.
 - **UI & Styling:** Tailwind CSS v4 + Rubric (`@base-ui/react` primitives, `motion`, pure neutral OKLCH tokens, Lucide icons, zero Paper/Vermilion overrides on UI chrome).
 - **Static Endpoints:** `scripts/build-static-endpoints.mjs` emits `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, and `/ecosystem.json` (7-product catalog including `rostra` in `dev`).
-- **Hosting & Redirects:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `run_worker_first: ["/api/*"]`, `src/server.ts`, deduplicated `public/_headers`), 26 ordered Layer 2 `301` rules in `public/_redirects`, and 9 Cloudflare Edge Free-plan Single Redirect Rules (out of 10) documented in [`docs/cloudflare-redirects.md`](./docs/cloudflare-redirects.md).
+- **Hosting & Redirects:** Cloudflare Workers Static Assets (`wrangler.jsonc` with `run_worker_first: ["/api/*"]`, `src/server.ts`, deduplicated `public/_headers`), zero `public/_redirects` rules (unmatched paths serve `/404.html`), and 1 Cloudflare Edge Free-plan Single Redirect Rule (`www-to-apex`) documented in [`docs/cloudflare-redirects.md`](./docs/cloudflare-redirects.md).
 
 ## Repository Layout
 
@@ -50,7 +50,7 @@ src/i18n/                    # Bilingual dictionaries, hub copy, locale & URL he
 src/lib/                     # Ecosystem catalog, live versions API, redirects, llms/sitemap generators
 src/test/                    # Post-build artifact, hygiene, and legal parity contract tests
 scripts/                     # Static endpoint generator (build-static-endpoints.mjs)
-docs/cloudflare-redirects.md # 9 Layer 1 rules, 26 Layer 2 redirects, DNS cutover, and curl checks
+docs/cloudflare-redirects.md # Minimal www-to-apex rule, DNS placeholder, judexlabs.dev alias, and curl checks
 ```
 
 ## Local Development & Verification

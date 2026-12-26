@@ -47,34 +47,22 @@ describe('applySecurityHeaders', () => {
 });
 
 describe('server.fetch redirect fallback', () => {
-  it('returns 301 with security headers for redirect targets before invoking TanStack handler', async () => {
-    const response = await server.fetch(
-      new Request('https://judexlabs.com/privacy/browser-extension'),
-    );
+  it('returns 301 with security headers for www and trailing-slash redirects before invoking TanStack handler', async () => {
+    const wwwResponse = await server.fetch(new Request('https://www.judexlabs.com/docs?tab=1'));
 
-    expect(response.status).toBe(301);
-    expect(response.headers.get('location')).toBe('https://judexlabs.com/privacy/inquest');
-    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
-    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
-    expect(response.headers.get('x-frame-options')).toBe('DENY');
+    expect(wwwResponse.status).toBe(301);
+    expect(wwwResponse.headers.get('location')).toBe('https://judexlabs.com/docs?tab=1');
+    expect(wwwResponse.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(wwwResponse.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(wwwResponse.headers.get('x-frame-options')).toBe('DENY');
 
-    const docsResponse = await server.fetch(
-      new Request('https://docs.judexlabs.com/zh-cn/remand/rules?section=1'),
-    );
+    const slashResponse = await server.fetch(new Request('https://judexlabs.com/privacy/'));
 
-    expect(docsResponse.status).toBe(301);
-    expect(docsResponse.headers.get('location')).toBe(
-      'https://judexlabs.com/zh-cn/docs/remand/rules?section=1',
-    );
-
-    const inquestResponse = await server.fetch(
-      new Request('https://judexlabs.com/docs/inquest/rules?tab=veto'),
-    );
-
-    expect(inquestResponse.status).toBe(301);
-    expect(inquestResponse.headers.get('location')).toBe(
-      'https://inquest.judexlabs.com/docs/rules?tab=veto',
-    );
+    expect(slashResponse.status).toBe(301);
+    expect(slashResponse.headers.get('location')).toBe('https://judexlabs.com/privacy');
+    expect(slashResponse.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(slashResponse.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(slashResponse.headers.get('x-frame-options')).toBe('DENY');
   });
 
   it('routes /api/versions through the Worker with security headers', async () => {

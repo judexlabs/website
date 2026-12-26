@@ -6,7 +6,6 @@ import { ALL_CANONICAL_ROUTES, EN_CANONICAL_ROUTES } from '@/config/routes';
 import { SITE_CONFIG } from '@/config/site';
 import { getAlternateUrls, getCanonicalUrl, toSitePath } from '@/i18n/urls';
 import { validateEcosystemCatalog } from '@/lib/ecosystem/catalog';
-import { SAME_HOST_REDIRECTS } from '@/lib/redirects';
 import {
   CONTRACTS,
   readDistFile,
@@ -92,7 +91,6 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
       'llms-full.txt',
       'sitemap.xml',
       'robots.txt',
-      '_redirects',
       '_headers',
       'ecosystem.json',
     ];
@@ -102,6 +100,7 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
     }
 
     const removedFiles = [
+      '_redirects',
       'pagefind',
       'docs/inquest',
       'docs/remand',
@@ -129,29 +128,8 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
     expect(htmlFiles).toHaveLength(EXPECTED_HTML);
   });
 
-  it('ships exact 26 ordered 301 _redirects and deduplicated _headers', () => {
-    const redirectLines = readDistFile('_redirects')
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0 && !line.startsWith('#'));
-
-    const expectedLines = SAME_HOST_REDIRECTS.map(
-      (rule) => `${rule.from} ${rule.to} ${rule.status}`,
-    );
-
-    expect(redirectLines).toEqual(expectedLines);
-    expect(redirectLines).toHaveLength(26);
-
-    const firstSplatIndex = redirectLines.findIndex((line) =>
-      (line.split(/\s+/)[0] ?? '').includes('*'),
-    );
-
-    expect(firstSplatIndex).toBe(19);
-    const exactAfterSplat = redirectLines
-      .slice(firstSplatIndex)
-      .filter((line) => !(line.split(/\s+/)[0] ?? '').includes('*'));
-
-    expect(exactAfterSplat).toEqual([]);
+  it('omits _redirects and points robots.txt at sitemap.xml', () => {
+    expect(fs.existsSync(path.join(distDir, '_redirects'))).toBe(false);
 
     const robots = readDistFile('robots.txt');
 
