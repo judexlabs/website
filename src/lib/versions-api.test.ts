@@ -170,7 +170,7 @@ describe('handleVersionsRequest', () => {
     );
     expect(pending).toHaveLength(1);
     await Promise.all(pending);
-    expect(store.has('https://judexlabs.com/api/versions')).toBe(true);
+    expect(store.has('https://judexlabs.com/api/versions?v=2')).toBe(true);
     expect(calls).toHaveLength(3);
 
     const second = await handleVersionsRequest(

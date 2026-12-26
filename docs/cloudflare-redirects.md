@@ -180,30 +180,30 @@ All 26 migrated product/docs and legacy redirects are shipped in [`public/_redir
 /docs/inquest/llms-full.txt https://inquest.judexlabs.com/llms-full.txt 301
 /inquest/llms-full.txt https://inquest.judexlabs.com/llms-full.txt 301
 /docs/inquest https://inquest.judexlabs.com/docs 301
-/docs/inquest/* https://inquest.judexlabs.com/docs/:splat 301
 /zh-cn/docs/inquest https://inquest.judexlabs.com/zh-cn/docs 301
-/zh-cn/docs/inquest/* https://inquest.judexlabs.com/zh-cn/docs/:splat 301
 /remand https://remand.judexlabs.com/ 301
 /zh-cn/remand https://remand.judexlabs.com/zh-cn 301
 /docs/remand/llms-full.txt https://remand.judexlabs.com/llms-full.txt 301
 /remand/llms-full.txt https://remand.judexlabs.com/llms-full.txt 301
 /docs/remand https://remand.judexlabs.com/docs 301
-/docs/remand/* https://remand.judexlabs.com/docs/:splat 301
 /zh-cn/docs/remand https://remand.judexlabs.com/zh-cn/docs 301
-/zh-cn/docs/remand/* https://remand.judexlabs.com/zh-cn/docs/:splat 301
 /browser-extension/workflows/inquest https://inquest.judexlabs.com/docs/workflows/audit 301
 /browser-extension https://inquest.judexlabs.com/docs 301
-/browser-extension/* https://inquest.judexlabs.com/docs/:splat 301
 /zh-cn/browser-extension/workflows/inquest https://inquest.judexlabs.com/zh-cn/docs/workflows/audit 301
 /zh-cn/browser-extension https://inquest.judexlabs.com/zh-cn/docs 301
-/zh-cn/browser-extension/* https://inquest.judexlabs.com/zh-cn/docs/:splat 301
 /privacy/browser-extension /privacy/inquest 301
 /zh-cn/privacy/browser-extension /zh-cn/privacy/inquest 301
 /docs/zh-cn /zh-cn/docs 301
+/docs/inquest/* https://inquest.judexlabs.com/docs/:splat 301
+/zh-cn/docs/inquest/* https://inquest.judexlabs.com/zh-cn/docs/:splat 301
+/docs/remand/* https://remand.judexlabs.com/docs/:splat 301
+/zh-cn/docs/remand/* https://remand.judexlabs.com/zh-cn/docs/:splat 301
+/browser-extension/* https://inquest.judexlabs.com/docs/:splat 301
+/zh-cn/browser-extension/* https://inquest.judexlabs.com/zh-cn/docs/:splat 301
 /docs/zh-cn/* /zh-cn/docs/:splat 301
 ```
 
-> **Order note:** Exact routes (`/docs/inquest/llms-full.txt`, `/docs/remand/llms-full.txt`, `/browser-extension/workflows/inquest`, and `/zh-cn/browser-extension/workflows/inquest`) are intentionally listed before their `/*` splat rules so they match cleanly before wildcard expansion.
+> **Order note:** All 19 exact routes are intentionally placed strictly before all 7 `/*` splat rules because Cloudflare Workers Static Assets stops evaluating exact routes once a matching splat rule precedes them.
 
 ---
 

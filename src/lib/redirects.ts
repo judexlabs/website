@@ -119,13 +119,7 @@ export const SAME_HOST_REDIRECTS: readonly SameHostRedirect[] = [
     status: 301,
   },
   { from: '/docs/inquest', to: 'https://inquest.judexlabs.com/docs', status: 301 },
-  { from: '/docs/inquest/*', to: 'https://inquest.judexlabs.com/docs/:splat', status: 301 },
   { from: '/zh-cn/docs/inquest', to: 'https://inquest.judexlabs.com/zh-cn/docs', status: 301 },
-  {
-    from: '/zh-cn/docs/inquest/*',
-    to: 'https://inquest.judexlabs.com/zh-cn/docs/:splat',
-    status: 301,
-  },
   { from: '/remand', to: 'https://remand.judexlabs.com/', status: 301 },
   { from: '/zh-cn/remand', to: 'https://remand.judexlabs.com/zh-cn', status: 301 },
   {
@@ -139,24 +133,13 @@ export const SAME_HOST_REDIRECTS: readonly SameHostRedirect[] = [
     status: 301,
   },
   { from: '/docs/remand', to: 'https://remand.judexlabs.com/docs', status: 301 },
-  { from: '/docs/remand/*', to: 'https://remand.judexlabs.com/docs/:splat', status: 301 },
   { from: '/zh-cn/docs/remand', to: 'https://remand.judexlabs.com/zh-cn/docs', status: 301 },
-  {
-    from: '/zh-cn/docs/remand/*',
-    to: 'https://remand.judexlabs.com/zh-cn/docs/:splat',
-    status: 301,
-  },
   {
     from: '/browser-extension/workflows/inquest',
     to: 'https://inquest.judexlabs.com/docs/workflows/audit',
     status: 301,
   },
   { from: '/browser-extension', to: 'https://inquest.judexlabs.com/docs', status: 301 },
-  {
-    from: '/browser-extension/*',
-    to: 'https://inquest.judexlabs.com/docs/:splat',
-    status: 301,
-  },
   {
     from: '/zh-cn/browser-extension/workflows/inquest',
     to: 'https://inquest.judexlabs.com/zh-cn/docs/workflows/audit',
@@ -167,14 +150,31 @@ export const SAME_HOST_REDIRECTS: readonly SameHostRedirect[] = [
     to: 'https://inquest.judexlabs.com/zh-cn/docs',
     status: 301,
   },
+  { from: '/privacy/browser-extension', to: '/privacy/inquest', status: 301 },
+  { from: '/zh-cn/privacy/browser-extension', to: '/zh-cn/privacy/inquest', status: 301 },
+  { from: '/docs/zh-cn', to: '/zh-cn/docs', status: 301 },
+  { from: '/docs/inquest/*', to: 'https://inquest.judexlabs.com/docs/:splat', status: 301 },
+  {
+    from: '/zh-cn/docs/inquest/*',
+    to: 'https://inquest.judexlabs.com/zh-cn/docs/:splat',
+    status: 301,
+  },
+  { from: '/docs/remand/*', to: 'https://remand.judexlabs.com/docs/:splat', status: 301 },
+  {
+    from: '/zh-cn/docs/remand/*',
+    to: 'https://remand.judexlabs.com/zh-cn/docs/:splat',
+    status: 301,
+  },
+  {
+    from: '/browser-extension/*',
+    to: 'https://inquest.judexlabs.com/docs/:splat',
+    status: 301,
+  },
   {
     from: '/zh-cn/browser-extension/*',
     to: 'https://inquest.judexlabs.com/zh-cn/docs/:splat',
     status: 301,
   },
-  { from: '/privacy/browser-extension', to: '/privacy/inquest', status: 301 },
-  { from: '/zh-cn/privacy/browser-extension', to: '/zh-cn/privacy/inquest', status: 301 },
-  { from: '/docs/zh-cn', to: '/zh-cn/docs', status: 301 },
   { from: '/docs/zh-cn/*', to: '/zh-cn/docs/:splat', status: 301 },
 ] as const;
 

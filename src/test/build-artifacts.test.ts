@@ -139,27 +139,17 @@ describe('built artifacts, sitemap, redirects, headers, and ecosystem.json', () 
 
     expect(redirectLines).toEqual(expectedLines);
     expect(redirectLines).toHaveLength(26);
-    expect(
-      redirectLines.indexOf(
-        '/docs/inquest/llms-full.txt https://inquest.judexlabs.com/llms-full.txt 301',
-      ),
-    ).toBeLessThan(
-      redirectLines.indexOf('/docs/inquest/* https://inquest.judexlabs.com/docs/:splat 301'),
+
+    const firstSplatIndex = redirectLines.findIndex((line) =>
+      (line.split(/\s+/)[0] ?? '').includes('*'),
     );
-    expect(
-      redirectLines.indexOf(
-        '/docs/remand/llms-full.txt https://remand.judexlabs.com/llms-full.txt 301',
-      ),
-    ).toBeLessThan(
-      redirectLines.indexOf('/docs/remand/* https://remand.judexlabs.com/docs/:splat 301'),
-    );
-    expect(
-      redirectLines.indexOf(
-        '/browser-extension/workflows/inquest https://inquest.judexlabs.com/docs/workflows/audit 301',
-      ),
-    ).toBeLessThan(
-      redirectLines.indexOf('/browser-extension/* https://inquest.judexlabs.com/docs/:splat 301'),
-    );
+
+    expect(firstSplatIndex).toBe(19);
+    const exactAfterSplat = redirectLines
+      .slice(firstSplatIndex)
+      .filter((line) => !(line.split(/\s+/)[0] ?? '').includes('*'));
+
+    expect(exactAfterSplat).toEqual([]);
 
     const robots = readDistFile('robots.txt');
 

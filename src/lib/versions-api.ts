@@ -1,6 +1,6 @@
 import { isValidSemver, STATIC_LIVE_VERSIONS, type LiveVersionsResponse } from './live-versions.ts';
 
-const VERSIONS_CACHE_KEY_URL = 'https://judexlabs.com/api/versions';
+const VERSIONS_CACHE_KEY_URL = 'https://judexlabs.com/api/versions?v=2';
 const FETCH_TIMEOUT_MS = 3000;
 const MAX_JSON_BYTES = 262_144;
 const CRATES_USER_AGENT = 'judexlabs-website (https://judexlabs.com)';
