@@ -2,18 +2,11 @@
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
-import {
-  AnimatePresence,
-  motion,
-  useAnimationControls,
-  useDragControls,
-  type PanInfo,
-} from 'motion/react';
+import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion/react';
 import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -307,7 +300,6 @@ export function SheetContent({
   const isKeepMounted = useContext(KeepMountedPortalContext);
   const sheetTransition = useRubricTransition(RUBRIC_MOTION.sheet);
   const dragControls = useDragControls();
-  const controls = useAnimationControls();
   const [isExited, setIsExited] = useState(!open);
   const openRef = useRef(open);
   openRef.current = open;
@@ -323,10 +315,6 @@ export function SheetContent({
     typeof className === 'function'
       ? (state) => cn(baseClasses, className(state))
       : cn(baseClasses, className);
-
-  useEffect(() => {
-    void controls.start(open ? sideMotion.open : sideMotion.closed);
-  }, [controls, open, sideMotion.closed, sideMotion.open]);
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>): void => {
@@ -354,11 +342,9 @@ export function SheetContent({
     (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo): void => {
       if (shouldDismissSheet(side, info)) {
         setOpen(false);
-        return;
       }
-      void controls.start(sideMotion.open);
     },
-    [controls, setOpen, side, sideMotion.open],
+    [setOpen, side],
   );
 
   const inner = (
@@ -379,7 +365,7 @@ export function SheetContent({
           render={
             <motion.div
               initial={isKeepMounted ? false : sideMotion.closed}
-              animate={controls}
+              animate={open ? sideMotion.open : sideMotion.closed}
               exit={sideMotion.closed}
               transition={sheetTransition}
               drag={swipeToDismiss ? sideMotion.axis : false}
@@ -387,7 +373,7 @@ export function SheetContent({
               dragControls={dragControls}
               dragConstraints={swipeToDismiss ? sideMotion.constraints : undefined}
               dragElastic={swipeToDismiss ? 0.12 : undefined}
-              dragSnapToOrigin={false}
+              dragSnapToOrigin={open}
               onPointerDown={swipeToDismiss ? handlePointerDown : undefined}
               onDragEnd={swipeToDismiss ? handleDragEnd : undefined}
               onAnimationComplete={() => {

@@ -6,7 +6,7 @@ export function Card({ className, ...props }: ComponentProps<'div'>): ReactEleme
     <div
       data-slot="card"
       className={cn(
-        'group/card flex flex-col gap-4 rounded-xl border border-border bg-card py-4 text-card-foreground',
+        'group/card flex min-w-0 flex-col gap-4 overflow-clip rounded-xl border border-border bg-card py-4 text-card-foreground',
         className,
       )}
       {...props}
